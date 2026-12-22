@@ -324,75 +324,84 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <!-- ⑤ LS -->
 <section class="page card">
 <h2>⑤ LS = <span class="full full-s">Level Switch</span><span class="en">설정 높이에 닿으면 접점을 바꾸는 기기 · DI</span></h2>
-<p class="lead">주로 부자식이에요. 수직형과 수평형 두 가지.</p>
-<svg viewBox="0 0 400 338" role="img" aria-label="부자식과 진동 포크식 레벨 스위치 단면" style="margin-top:8px">
+<p class="lead">부자가 탱크 안에 있어요. 수직형과 수평형.</p>
+<svg viewBox="0 0 400 312" role="img" aria-label="탱크 안 수직형과 수평형 부자 레벨 스위치 단면" style="margin-top:8px">
 <defs><marker id="lsAh" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--fg)"/></marker></defs>
-<!-- 알람 램프 -->
-<circle id="lsLamp" cx="215" cy="26" r="14" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2.5"/>
-<text x="238" y="24" class="b">알람 램프</text>
-<text x="238" y="38" class="m" style="font-size:9.5px">Alarm Lamp</text>
+<!-- 저레벨·고레벨 알람 램프 -->
+<circle id="lsLampL" cx="24" cy="24" r="13" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="42" y="21" class="b">저레벨 LAL</text>
+<text x="42" y="35" class="m" style="font-size:9.5px">Low Alarm</text>
+<circle id="lsLampH" cx="376" cy="24" r="13" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="358" y="21" text-anchor="end" class="b">고레벨 LAH</text>
+<text x="358" y="35" text-anchor="end" class="m" style="font-size:9.5px">High Alarm</text>
 <!-- 유입 -->
-<path d="M165 40v28" stroke="var(--line)" stroke-width="9" fill="none"/>
-<path class="flowdash" d="M165 42v22" stroke="#2f7fe0" stroke-width="3.5" fill="none"/>
-<path d="M165 76l-6-10h12Z" fill="#2f7fe0"/>
+<path d="M228 42v30" stroke="var(--line)" stroke-width="9" fill="none"/>
+<path class="flowdash" d="M228 44v22" stroke="#2f7fe0" stroke-width="3.5" fill="none"/>
+<path d="M228 80l-6-10h12Z" fill="#2f7fe0"/>
 <!-- 액체 -->
-<rect id="lsLiquid" x="133" y="190" width="164" height="82" fill="#2f7fe0" opacity=".45"/>
-<line id="lsSurface" x1="133" y1="190" x2="297" y2="190" stroke="#2f7fe0" stroke-width="3"/>
-<rect id="lsChLiquid" x="73" y="190" width="24" height="62" fill="#2f7fe0" opacity=".45"/>
+<rect id="lsLiquid" x="88" y="174" width="214" height="101" fill="#2f7fe0" opacity=".45"/>
+<line id="lsSurface" x1="88" y1="174" x2="302" y2="174" stroke="#2f7fe0" stroke-width="3"/>
 <!-- 탱크 -->
-<rect x="130" y="68" width="170" height="207" fill="none" stroke="var(--fg)" stroke-width="3"/>
-<text x="238" y="292" text-anchor="middle" class="b">탱크 <tspan class="m" style="font-size:9.5px">Tank</tspan></text>
-<!-- 부자 챔버와 연결관 -->
-<rect x="70" y="86" width="30" height="170" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
-<path d="M100 104h30M100 240h30" stroke="var(--fg)" stroke-width="7"/>
-<path class="flowdash" d="M102 240h26" stroke="#2f7fe0" stroke-width="3" fill="none"/>
-<text x="126" y="284" text-anchor="middle" class="b">수직형 부자 챔버</text>
-<text x="126" y="298" text-anchor="middle" class="m" style="font-size:9.5px">Vertical Float Chamber</text>
-<!-- 부자 + 자석 -->
-<g id="lsFloat">
-<rect x="75" y="176" width="20" height="26" rx="5" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
-<rect x="80" y="184" width="10" height="10" fill="#d1493a"/>
+<rect x="85" y="72" width="220" height="206" fill="none" stroke="var(--fg)" stroke-width="3"/>
+<text x="195" y="296" text-anchor="middle" class="b">탱크 <tspan class="m" style="font-size:9.5px">Tank</tspan></text>
+<!-- High·Low 설정선 -->
+<line id="lsLineH" x1="85" y1="113" x2="337" y2="113" stroke="#d1493a" stroke-width="1.8" stroke-dasharray="6 5"/>
+<line id="lsLineL" x1="85" y1="234" x2="337" y2="234" stroke="#e07a1f" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text id="lsTagH" x="192" y="107" class="b" style="fill:#d1493a">고레벨 High</text>
+<text id="lsTagL" x="90" y="228" class="b" style="fill:#e07a1f">저레벨 Low</text>
+<!-- 수직형: 위에서 매달린 스템 + 부자 (High 짧게, Low 길게) -->
+<rect x="111" y="48" width="28" height="24" rx="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="125" y="65" text-anchor="middle" class="b" style="font-size:14px">H</text>
+<rect x="154" y="48" width="28" height="24" rx="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="168" y="65" text-anchor="middle" class="b" style="font-size:14px">L</text>
+<line id="lsStemH" x1="125" y1="72" x2="125" y2="129" stroke="var(--fg)" stroke-width="5"/>
+<line id="lsStemL" x1="168" y1="72" x2="168" y2="250" stroke="var(--fg)" stroke-width="5"/>
+<circle id="lsReedH" cx="125" cy="113" r="5" fill="#c9d2dc" stroke="var(--fg)" stroke-width="1.8"/>
+<circle id="lsReedL" cx="168" cy="234" r="5" fill="#c9d2dc" stroke="var(--fg)" stroke-width="1.8"/>
+<g id="lsFloatH">
+<rect x="110" y="118" width="30" height="22" rx="6" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
+<rect x="120" y="124" width="10" height="10" fill="#d1493a"/>
 </g>
-<text x="62" y="300" text-anchor="end" class="b">부자·자석</text>
-<text x="62" y="314" text-anchor="end" class="m" style="font-size:9.5px">Float · Magnet</text>
-<line id="lsFloatLead" x1="66" y1="304" x2="80" y2="196" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
-<!-- 리드 스위치 (설정 높이) -->
-<g id="lsReed">
-<rect x="40" y="124" width="24" height="12" rx="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
-<line id="lsReedBlade" x1="45" y1="130" x2="59" y2="126" stroke="var(--fg)" stroke-width="2"/>
+<g id="lsFloatL">
+<rect x="153" y="239" width="30" height="22" rx="6" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
+<rect x="163" y="245" width="10" height="10" fill="#d1493a"/>
 </g>
-<text x="4" y="24" class="b">리드 스위치</text>
-<text x="4" y="38" class="m" style="font-size:9.5px">Reed Switch</text>
-<line id="lsReedLead" x1="58" y1="32" x2="50" y2="122" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
-<!-- 설정값 점선 -->
-<line id="lsSetLine" x1="40" y1="130" x2="335" y2="130" stroke="#d1493a" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text id="lsSetLab2" x="188" y="124" class="b" style="fill:#d1493a">설정값</text>
-<!-- 수평형 부자 (오른쪽 벽, 설정 높이에서 팔이 기울어짐) -->
-<g id="lsFork">
-<rect x="300" y="116" width="34" height="28" rx="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
-<circle id="lsHContact" cx="317" cy="130" r="6" fill="#c9d2dc" stroke="var(--fg)" stroke-width="1.8"/>
-<line id="lsArm" x1="302" y1="130" x2="260" y2="130" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/>
-<ellipse id="lsHFloat" cx="256" cy="130" rx="15" ry="10" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
-<circle cx="300" cy="130" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
-<text x="338" y="88" class="b">수평형 부자</text>
-<text x="338" y="102" class="m" style="font-size:9.5px">Horizontal</text>
-<text x="338" y="114" class="m" style="font-size:9.5px">Float</text>
-<line x1="340" y1="118" x2="324" y2="122" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
+<text x="4" y="66" class="b">수직형</text>
+<text x="4" y="80" class="m" style="font-size:9.5px">Vertical</text>
+<text x="4" y="94" class="m" style="font-size:9.5px">Float</text>
+<line x1="48" y1="78" x2="118" y2="84" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
+<!-- 수평형: 옆면 하우징 + 부자 팔 (High·Low 두 곳) -->
+<g id="lsHHousing">
+<rect x="305" y="99" width="32" height="28" rx="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<circle id="lsContactHH" cx="321" cy="113" r="6" fill="#c9d2dc" stroke="var(--fg)" stroke-width="1.8"/>
+<line id="lsArmH" x1="307" y1="113" x2="269" y2="113" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/>
+<ellipse id="lsHFloatH" cx="264" cy="113" rx="15" ry="10" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="305" cy="113" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
 </g>
+<g id="lsLHousing">
+<rect x="305" y="220" width="32" height="28" rx="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<circle id="lsContactHL" cx="321" cy="234" r="6" fill="#c9d2dc" stroke="var(--fg)" stroke-width="1.8"/>
+<line id="lsArmL" x1="307" y1="234" x2="269" y2="234" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/>
+<ellipse id="lsHFloatL" cx="264" cy="234" rx="15" ry="10" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="305" cy="234" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+</g>
+<text x="341" y="66" class="b">수평형</text>
+<text x="341" y="80" class="m" style="font-size:9.5px">Horizontal</text>
+<text x="341" y="94" class="m" style="font-size:9.5px">Float</text>
+<line id="lsHLead" x1="352" y1="98" x2="330" y2="104" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
 </svg>
-<div class="ctl"><label>액위 Level <b id="lsLab">40%</b></label>
-<input id="lsSlider" type="range" min="0" max="100" value="40"></div>
-<div class="ctl"><label>설정값 Set Point (고레벨) <b id="lsSetLab">70%</b></label>
-<input id="lsSet" type="range" min="20" max="90" value="70"></div>
-<div class="ctl"><label>데드밴드 Deadband (복귀 차이) <b id="lsDeadLab">10%</b></label>
-<input id="lsDead" type="range" min="3" max="25" value="10"></div>
+<div class="ctl"><label>액위 Level <b id="lsLab">50%</b></label>
+<input id="lsSlider" type="range" min="0" max="100" value="50"></div>
+<div class="ctl"><label>고레벨 High 설정값 <b id="lsHighLab">80%</b></label>
+<input id="lsHigh" type="range" min="60" max="95" value="80"></div>
+<div class="ctl"><label>저레벨 Low 설정값 <b id="lsLowLab">20%</b></label>
+<input id="lsLow" type="range" min="5" max="40" value="20"></div>
 <div class="state" id="lsState"></div>
 <details><summary>자세히 보기</summary>
-<p><b>수직형 부자식</b>은 부자가 위아래로만 움직이는 방식이야. 챔버(Chamber) 안 부자 속 자석이 설정 높이에 붙은 리드 스위치(Reed Switch)를 끌어당겨 접점을 붙여. 챔버가 있으면 출렁임이 줄고 점검도 쉬워.</p>
-<p><b>수평형 부자식</b>은 탱크 옆면에 달아. 부자 팔(Float Arm)이 축(Pivot)을 중심으로 기울어지면서, 하우징 안 자석이 리드 스위치나 마이크로스위치(Micro Switch)를 동작시켜. 액위가 설정 높이를 지나면 팔이 위로 들리는 걸 봐.</p>
-<p>그 밖에 진동 포크식(Tuning Fork), 정전용량식(Capacitance)도 있지만, 선박 탱크에서는 부자식이 가장 흔해.</p>
-<p>LS는 LT와 별도로 다는 경우가 많아. LT가 고장 나도 고고레벨(High High) LS가 넘침(Overflow)을 막는 독립 보호 장치 역할을 해.</p>
-<p><b>데드밴드</b>가 없으면 액면이 설정값 근처에서 출렁일 때마다 알람과 펌프가 켜졌다 꺼졌다 반복해(Chattering). 동작점과 복귀점을 벌려서 그걸 막아.</p>
+<p><b>수직형</b>은 탱크 위에서 스템(Stem)을 매달아. 스템 길이가 설정 높이를 정해서, 고레벨용은 짧게, 저레벨용은 바닥 가까이 길게 내려. 액면이 부자에 닿아 부자를 들어 올리면 부자 속 자석이 스템 안 리드 스위치(Reed Switch)를 붙여.</p>
+<p><b>수평형</b>은 탱크 옆면에 달아. 부자 팔(Float Arm)이 축(Pivot)을 중심으로 기울어지면서 하우징 안 자석이 리드 스위치나 마이크로스위치(Micro Switch)를 동작시켜. 고레벨과 저레벨 위치에 각각 하나씩 달아.</p>
+<p>LS는 LT와 별도로 다는 경우가 많아. LT가 고장 나도 고레벨 LS가 넘침(Overflow)을, 저레벨 LS가 펌프 공회전(Dry Running)을 막는 독립 보호 장치 역할을 해.</p>
+<p>알람은 설정값을 5% 되돌아와야 꺼져(데드밴드 Deadband). 액면이 출렁일 때마다 알람이 켜졌다 꺼졌다 반복하는 것(Chattering)을 막기 위해서야.</p>
 </details>
 </section>
 
@@ -596,47 +605,57 @@ $('ltSg08').onclick=()=>{ltSg=0.8;drawLt();};
 $('ltSg10').onclick=()=>{ltSg=1.0;drawLt();};
 $('ltSg12').onclick=()=>{ltSg=1.2;drawLt();};
 
-/* LS: 부자 자석 + 진동 포크, 고레벨 접점과 데드밴드 */
-let lsOn=false;
-function lsY(pct){return 272-204*pct/100;} /* 탱크 바닥 272, 위 68 */
+/* LS: 탱크 안 수직형·수평형 부자, 고·저레벨 알람 (데드밴드 5%) */
+let lsHighOn=false,lsLowOn=false;
+function lsY(pct){return 275-203*pct/100;} /* 탱크 바닥 275, 위 72 */
 function drawLs(){
-  const pct=+$('lsSlider').value,set=+$('lsSet').value,dead=+$('lsDead').value;
-  if(pct>=set)lsOn=true;else if(pct<=set-dead)lsOn=false;
-  const y=lsY(pct),sy=lsY(set);
-  $('lsLiquid').setAttribute('y',y);$('lsLiquid').setAttribute('height',272-y);
+  const pct=+$('lsSlider').value,high=+$('lsHigh').value,low=+$('lsLow').value;
+  if(pct>=high)lsHighOn=true;else if(pct<=high-5)lsHighOn=false;
+  if(pct<=low)lsLowOn=true;else if(pct>=low+5)lsLowOn=false;
+  const y=lsY(pct),syH=lsY(high),syL=lsY(low);
+  $('lsLiquid').setAttribute('y',y);$('lsLiquid').setAttribute('height',275-y);
   $('lsSurface').setAttribute('y1',y);$('lsSurface').setAttribute('y2',y);
-  const chTop=Math.max(y,89),chBot=253;
-  $('lsChLiquid').setAttribute('y',chTop);
-  $('lsChLiquid').setAttribute('height',Math.max(chBot-chTop,0));
-  /* 부자는 챔버 액면을 따라 뜨고, 챔버 밖으로 나가지 않게 */
-  const fy=clamp(y,102,240);
-  $('lsFloat').setAttribute('transform','translate(0 '+(fy-189)+')');
-  $('lsFloatLead').setAttribute('y2',fy);
-  /* 리드 스위치·포크·설정선은 설정 높이에 */
-  $('lsReed').setAttribute('transform','translate(0 '+(sy-130)+')');
-  $('lsReedLead').setAttribute('y2',sy-8);
-  $('lsReedBlade').setAttribute('y2',lsOn?130:126);
-  $('lsFork').setAttribute('transform','translate(0 '+(sy-130)+')');
-  $('lsSetLine').setAttribute('y1',sy);$('lsSetLine').setAttribute('y2',sy);
-  $('lsSetLab2').setAttribute('y',sy-6);
-  /* 수평형 부자: 액면을 따라 팔이 축을 중심으로 기울어짐 */
-  const dy=clamp(y-sy,-24,24);
-  const fx=300-Math.sqrt(42*42-dy*dy);
-  $('lsArm').setAttribute('x2',fx.toFixed(1));
-  $('lsArm').setAttribute('y2',130+dy);
-  $('lsHFloat').setAttribute('cx',fx.toFixed(1));
-  $('lsHFloat').setAttribute('cy',130+dy);
-  $('lsHContact').setAttribute('fill',lsOn?'#ffd23f':'#c9d2dc');
-  $('lsLamp').setAttribute('fill',lsOn?'#d1493a':'#c9d2dc');
+  /* 설정선과 태그 */
+  $('lsLineH').setAttribute('y1',syH);$('lsLineH').setAttribute('y2',syH);
+  $('lsLineL').setAttribute('y1',syL);$('lsLineL').setAttribute('y2',syL);
+  $('lsTagH').setAttribute('y',syH-6);
+  $('lsTagL').setAttribute('y',syL-6);
+  /* 수직형: 스템 길이 = 설정 높이, 부자는 액면에 닿으면 떠올라 리드에 닿음 */
+  $('lsStemH').setAttribute('y2',syH+16);
+  $('lsStemL').setAttribute('y2',syL+16);
+  $('lsReedH').setAttribute('cy',syH);
+  $('lsReedL').setAttribute('cy',syL);
+  $('lsReedH').setAttribute('fill',lsHighOn?'#ffd23f':'#c9d2dc');
+  $('lsReedL').setAttribute('fill',lsLowOn?'#ffd23f':'#c9d2dc');
+  const cyH=clamp(y,syH,syH+16),cyL=clamp(y,syL,syL+16);
+  $('lsFloatH').setAttribute('transform','translate(0 '+(cyH-129)+')');
+  $('lsFloatL').setAttribute('transform','translate(0 '+(cyL-250)+')');
+  /* 수평형: 하우징은 설정 높이에, 부자 팔은 액면을 따라 기울어짐 */
+  $('lsHHousing').setAttribute('transform','translate(0 '+(syH-113)+')');
+  $('lsLHousing').setAttribute('transform','translate(0 '+(syL-234)+')');
+  $('lsHLead').setAttribute('y2',syH-9);
+  [['lsArmH','lsHFloatH',113,syH],['lsArmL','lsHFloatL',234,syL]].forEach(([arm,fl,base,sy])=>{
+    const dy=clamp(y-sy,-22,22);
+    const fx=305-Math.sqrt(41*41-dy*dy);
+    $(arm).setAttribute('x2',fx.toFixed(1));
+    $(arm).setAttribute('y2',base+dy);
+    $(fl).setAttribute('cx',fx.toFixed(1));
+    $(fl).setAttribute('cy',base+dy);
+  });
+  $('lsContactHH').setAttribute('fill',lsHighOn?'#ffd23f':'#c9d2dc');
+  $('lsContactHL').setAttribute('fill',lsLowOn?'#ffd23f':'#c9d2dc');
+  $('lsLampH').setAttribute('fill',lsHighOn?'#d1493a':'#c9d2dc');
+  $('lsLampL').setAttribute('fill',lsLowOn?'#e07a1f':'#c9d2dc');
   $('lsLab').textContent=pct+'%';
-  $('lsSetLab').textContent=set+'%';
-  $('lsDeadLab').textContent=dead+'%';
-  $('lsState').innerHTML=lsOn
-    ?'두 방식 모두 접점 <b>닫힘</b> · DI = 1 · 고레벨 알람 ON (복귀 '+(set-dead)+'%↓)'
-    :'두 방식 모두 접점 <b>열림</b> · DI = 0 · 알람 OFF (동작 '+set+'%)';
-  $('lsState').className='state '+(lsOn?'warn':'');
+  $('lsHighLab').textContent=high+'%';
+  $('lsLowLab').textContent=low+'%';
+  $('lsState').innerHTML=
+    '고레벨 LAH <b>'+(lsHighOn?'ON · 접점 닫힘':'OFF')+'</b> · '+
+    '저레벨 LAL <b>'+(lsLowOn?'ON · 접점 닫힘':'OFF')+'</b> · DI';
+  $('lsState').className='state '+((lsHighOn||lsLowOn)?'warn':'');
 }
-['lsSlider','lsSet','lsDead'].forEach(id=>$(id).oninput=drawLs);
+['lsSlider','lsHigh','lsLow'].forEach(id=>$(id).oninput=drawLs);
+
 
 showPage(0);
 drawDi();drawDo();drawAi();drawAo();drawLt();drawLs();
