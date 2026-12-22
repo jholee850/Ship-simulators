@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공통 기초 신호·4–20mA</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(76px + env(safe-area-inset-bottom,0px))}
+h1{font-size:21px;margin:0;line-height:1.2}h1 small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+h2{font-size:clamp(20px,5.8vw,23px);margin:0 0 2px;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}h2 .full{font-size:.8em;font-weight:800}h2 .full-s{font-size:.86em}h2 .full-m{font-size:.7em}h2 .full-l{font-size:.54em;letter-spacing:-.01em}h2 .en{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:2px;white-space:normal;letter-spacing:0}
+.lead{font-size:16px;font-weight:600;line-height:1.5;margin:6px 0 2px}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:7px}
+.chip{border:1.5px solid var(--fg);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;background:var(--panel);white-space:nowrap}
+.chip.hot{background:var(--coil);color:#222}.arr{color:var(--mut);font-size:11px;flex:none}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:11px;letter-spacing:-.03em;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222;border-color:var(--fg)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:6px}
+.ioGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.io{border:1.5px solid var(--line);border-radius:12px;padding:9px;min-width:0}
+.io h3{margin:0;font-size:15.5px;line-height:1.3}.io h3 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:1px}
+.io .big{font-size:clamp(15px,4.8vw,20px);font-weight:800;margin:4px 0;white-space:nowrap;letter-spacing:-.02em}
+.io .one{font-size:13.5px;font-weight:600;line-height:1.45;margin:7px 0 0}
+svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:8px}
+svg text{fill:var(--fg);font-size:11px}svg .m{fill:var(--mut)}svg .b{font-weight:700}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:8px 8px;cursor:pointer}
+button.on{background:var(--coil);color:#222}
+button:disabled{opacity:.35}
+.btnRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.btnRow button{flex:1;font-size:13px;padding:8px 2px;white-space:nowrap}
+.seg{display:flex;border:2px solid var(--fg);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{white-space:nowrap;flex:1;border:0;border-radius:0;padding:10px 4px;font-size:14.5px}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.ctl{margin-top:10px}.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);font-weight:700}
+.ctl label b{color:var(--fg);white-space:nowrap;font-size:15px}
+input[type=range]{width:100%;height:30px;margin:0}
+.state{font-size:15.5px;font-weight:700;margin-top:8px;min-height:1.45em;line-height:1.45}
+.warn{color:var(--red)}.good{color:var(--ok)}
+.bigVal{font-size:34px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin:8px 0 0}
+.scale{position:relative;height:34px;margin:14px 4px 2px;border-radius:8px;background:linear-gradient(90deg,var(--red) 0 20%,var(--ok) 20% 100%);opacity:.9}
+.scale i{position:absolute;top:-4px;width:4px;height:42px;background:var(--fg);border-radius:2px;transform:translateX(-2px)}
+.scaleLab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin:0 2px}
+.note{background:var(--bg);border-left:5px solid var(--coil);border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.6;margin-top:10px}
+details{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:9px 12px}
+details summary{font-size:15px;font-weight:800;cursor:pointer;padding:2px 0}
+details p{font-size:14.5px;line-height:1.65;margin:8px 0}
+.terms{display:grid;gap:2px;font-size:14.5px;line-height:1.5;margin-top:8px}
+.terms div{border-bottom:1px dashed var(--line);padding:7px 0}
+.terms b{white-space:nowrap;font-size:16px}.terms span{color:var(--mut)}
+.valveBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
+.valveBtns button{white-space:nowrap;font-size:13px;font-weight:800;padding:6px 2px;min-height:34px;border-radius:9px;border-width:1.5px}
+.pager{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1.5px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.pagerIn{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.pager button{flex:1;padding:12px 8px;font-size:15.5px}
+.pager .pos{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+@media(max-width:380px){.io{padding:7px}.tabs button{font-size:10.5px}}
+.flow{display:grid;gap:0;margin-top:8px}
+.fstep{border:2px solid var(--fg);border-radius:14px;background:var(--bg);padding:6px 12px;display:flex;align-items:center;gap:8px}
+.fstep.hot{background:var(--coil);color:#222}
+.ftext{flex:1;min-width:0;text-align:left}
+.fstep .t{white-space:nowrap;font-size:clamp(18px,5.4vw,24px);font-weight:800;line-height:1.2}
+.fstep .d{white-space:nowrap;font-size:13px;font-weight:600;color:var(--mut);margin-top:2px;line-height:1.35}
+.fstep.hot .d{color:#555}
+.fanim{flex:none;width:92px}
+.fanim svg{background:transparent;border-radius:0}
+.farr{text-align:center;font-size:15px;line-height:1.05;color:var(--mut);font-weight:800}
+.dashmove{stroke-dasharray:7 6;animation:dashmove .8s linear infinite}
+.flowdash{stroke-dasharray:8 7;animation:dashmove .65s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-26}}
+</style></head><body><main>
+<h1>공통 기초 신호·4–20mA</h1>
+<nav class="tabs" aria-label="순서 탭">
+<button data-page="0" class="on">① 신호</button>
+<button data-page="1">② 4–20mA</button>
+<button data-page="2">③ 약자</button>
+</nav>
+
+<!-- ① 신호 종류 -->
+<section class="page on card">
+<h2>① 신호 종류<span class="en">DI · DO · AI · AO — PLC·IAS 제어시스템 기준</span></h2>
+<p class="lead">입력은 들어오고, 출력은 나가요.</p>
+<div class="ioGrid">
+<div class="io">
+<h3>DI = Digital Input<small>접점 ON/OFF가 들어오는 입력</small></h3>
+<svg viewBox="0 0 160 92" role="img" aria-label="DI 접점과 사각파 그래프">
+<circle cx="22" cy="24" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="58" cy="24" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<line id="diBlade" x1="22" y1="24" x2="54" y2="10" stroke="var(--fg)" stroke-width="3"/>
+<text x="40" y="42" text-anchor="middle" class="m" style="font-size:9.5px">현장 접점 (PS·TS·LS)</text>
+<path d="M14 78H150M14 78V52" stroke="var(--line)" fill="none"/>
+<text x="8" y="56" class="m" style="font-size:9px">1</text><text x="8" y="80" class="m" style="font-size:9px">0</text>
+<polyline id="diGraph" points="" fill="none" stroke="#2f7fe0" stroke-width="2.5"/>
+</svg>
+<div class="state" id="diState">DI = 0 · 접점 열림</div>
+<div class="btnRow"><button id="diBtn">접점 붙이기</button></div>
+<p class="one">중간값 없이 1 아니면 0.</p>
+</div>
+<div class="io">
+<h3>DO = Digital Output<small>켜고 끄는 명령이 나가는 출력</small></h3>
+<svg viewBox="0 0 160 92" role="img" aria-label="DO 램프와 솔레노이드">
+<circle id="doLamp" cx="42" cy="30" r="16" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
+<text x="42" y="58" text-anchor="middle" class="m" style="font-size:9.5px">알람 램프</text><text x="42" y="69" text-anchor="middle" class="m" style="font-size:8px">Alarm Lamp</text>
+<rect id="doCoil" x="92" y="14" width="46" height="32" rx="4" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
+<path d="M102 14V46M115 14V46M128 14V46" stroke="#8a97a6" stroke-width="2"/>
+<rect id="doPlunger" x="108" y="46" width="14" height="16" fill="#5d6a78" stroke="var(--fg)"/>
+<text x="115" y="74" text-anchor="middle" class="m" style="font-size:9.5px">솔레노이드 코일</text><text x="115" y="85" text-anchor="middle" class="m" style="font-size:8px">Solenoid Coil</text>
+</svg>
+<div class="state" id="doState">DO = OFF · 꺼짐</div>
+<div class="btnRow"><button id="doAuto" class="on">자동 반복</button><button id="doBtn">수동 ON</button></div>
+<p class="one">램프·코일을 켜고 꺼요.</p>
+</div>
+<div class="io">
+<h3>AI = 4–20mA<small>Analogue Input · 연속 입력</small></h3>
+<div class="big" id="aiVal">12.0mA · 50%</div>
+<svg viewBox="0 0 160 62" role="img" aria-label="AI 연속 신호 그래프">
+<path d="M14 52H150M14 52V8" stroke="var(--line)" fill="none"/>
+<text x="2" y="14" class="m" style="font-size:9px">20</text><text x="4" y="54" class="m" style="font-size:9px">4</text>
+<polyline id="aiGraph" points="" fill="none" stroke="#e07a1f" stroke-width="2.5"/>
+</svg>
+<div class="ctl"><label><span>측정값</span><b id="aiPctLab">50%</b></label>
+<input type="range" id="aiSlider" min="0" max="100" value="50"></div>
+<div class="btnRow"><button id="aiBreak">전선 끊기 (단선)</button></div>
+<p class="one">트랜스미터의 신호.</p>
+</div>
+<div class="io">
+<h3>AO = 4–20mA 명령<small>Analogue Output · 연속 출력</small></h3>
+<div class="big" id="aoVal">12.0mA · 50%</div>
+<svg viewBox="0 0 160 118" role="img" aria-label="AO 연속 명령과 컨트롤 밸브 단면">
+<path d="M12 34H150M12 34V6" stroke="var(--line)" fill="none"/>
+<polyline id="aoGraph" points="" fill="none" stroke="#2e9e5b" stroke-width="2.5"/>
+<!-- 다이어프램 액추에이터 -->
+<path d="M52 66a28 17 0 0 1 56 0Z" fill="#7fa3b8" stroke="var(--fg)" stroke-width="2"/>
+<path d="M52 66q7-4 14 0t14 0 14 0 14 0" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<polyline points="80,50 74,55 86,59 80,64" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<path d="M68 66v8M92 66v8" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="2" y="50" class="m" style="font-size:9px">액추에이터</text><text x="2" y="61" class="m" style="font-size:8px">Actuator</text>
+<path d="M44 54h10" stroke="var(--mut)" stroke-width="1.4"/>
+<!-- 배관과 밸브 몸통 -->
+<rect x="2" y="92" width="156" height="15" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M56 107V84l10-10h28l10 10v23Z" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
+<rect x="69" y="99" width="22" height="5" fill="#5d6a78" stroke="var(--fg)"/>
+<rect id="aoGap" x="72" y="99" width="16" height="0" fill="#ffd23f" opacity=".8"/>
+<!-- 스템+플러그 (명령값 따라 위아래) -->
+<g id="aoPlug">
+<rect x="77" y="64" width="6" height="26" fill="#5d6a78" stroke="var(--fg)"/>
+<path d="M70 90h20l-3 9H73Z" fill="#d1493a" stroke="var(--fg)" stroke-width="1.6"/>
+</g>
+<path id="aoFlow" class="flowdash" d="M8 99.5h56q16-6 32 0h56" fill="none" stroke="#e07a1f" stroke-width="3" opacity=".5"/>
+<g id="aoChev" stroke="#e07a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5">
+<g><path d="M18 94l7 5.5-7 5.5"/><animateTransform attributeName="transform" type="translate" values="-8 0;22 0" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.2s" repeatCount="indefinite"/></g>
+<g><path d="M118 94l7 5.5-7 5.5"/><animateTransform attributeName="transform" type="translate" values="-8 0;22 0" dur="1.2s" begin="-.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.2s" begin="-.6s" repeatCount="indefinite"/></g>
+</g>
+<text x="80" y="116" text-anchor="middle" class="m" style="font-size:9px">컨트롤 밸브 Control Valve</text>
+</svg>
+<div class="ctl"><label><span>명령값</span><b id="aoPctLab">50%</b></label>
+<input type="range" id="aoSlider" min="0" max="100" value="50"></div>
+<p class="one">밸브를 그만큼 여는 명령.</p>
+</div>
+</div>
+<details><summary>자세히 보기</summary>
+<p>방향은 제어시스템 기준이야. 입력은 현장 → 제어시스템, 출력은 제어시스템 → 현장이야.</p>
+<p><b>PLC</b> = Programmable Logic Controller = 프로그램으로 기계를 제어하는 컴퓨터.<br>
+<b>IAS</b> = Integrated Automation System = 선박 전체를 감시·제어하는 통합 자동화 시스템.</p>
+<p>DI 그래프가 각지게 꺾이는 게 디지털 신호의 모습이야. AI·AO는 값이 연속으로 변해서 그래프가 부드럽게 이어져. AO는 밸브 포지셔너나 I/P 컨버터로 나가서 밸브 개도를 정해.</p>
+</details>
+</section>
+
+<!-- ③ 왜 4–20mA -->
+<section class="page card">
+<h2>② 왜 4–20mA인가<span class="en">왜 0mA부터 시작하지 않는가 · Live Zero</span></h2>
+<p class="lead">측정값 0% = 4mA, 100% = 20mA.<br>0mA는 단선·고장이라는 뜻.</p>
+<div class="bigVal" id="whyVal">12.0mA · 50%</div>
+<div class="scale"><i id="whyMark" style="left:60%"></i></div>
+<div class="scaleLab"><span>0mA 단선</span><span>4mA = 0%</span><span>20mA = 100%</span></div>
+<div class="ctl"><label><span>측정값</span><b id="whyPctLab">50%</b></label>
+<input type="range" id="whySlider" min="0" max="100" value="50"></div>
+<div class="seg" role="group" aria-label="신호 방식 비교">
+<button id="mode420" class="on">4–20mA (실제)</button>
+<button id="mode020">0–20mA (비교)</button>
+</div>
+<div class="btnRow"><button id="whyBreak">전선 끊기 (단선)</button></div>
+<div class="note" id="whyNote"></div>
+<details><summary>자세히 보기</summary>
+<p>4mA를 <b>살아 있는 0점, Live Zero</b>라고 해. 정상 0%에서도 4mA가 흐르니까, 전선이 끊겨 0mA가 되면 제어시스템이 바로 고장이라고 알아.</p>
+<p>2선식 트랜스미터는 이 전류로 자기 전자회로도 돌려야 해서 0%일 때도 최소 전류가 필요해. 또 전류 신호는 긴 배선의 전압 강하와 노이즈에 전압 신호보다 강해.</p>
+<p>측정값을 0%로 내리고 전선 끊기를 눌러봐. 0–20mA에서는 정상 0%와 단선이 둘 다 0mA라 구분이 안 돼.</p>
+</details>
+</section>
+
+<!-- ③ 약자 -->
+<section class="page card">
+<h2>③ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
+<p class="lead">계열이 달라도 공통으로 쓰는 약자예요.</p>
+<div class="terms">
+<div><b>DI</b> = Digital Input <span>= 접점 ON/OFF가 들어오는 입력</span></div>
+<div><b>DO</b> = Digital Output <span>= 램프·솔레노이드를 켜고 끄는 출력</span></div>
+<div><b>AI</b> = Analogue Input <span>= 4–20mA 연속 신호가 들어오는 입력</span></div>
+<div><b>AO</b> = Analogue Output <span>= 4–20mA 연속 명령이 나가는 출력</span></div>
+<div><b>PLC</b> = Programmable Logic Controller <span>= 프로그램으로 기계를 제어하는 컴퓨터</span></div>
+<div><b>IAS</b> = Integrated Automation System <span>= 선박 통합 자동화 시스템</span></div>
+<div><b>LRV</b> = Lower Range Value <span>= 측정 범위의 아래값 (4mA 지점)</span></div>
+<div><b>URV</b> = Upper Range Value <span>= 측정 범위의 위값 (20mA 지점)</span></div>
+</div>
+<details><summary>자세히 보기</summary>
+<p>기기 약자는 앞글자가 재는 것, 뒷글자가 하는 일이야. PT는 Pressure + Transmitter, TT는 Temperature + Transmitter, LT는 Level + Transmitter. 뒤가 S면 Switch, 접점 기기야.</p>
+<p>트랜스미터(T)는 AI로, 스위치(S)는 DI로 제어시스템에 들어가.</p>
+</details>
+</section>
+</main>
+<div class="pager"><div class="pagerIn">
+<button id="prevBtn">◀ 이전</button>
+<span class="pos" id="pagePos">1 / 6</span>
+<button id="nextBtn">다음 ▶</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* 탭 전환 */
+const pages=[...document.querySelectorAll('.page')];
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+let cur=0;
+function showPage(i){
+  cur=clamp(i,0,pages.length-1);
+  pages.forEach((p,j)=>p.classList.toggle('on',j===cur));
+  tabBtns.forEach((b,j)=>b.classList.toggle('on',j===cur));
+  $('pagePos').textContent=(cur+1)+' / '+pages.length;
+  $('prevBtn').disabled=cur===0;
+  $('nextBtn').disabled=cur===pages.length-1;
+  window.scrollTo(0,0);
+}
+tabBtns.forEach(b=>b.onclick=()=>showPage(+b.dataset.page));
+$('prevBtn').onclick=()=>showPage(cur-1);
+$('nextBtn').onclick=()=>showPage(cur+1);
+
+/* DI: 접점 + 사각파 */
+let diOn=false;const diHist=Array(28).fill(0);
+function drawDi(){
+  $('diBlade').setAttribute('y2',diOn?24:10);
+  $('diState').textContent=diOn?'DI = 1 · 접점 닫힘':'DI = 0 · 접점 열림';
+  $('diState').className='state '+(diOn?'good':'');
+  $('diBtn').textContent=diOn?'접점 떼기':'접점 붙이기';
+  $('diBtn').classList.toggle('on',diOn);
+  const pts=[];diHist.forEach((v,i)=>{const x=16+i*4.8,y=v?56:76;
+    if(i>0)pts.push(x.toFixed(1)+','+(diHist[i-1]?56:76));
+    pts.push(x.toFixed(1)+','+y);});
+  $('diGraph').setAttribute('points',pts.join(' '));
+}
+$('diBtn').onclick=()=>{diOn=!diOn;drawDi();};
+setInterval(()=>{diHist.push(diOn?1:0);diHist.shift();drawDi();},450);
+
+/* DO: 램프·솔레노이드 반복 */
+let doOn=false,doAuto=true;
+function drawDo(){
+  $('doLamp').setAttribute('fill',doOn?'#ffd23f':'#c9d2dc');
+  $('doCoil').setAttribute('fill',doOn?'#ffd23f':'#c9d2dc');
+  $('doPlunger').setAttribute('y',doOn?40:46);
+  $('doState').textContent=doOn?'DO = ON · 켜짐':'DO = OFF · 꺼짐';
+  $('doState').className='state '+(doOn?'good':'');
+  $('doBtn').textContent=doOn?'수동 OFF':'수동 ON';
+  $('doAuto').textContent=doAuto?'자동 반복':'자동 시작';
+  $('doAuto').classList.toggle('on',doAuto);
+}
+setInterval(()=>{if(doAuto){doOn=!doOn;drawDo();}},1200);
+$('doAuto').onclick=()=>{doAuto=!doAuto;drawDo();};
+$('doBtn').onclick=()=>{doAuto=false;doOn=!doOn;drawDo();};
+
+/* AI / AO 공통 트렌드 */
+function trend(el,hist,lo,hi,x0,x1,yTop,yBot){
+  const pts=hist.map((v,i)=>{const x=x0+i*(x1-x0)/(hist.length-1);
+    const y=yBot-(clamp(v,lo,hi)-lo)/(hi-lo)*(yBot-yTop);
+    return x.toFixed(1)+','+y.toFixed(1);});
+  el.setAttribute('points',pts.join(' '));
+}
+
+/* AI + 4-20 / 0-20 비교 + 단선 (①·② 페이지 공유) */
+let aiMode='420',aiBreak=false;const aiHist=Array(28).fill(12);
+function aiMa(){const pct=+$('aiSlider').value;
+  if(aiBreak)return 0;
+  return aiMode==='420'?4+16*pct/100:20*pct/100;}
+function drawAi(){
+  const pct=+$('aiSlider').value,ma=aiMa();
+  $('aiPctLab').textContent=pct+'%';
+  $('aiVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
+  $('aiVal').className='big'+(aiBreak?' warn':'');
+  $('aiBreak').textContent=aiBreak?'전선 다시 연결':'전선 끊기 (단선)';
+  $('aiBreak').classList.toggle('on',aiBreak);
+  $('whySlider').value=pct;
+  $('whyPctLab').textContent=pct+'%';
+  $('whyVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
+  $('whyVal').className='bigVal'+(aiBreak?' warn':'');
+  $('whyMark').style.left=(ma/20*100)+'%';
+  $('whyBreak').textContent=aiBreak?'전선 다시 연결':'전선 끊기 (단선)';
+  $('whyBreak').classList.toggle('on',aiBreak);
+  $('mode420').classList.toggle('on',aiMode==='420');
+  $('mode020').classList.toggle('on',aiMode==='020');
+  let msg;
+  if(aiMode==='420'){
+    msg=aiBreak?'단선: <b>0mA</b>라서 바로 고장이라고 알아. 정상 0%는 4mA니까 구분돼.'
+      :'정상: '+pct+'% → <b>'+ma.toFixed(1)+'mA</b>. 0%여도 4mA가 흘러 살아 있어.';
+  }else{
+    msg=aiBreak?'단선: <b>0mA</b>. 그런데 진짜 0%여도 0mA라 구분이 안 돼. 이래서 0–20mA를 안 써.'
+      :'비교용: '+pct+'% → <b>'+ma.toFixed(1)+'mA</b>. 0%에서 0mA인데 단선과 똑같이 보여.';
+  }
+  $('whyNote').innerHTML=msg;
+}
+$('aiSlider').oninput=drawAi;
+$('whySlider').oninput=()=>{$('aiSlider').value=$('whySlider').value;drawAi();};
+$('aiBreak').onclick=()=>{aiBreak=!aiBreak;drawAi();};
+$('whyBreak').onclick=()=>{aiBreak=!aiBreak;drawAi();};
+$('mode420').onclick=()=>{aiMode='420';drawAi();};
+$('mode020').onclick=()=>{aiMode='020';drawAi();};
+setInterval(()=>{aiHist.push(aiMa());aiHist.shift();
+  trend($('aiGraph'),aiHist,0,20,16,148,10,50);},450);
+
+/* AO */
+const aoHist=Array(28).fill(12);
+function drawAo(){
+  const pct=+$('aoSlider').value,ma=4+16*pct/100;
+  $('aoPctLab').textContent=pct+'%';
+  $('aoVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
+  const lift=pct*0.16;
+  $('aoPlug').setAttribute('transform','translate(0 '+(-lift)+')');
+  $('aoGap').setAttribute('y',99-lift);
+  $('aoGap').setAttribute('height',lift);
+  $('aoFlow').setAttribute('opacity',pct/100);
+  $('aoChev').setAttribute('opacity',pct/100);
+}
+$('aoSlider').oninput=drawAo;
+setInterval(()=>{aoHist.push(4+16*(+$('aoSlider').value)/100);aoHist.shift();
+  trend($('aoGraph'),aoHist,0,20,14,148,8,32);},450);
+
+showPage(0);
+drawDi();drawDo();drawAi();drawAo();
+</script></body></html>

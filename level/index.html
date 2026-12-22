@@ -13,7 +13,7 @@ h2{font-size:clamp(20px,5.8vw,23px);margin:0 0 2px;line-height:1.25;white-space:
 .chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:7px}
 .chip{border:1.5px solid var(--fg);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;background:var(--panel);white-space:nowrap}
 .chip.hot{background:var(--coil);color:#222}.arr{color:var(--mut);font-size:11px;flex:none}
-.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
 .tabs button{font-size:11px;letter-spacing:-.03em;padding:8px 0;border-radius:9px;white-space:nowrap}
 .tabs button.on{background:var(--coil);color:#222;border-color:var(--fg)}
 .page{display:none}.page.on{display:block}
@@ -68,16 +68,16 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .dashmove{stroke-dasharray:7 6;animation:dashmove .8s linear infinite}
 .flowdash{stroke-dasharray:8 7;animation:dashmove .65s linear infinite}
 @keyframes dashmove{to{stroke-dashoffset:-26}}
+.basicsLink{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
 </style></head><body><main>
 <h1>레벨 계열 LT·LS</h1>
+<a class="basicsLink" href="https://jholee850.github.io/Ship-simulators/basics/">신호·4–20mA 기초 먼저 보기 →</a>
 
 <nav class="tabs" aria-label="순서 탭">
 <button data-page="0" class="on">① 원리</button>
-<button data-page="1">② 신호</button>
-<button data-page="2">③ 4–20mA</button>
-<button data-page="3">④ LT</button>
-<button data-page="4">⑤ LS</button>
-<button data-page="5">⑥ 약자</button>
+<button data-page="1">② LT</button>
+<button data-page="2">③ LS</button>
+<button data-page="3">④ 약자</button>
 </nav>
 
 <!-- ① 원리 한눈에 -->
@@ -127,121 +127,9 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 </div>
 </section>
 
-<!-- ② 신호 종류 -->
-<section class="page card">
-<h2>② 신호 종류<span class="en">DI · DO · AI · AO — PLC·IAS 제어시스템 기준</span></h2>
-<p class="lead">입력은 들어오고, 출력은 나가요.</p>
-<div class="ioGrid">
-<div class="io">
-<h3>DI = Digital Input<small>접점 ON/OFF가 들어오는 입력</small></h3>
-<svg viewBox="0 0 160 92" role="img" aria-label="DI 접점과 사각파 그래프">
-<circle cx="22" cy="24" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
-<circle cx="58" cy="24" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
-<line id="diBlade" x1="22" y1="24" x2="54" y2="10" stroke="var(--fg)" stroke-width="3"/>
-<text x="40" y="42" text-anchor="middle" class="m" style="font-size:9.5px">현장 접점 (LS)</text>
-<path d="M14 78H150M14 78V52" stroke="var(--line)" fill="none"/>
-<text x="8" y="56" class="m" style="font-size:9px">1</text><text x="8" y="80" class="m" style="font-size:9px">0</text>
-<polyline id="diGraph" points="" fill="none" stroke="#2f7fe0" stroke-width="2.5"/>
-</svg>
-<div class="state" id="diState">DI = 0 · 접점 열림</div>
-<div class="btnRow"><button id="diBtn">접점 붙이기</button></div>
-<p class="one">중간값 없이 1 아니면 0.</p>
-</div>
-<div class="io">
-<h3>DO = Digital Output<small>켜고 끄는 명령이 나가는 출력</small></h3>
-<svg viewBox="0 0 160 92" role="img" aria-label="DO 램프와 솔레노이드">
-<circle id="doLamp" cx="42" cy="30" r="16" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
-<text x="42" y="58" text-anchor="middle" class="m" style="font-size:9.5px">알람 램프</text><text x="42" y="69" text-anchor="middle" class="m" style="font-size:8px">Alarm Lamp</text>
-<rect id="doCoil" x="92" y="14" width="46" height="32" rx="4" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
-<path d="M102 14V46M115 14V46M128 14V46" stroke="#8a97a6" stroke-width="2"/>
-<rect id="doPlunger" x="108" y="46" width="14" height="16" fill="#5d6a78" stroke="var(--fg)"/>
-<text x="115" y="74" text-anchor="middle" class="m" style="font-size:9.5px">솔레노이드 코일</text><text x="115" y="85" text-anchor="middle" class="m" style="font-size:8px">Solenoid Coil</text>
-</svg>
-<div class="state" id="doState">DO = OFF · 꺼짐</div>
-<div class="btnRow"><button id="doAuto" class="on">자동 반복</button><button id="doBtn">수동 ON</button></div>
-<p class="one">램프·코일을 켜고 꺼요.</p>
-</div>
-<div class="io">
-<h3>AI = 4–20mA<small>Analogue Input · 연속 입력</small></h3>
-<div class="big" id="aiVal">12.0mA · 50%</div>
-<svg viewBox="0 0 160 62" role="img" aria-label="AI 연속 신호 그래프">
-<path d="M14 52H150M14 52V8" stroke="var(--line)" fill="none"/>
-<text x="2" y="14" class="m" style="font-size:9px">20</text><text x="4" y="54" class="m" style="font-size:9px">4</text>
-<polyline id="aiGraph" points="" fill="none" stroke="#e07a1f" stroke-width="2.5"/>
-</svg>
-<div class="ctl"><label><span>측정값</span><b id="aiPctLab">50%</b></label>
-<input type="range" id="aiSlider" min="0" max="100" value="50"></div>
-<div class="btnRow"><button id="aiBreak">전선 끊기 (단선)</button></div>
-<p class="one">LT의 신호.</p>
-</div>
-<div class="io">
-<h3>AO = 4–20mA 명령<small>Analogue Output · 연속 출력</small></h3>
-<div class="big" id="aoVal">12.0mA · 50%</div>
-<svg viewBox="0 0 160 118" role="img" aria-label="AO 연속 명령과 컨트롤 밸브 단면">
-<path d="M12 34H150M12 34V6" stroke="var(--line)" fill="none"/>
-<polyline id="aoGraph" points="" fill="none" stroke="#2e9e5b" stroke-width="2.5"/>
-<!-- 다이어프램 액추에이터 -->
-<path d="M52 66a28 17 0 0 1 56 0Z" fill="#7fa3b8" stroke="var(--fg)" stroke-width="2"/>
-<path d="M52 66q7-4 14 0t14 0 14 0 14 0" fill="none" stroke="var(--fg)" stroke-width="2"/>
-<polyline points="80,50 74,55 86,59 80,64" fill="none" stroke="var(--fg)" stroke-width="2"/>
-<path d="M68 66v8M92 66v8" stroke="var(--fg)" stroke-width="2.5"/>
-<text x="2" y="50" class="m" style="font-size:9px">액추에이터</text><text x="2" y="61" class="m" style="font-size:8px">Actuator</text>
-<path d="M44 54h10" stroke="var(--mut)" stroke-width="1.4"/>
-<!-- 배관과 밸브 몸통 -->
-<rect x="2" y="92" width="156" height="15" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
-<path d="M56 107V84l10-10h28l10 10v23Z" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
-<rect x="69" y="99" width="22" height="5" fill="#5d6a78" stroke="var(--fg)"/>
-<rect id="aoGap" x="72" y="99" width="16" height="0" fill="#ffd23f" opacity=".8"/>
-<!-- 스템+플러그 (명령값 따라 위아래) -->
-<g id="aoPlug">
-<rect x="77" y="64" width="6" height="26" fill="#5d6a78" stroke="var(--fg)"/>
-<path d="M70 90h20l-3 9H73Z" fill="#d1493a" stroke="var(--fg)" stroke-width="1.6"/>
-</g>
-<path id="aoFlow" class="flowdash" d="M8 99.5h56q16-6 32 0h56" fill="none" stroke="#e07a1f" stroke-width="3" opacity=".5"/>
-<g id="aoChev" stroke="#e07a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5">
-<g><path d="M18 94l7 5.5-7 5.5"/><animateTransform attributeName="transform" type="translate" values="-8 0;22 0" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.2s" repeatCount="indefinite"/></g>
-<g><path d="M118 94l7 5.5-7 5.5"/><animateTransform attributeName="transform" type="translate" values="-8 0;22 0" dur="1.2s" begin="-.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.2s" begin="-.6s" repeatCount="indefinite"/></g>
-</g>
-<text x="80" y="116" text-anchor="middle" class="m" style="font-size:9px">컨트롤 밸브 Control Valve</text>
-</svg>
-<div class="ctl"><label><span>명령값</span><b id="aoPctLab">50%</b></label>
-<input type="range" id="aoSlider" min="0" max="100" value="50"></div>
-<p class="one">밸브를 그만큼 여는 명령.</p>
-</div>
-</div>
-<details><summary>자세히 보기</summary>
-<p>방향은 제어시스템 기준이야. 입력은 현장 → 제어시스템, 출력은 제어시스템 → 현장이야.</p>
-<p><b>PLC</b> = Programmable Logic Controller = 프로그램으로 기계를 제어하는 컴퓨터.<br>
-<b>IAS</b> = Integrated Automation System = 선박 전체를 감시·제어하는 통합 자동화 시스템.</p>
-<p>DI 그래프가 각지게 꺾이는 게 디지털 신호의 모습이야. AI·AO는 값이 연속으로 변해서 그래프가 부드럽게 이어져. AO는 밸브 포지셔너나 I/P 컨버터로 나가서 밸브 개도를 정해.</p>
-</details>
-</section>
-
-<!-- ③ 왜 4–20mA -->
-<section class="page card">
-<h2>③ 왜 4–20mA인가<span class="en">왜 0mA부터 시작하지 않는가 · Live Zero</span></h2>
-<p class="lead">측정값 0% = 4mA, 100% = 20mA.<br>0mA는 단선·고장이라는 뜻.</p>
-<div class="bigVal" id="whyVal">12.0mA · 50%</div>
-<div class="scale"><i id="whyMark" style="left:60%"></i></div>
-<div class="scaleLab"><span>0mA 단선</span><span>4mA = 0%</span><span>20mA = 100%</span></div>
-<div class="ctl"><label><span>측정값</span><b id="whyPctLab">50%</b></label>
-<input type="range" id="whySlider" min="0" max="100" value="50"></div>
-<div class="seg" role="group" aria-label="신호 방식 비교">
-<button id="mode420" class="on">4–20mA (실제)</button>
-<button id="mode020">0–20mA (비교)</button>
-</div>
-<div class="btnRow"><button id="whyBreak">전선 끊기 (단선)</button></div>
-<div class="note" id="whyNote"></div>
-<details><summary>자세히 보기</summary>
-<p>4mA를 <b>살아 있는 0점, Live Zero</b>라고 해. 정상 0%에서도 4mA가 흐르니까, 전선이 끊겨 0mA가 되면 제어시스템이 바로 고장이라고 알아.</p>
-<p>2선식 트랜스미터는 이 전류로 자기 전자회로도 돌려야 해서 0%일 때도 최소 전류가 필요해. 또 전류 신호는 긴 배선의 전압 강하와 노이즈에 전압 신호보다 강해.</p>
-<p>측정값을 0%로 내리고 전선 끊기를 눌러봐. 0–20mA에서는 정상 0%와 단선이 둘 다 0mA라 구분이 안 돼.</p>
-</details>
-</section>
-
 <!-- ④ LT -->
 <section class="page card">
-<h2>④ LT = <span class="full">Level Transmitter</span><span class="en">액위를 재서 4–20mA로 보내는 기기 · AI</span></h2>
+<h2>② LT = <span class="full">Level Transmitter</span><span class="en">액위를 재서 4–20mA로 보내는 기기 · AI</span></h2>
 <p class="lead" id="ltLead">액위가 높을수록 바닥 압력이 커져요.</p>
 <div class="seg" role="group" aria-label="LT 방식 선택">
 <button id="ltDp" class="on">차압식 DP</button>
@@ -323,7 +211,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 
 <!-- ⑤ LS -->
 <section class="page card">
-<h2>⑤ LS = <span class="full full-s">Level Switch</span><span class="en">설정 높이에 닿으면 접점을 바꾸는 기기 · DI</span></h2>
+<h2>③ LS = <span class="full full-s">Level Switch</span><span class="en">설정 높이에 닿으면 접점을 바꾸는 기기 · DI</span></h2>
 <p class="lead">부자가 탱크 안에 있어요. 수직형과 수평형.</p>
 <svg viewBox="0 0 400 312" role="img" aria-label="탱크 안 수직형과 수평형 부자 레벨 스위치 단면" style="margin-top:8px">
 <defs><marker id="lsAh" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--fg)"/></marker></defs>
@@ -407,7 +295,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 
 <!-- ⑥ 약자 -->
 <section class="page card">
-<h2>⑥ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
+<h2>④ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
 <p class="lead">앞글자 = 재는 것, 뒷글자 = 하는 일.</p>
 <div class="terms">
 <div><b>LT</b> = Level Transmitter <span>= 액위를 재서 4–20mA로 보내는 기기</span></div>
@@ -416,12 +304,6 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <div><b>LAL</b> = Level Alarm Low <span>= 저레벨 알람</span></div>
 <div><b>DP</b> = Differential Pressure <span>= 두 곳의 압력 차이, 차압</span></div>
 <div><b>SG</b> = Specific Gravity <span>= 물과 비교한 액체의 무게, 비중</span></div>
-<div><b>DI</b> = Digital Input <span>= 접점 ON/OFF가 들어오는 입력</span></div>
-<div><b>DO</b> = Digital Output <span>= 램프·솔레노이드를 켜고 끄는 출력</span></div>
-<div><b>AI</b> = Analogue Input <span>= 4–20mA 연속 신호가 들어오는 입력</span></div>
-<div><b>AO</b> = Analogue Output <span>= 4–20mA 연속 명령이 나가는 출력</span></div>
-<div><b>LRV</b> = Lower Range Value <span>= 측정 범위의 아래값 (4mA 지점)</span></div>
-<div><b>URV</b> = Upper Range Value <span>= 측정 범위의 위값 (20mA 지점)</span></div>
 </div>
 <details><summary>자세히 보기</summary>
 <p>L은 Level(액위), T는 Transmitter(보내는 기기), S는 Switch(접점 기기)야. PT·PS, TT·TS와 같은 규칙이라 앞글자만 보면 무엇을 재는지 알 수 있어.</p>
@@ -457,103 +339,6 @@ function showPage(i){
 tabBtns.forEach(b=>b.onclick=()=>showPage(+b.dataset.page));
 $('prevBtn').onclick=()=>showPage(cur-1);
 $('nextBtn').onclick=()=>showPage(cur+1);
-
-/* DI: 접점 + 사각파 */
-let diOn=false;const diHist=Array(28).fill(0);
-function drawDi(){
-  $('diBlade').setAttribute('y2',diOn?24:10);
-  $('diState').textContent=diOn?'DI = 1 · 접점 닫힘':'DI = 0 · 접점 열림';
-  $('diState').className='state '+(diOn?'good':'');
-  $('diBtn').textContent=diOn?'접점 떼기':'접점 붙이기';
-  $('diBtn').classList.toggle('on',diOn);
-  const pts=[];diHist.forEach((v,i)=>{const x=16+i*4.8,y=v?56:76;
-    if(i>0)pts.push(x.toFixed(1)+','+(diHist[i-1]?56:76));
-    pts.push(x.toFixed(1)+','+y);});
-  $('diGraph').setAttribute('points',pts.join(' '));
-}
-$('diBtn').onclick=()=>{diOn=!diOn;drawDi();};
-setInterval(()=>{diHist.push(diOn?1:0);diHist.shift();drawDi();},450);
-
-/* DO: 램프·솔레노이드 반복 */
-let doOn=false,doAuto=true;
-function drawDo(){
-  $('doLamp').setAttribute('fill',doOn?'#ffd23f':'#c9d2dc');
-  $('doCoil').setAttribute('fill',doOn?'#ffd23f':'#c9d2dc');
-  $('doPlunger').setAttribute('y',doOn?40:46);
-  $('doState').textContent=doOn?'DO = ON · 켜짐':'DO = OFF · 꺼짐';
-  $('doState').className='state '+(doOn?'good':'');
-  $('doBtn').textContent=doOn?'수동 OFF':'수동 ON';
-  $('doAuto').textContent=doAuto?'자동 반복':'자동 시작';
-  $('doAuto').classList.toggle('on',doAuto);
-}
-setInterval(()=>{if(doAuto){doOn=!doOn;drawDo();}},1200);
-$('doAuto').onclick=()=>{doAuto=!doAuto;drawDo();};
-$('doBtn').onclick=()=>{doAuto=false;doOn=!doOn;drawDo();};
-
-/* AI / AO 공통 트렌드 */
-function trend(el,hist,lo,hi,x0,x1,yTop,yBot){
-  const pts=hist.map((v,i)=>{const x=x0+i*(x1-x0)/(hist.length-1);
-    const y=yBot-(clamp(v,lo,hi)-lo)/(hi-lo)*(yBot-yTop);
-    return x.toFixed(1)+','+y.toFixed(1);});
-  el.setAttribute('points',pts.join(' '));
-}
-
-/* AI + 4-20 / 0-20 비교 + 단선 (①·② 페이지 공유) */
-let aiMode='420',aiBreak=false;const aiHist=Array(28).fill(12);
-function aiMa(){const pct=+$('aiSlider').value;
-  if(aiBreak)return 0;
-  return aiMode==='420'?4+16*pct/100:20*pct/100;}
-function drawAi(){
-  const pct=+$('aiSlider').value,ma=aiMa();
-  $('aiPctLab').textContent=pct+'%';
-  $('aiVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
-  $('aiVal').className='big'+(aiBreak?' warn':'');
-  $('aiBreak').textContent=aiBreak?'전선 다시 연결':'전선 끊기 (단선)';
-  $('aiBreak').classList.toggle('on',aiBreak);
-  $('whySlider').value=pct;
-  $('whyPctLab').textContent=pct+'%';
-  $('whyVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
-  $('whyVal').className='bigVal'+(aiBreak?' warn':'');
-  $('whyMark').style.left=(ma/20*100)+'%';
-  $('whyBreak').textContent=aiBreak?'전선 다시 연결':'전선 끊기 (단선)';
-  $('whyBreak').classList.toggle('on',aiBreak);
-  $('mode420').classList.toggle('on',aiMode==='420');
-  $('mode020').classList.toggle('on',aiMode==='020');
-  let msg;
-  if(aiMode==='420'){
-    msg=aiBreak?'단선: <b>0mA</b>라서 바로 고장이라고 알아. 정상 0%는 4mA니까 구분돼.'
-      :'정상: '+pct+'% → <b>'+ma.toFixed(1)+'mA</b>. 0%여도 4mA가 흘러 살아 있어.';
-  }else{
-    msg=aiBreak?'단선: <b>0mA</b>. 그런데 진짜 0%여도 0mA라 구분이 안 돼. 이래서 0–20mA를 안 써.'
-      :'비교용: '+pct+'% → <b>'+ma.toFixed(1)+'mA</b>. 0%에서 0mA인데 단선과 똑같이 보여.';
-  }
-  $('whyNote').innerHTML=msg;
-}
-$('aiSlider').oninput=drawAi;
-$('whySlider').oninput=()=>{$('aiSlider').value=$('whySlider').value;drawAi();};
-$('aiBreak').onclick=()=>{aiBreak=!aiBreak;drawAi();};
-$('whyBreak').onclick=()=>{aiBreak=!aiBreak;drawAi();};
-$('mode420').onclick=()=>{aiMode='420';drawAi();};
-$('mode020').onclick=()=>{aiMode='020';drawAi();};
-setInterval(()=>{aiHist.push(aiMa());aiHist.shift();
-  trend($('aiGraph'),aiHist,0,20,16,148,10,50);},450);
-
-/* AO */
-const aoHist=Array(28).fill(12);
-function drawAo(){
-  const pct=+$('aoSlider').value,ma=4+16*pct/100;
-  $('aoPctLab').textContent=pct+'%';
-  $('aoVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
-  const lift=pct*0.16;
-  $('aoPlug').setAttribute('transform','translate(0 '+(-lift)+')');
-  $('aoGap').setAttribute('y',99-lift);
-  $('aoGap').setAttribute('height',lift);
-  $('aoFlow').setAttribute('opacity',pct/100);
-  $('aoChev').setAttribute('opacity',pct/100);
-}
-$('aoSlider').oninput=drawAo;
-setInterval(()=>{aoHist.push(4+16*(+$('aoSlider').value)/100);aoHist.shift();
-  trend($('aoGraph'),aoHist,0,20,14,148,8,32);},450);
 
 /* LT: 액위 → 차압(비중 영향) 또는 레이더 거리 → mA */
 let ltMode='dp',ltSg=1.0;
@@ -658,5 +443,5 @@ function drawLs(){
 
 
 showPage(0);
-drawDi();drawDo();drawAi();drawAo();drawLt();drawLs();
+drawLt();drawLs();
 </script></body></html>
