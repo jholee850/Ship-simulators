@@ -13,7 +13,7 @@ h2{font-size:clamp(20px,5.8vw,23px);margin:0 0 2px;line-height:1.25;white-space:
 .chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:7px}
 .chip{border:1.5px solid var(--fg);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;background:var(--panel);white-space:nowrap}
 .chip.hot{background:var(--coil);color:#222}.arr{color:var(--mut);font-size:11px;flex:none}
-.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
 .tabs button{font-size:11px;letter-spacing:-.03em;padding:8px 0;border-radius:9px;white-space:nowrap}
 .tabs button.on{background:var(--coil);color:#222;border-color:var(--fg)}
 .page{display:none}.page.on{display:block}
@@ -68,12 +68,19 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .dashmove{stroke-dasharray:7 6;animation:dashmove .8s linear infinite}
 .flowdash{stroke-dasharray:8 7;animation:dashmove .65s linear infinite}
 @keyframes dashmove{to{stroke-dashoffset:-26}}
+.contactGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.contactCard{border:1.5px solid var(--line);border-radius:14px;padding:10px;background:var(--panel)}
+.contactCard h3{font-size:17px}
+.contactCard .en2{font-size:12px;color:var(--muted);font-weight:700}
+.contactCard p{font-size:13.5px;margin-top:4px;line-height:1.5}
+.contactNow{font-size:15px;font-weight:800;margin-top:6px}
 </style></head><body><main>
 <h1>공통 기초 신호·4–20mA</h1>
 <nav class="tabs" aria-label="순서 탭">
 <button data-page="0" class="on">① 신호</button>
-<button data-page="1">② 4–20mA</button>
-<button data-page="2">③ 약자</button>
+<button data-page="1">② 접점 NO·NC</button>
+<button data-page="2">③ 4–20mA</button>
+<button data-page="3">④ 약자</button>
 </nav>
 
 <!-- ① 신호 종류 -->
@@ -166,9 +173,56 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 </details>
 </section>
 
+<!-- ② 접점 NO·NC -->
+<section class="page card">
+<h2>② 접점 NO · NC<span class="en">Normally Open · Normally Closed</span></h2>
+<p class="lead">스위치 기기(PS·TS·LS)의 접점은 평소 상태가 두 가지야.</p>
+<div class="contactGrid">
+<div class="contactCard">
+<h3>NO <span class="en2">Normally Open</span></h3>
+<p>평소 <b>열림</b> → 동작하면 <b>닫힘</b></p>
+<svg viewBox="0 0 150 54" width="100%" aria-label="NO 접점 그림">
+<line x1="8" y1="38" x2="58" y2="38" stroke="var(--fg)" stroke-width="3"/>
+<circle cx="62" cy="38" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<g id="noBlade" style="transform-origin:62px 38px;transition:transform .35s">
+<line x1="62" y1="38" x2="112" y2="16" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>
+</g>
+<circle cx="116" cy="38" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<line x1="120" y1="38" x2="144" y2="38" stroke="var(--fg)" stroke-width="3"/>
+<circle id="noLamp" cx="132" cy="14" r="8" fill="#d8dee8" stroke="var(--fg)" stroke-width="2"/>
+</svg>
+<div class="contactNow" id="noNow">지금 열림 ○ · 신호 없음</div>
+<p>예: 고레벨 LS — 액위가 오르면 닫혀서 알람</p>
+</div>
+<div class="contactCard">
+<h3>NC <span class="en2">Normally Closed</span></h3>
+<p>평소 <b>닫힘</b> → 동작하면 <b>열림</b></p>
+<svg viewBox="0 0 150 54" width="100%" aria-label="NC 접점 그림">
+<line x1="8" y1="38" x2="58" y2="38" stroke="var(--fg)" stroke-width="3"/>
+<circle cx="62" cy="38" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<g id="ncBlade" style="transform-origin:62px 38px;transition:transform .35s">
+<line x1="62" y1="38" x2="114" y2="38" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>
+</g>
+<circle cx="116" cy="38" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<line x1="120" y1="38" x2="144" y2="38" stroke="var(--fg)" stroke-width="3"/>
+<circle id="ncLamp" cx="132" cy="14" r="8" fill="#ffd34d" stroke="var(--fg)" stroke-width="2"/>
+</svg>
+<div class="contactNow" id="ncNow">지금 닫힘 ● · 신호 들어감</div>
+<p>예: 정상일 때 닫혀 있다가 알람이면 열리는 접점</p>
+</div>
+</div>
+<div class="btnRow"><button id="contactBtn">스위치 동작시켜 보기</button></div>
+<div class="state" id="contactState">평소 상태야. NO는 열려 있고 NC는 닫혀 있어.</div>
+<details><summary>자세히 보기</summary>
+<p><b>"평소"의 기준이 중요해.</b> NO/NC는 동작하지 않은 상태를 기준으로 해. 그런데 레벨 스위치처럼 부자가 내려간 상태를 기준으로 적는 제조사도 있고, 정상 수위를 기준으로 적는 도면도 있어서 같은 접점인데 이름이 반대로 보일 수 있어. 결선할 때는 이름보다 <b>"알람일 때 접점이 닫히는지 열리는지"</b>를 확인해야 해.</p>
+<p><b>단선까지 생각하면:</b> 알람일 때 닫히는 방식(NO로 알람)은 전선이 끊기면 알람 신호가 안 들어가. 그래서 중요한 알람은 정상일 때 닫혀 있다가 알람·단선일 때 열리는 방식으로 결선하기도 해. 신호가 끊기면 곧 알람이라 고장을 놓치지 않거든. 어느 쪽인지는 선박 도면의 알람 철학을 따라가.</p>
+<p>PS·TS도 마찬가지야. 압력·온도가 설정값을 넘으면 접점이 바뀌는데, 그 접점이 NO인지 NC인지에 따라 제어시스템이 받는 신호가 반대가 돼.</p>
+</details>
+</section>
+
 <!-- ③ 왜 4–20mA -->
 <section class="page card">
-<h2>② 왜 4–20mA인가<span class="en">왜 0mA부터 시작하지 않는가 · Live Zero</span></h2>
+<h2>③ 왜 4–20mA인가<span class="en">왜 0mA부터 시작하지 않는가 · Live Zero</span></h2>
 <p class="lead">측정값 0% = 4mA, 100% = 20mA.<br>0mA는 단선·고장이라는 뜻.</p>
 <div class="bigVal" id="whyVal">12.0mA · 50%</div>
 <div class="scale"><i id="whyMark" style="left:60%"></i></div>
@@ -188,15 +242,17 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 </details>
 </section>
 
-<!-- ③ 약자 -->
+<!-- ④ 약자 -->
 <section class="page card">
-<h2>③ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
+<h2>④ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
 <p class="lead">계열이 달라도 공통으로 쓰는 약자예요.</p>
 <div class="terms">
 <div><b>DI</b> = Digital Input <span>= 접점 ON/OFF가 들어오는 입력</span></div>
 <div><b>DO</b> = Digital Output <span>= 램프·솔레노이드를 켜고 끄는 출력</span></div>
 <div><b>AI</b> = Analogue Input <span>= 4–20mA 연속 신호가 들어오는 입력</span></div>
 <div><b>AO</b> = Analogue Output <span>= 4–20mA 연속 명령이 나가는 출력</span></div>
+<div><b>NO</b> = Normally Open <span>= 평소 열림, 동작하면 닫히는 접점</span></div>
+<div><b>NC</b> = Normally Closed <span>= 평소 닫힘, 동작하면 열리는 접점</span></div>
 <div><b>PLC</b> = Programmable Logic Controller <span>= 프로그램으로 기계를 제어하는 컴퓨터</span></div>
 <div><b>IAS</b> = Integrated Automation System <span>= 선박 통합 자동화 시스템</span></div>
 <div><b>LRV</b> = Lower Range Value <span>= 측정 범위의 아래값 (4mA 지점)</span></div>
@@ -332,6 +388,23 @@ $('aoSlider').oninput=drawAo;
 setInterval(()=>{aoHist.push(4+16*(+$('aoSlider').value)/100);aoHist.shift();
   trend($('aoGraph'),aoHist,0,20,14,148,8,32);},450);
 
+
+/* 접점 NO·NC */
+let contactOn=false;
+function drawContact(){
+  $('noBlade').style.transform=contactOn?'rotate(23deg)':'rotate(0deg)';
+  $('ncBlade').style.transform=contactOn?'rotate(-23deg)':'rotate(0deg)';
+  $('noLamp').setAttribute('fill',contactOn?'#ffd34d':'#d8dee8');
+  $('ncLamp').setAttribute('fill',contactOn?'#d8dee8':'#ffd34d');
+  $('noNow').textContent=contactOn?'지금 닫힘 ● · 신호 들어감':'지금 열림 ○ · 신호 없음';
+  $('ncNow').textContent=contactOn?'지금 열림 ○ · 신호 없음':'지금 닫힘 ● · 신호 들어감';
+  $('contactBtn').textContent=contactOn?'평소 상태로 되돌리기':'스위치 동작시켜 보기';
+  $('contactState').textContent=contactOn
+    ?'동작한 상태야. NO는 닫히고 NC는 열렸어 — 정반대로 움직여.'
+    :'평소 상태야. NO는 열려 있고 NC는 닫혀 있어.';
+}
+$('contactBtn').onclick=()=>{contactOn=!contactOn;drawContact();};
+drawContact();
 showPage(0);
 drawDi();drawDo();drawAi();drawAo();
 </script></body></html>
