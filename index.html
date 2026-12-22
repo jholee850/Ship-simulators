@@ -40,6 +40,12 @@
   .card.disabled .tag { color:#7d93ad; }
   .card.disabled .title .abbr { color:#a8bccd; }
   .card.disabled .go { color:#7d93ad; }
+  .card { display:flex; gap:14px; align-items:flex-start; }
+  .cardIcon { flex:0 0 46px; width:46px; height:46px; border-radius:13px;
+    background:rgba(94,200,230,.12); border:1px solid rgba(94,200,230,.35);
+    display:flex; align-items:center; justify-content:center; color:#5ec8e6; }
+  .cardIcon svg { width:26px; height:26px; }
+  .cardBody { flex:1; min-width:0; }
   footer { text-align:center; margin-top:22px; font-size:12.5px; color:#6d87a3; line-height:1.6; }
 </style>
 </head>
@@ -50,37 +56,50 @@
   <p class="desc">기기 원리를 단면 그림으로 눌러보며<br>배우는 교육용 시뮬레이터 모음</p>
 </header>
 
+<!-- Icons: Lucide (ISC License), via better-icons / Iconify -->
 <main>
   <a class="card" href="basics/">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01M7 20v-4m5 4v-8m5 8V8m5-4v16"/></svg></span>
+    <span class="cardBody">
     <div class="tag">BASICS · 처음이면 여기부터</div>
     <div class="title">공통 기초 <span class="abbr">신호 · 4–20mA</span></div>
     <div class="eng">DI · DO · AI · AO · NO · NC · Live Zero</div>
     <p class="what">모든 계열에 공통인 신호 종류, 접점 NO·NC, 4–20mA를 한 번만 정리</p>
     <div class="go">열어보기 →</div>
+    </span>
   </a>
 
   <a class="card" href="pressure/">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14l4-4M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+    <span class="cardBody">
     <div class="tag">PRESSURE</div>
     <div class="title">압력 계열 <span class="abbr">PT · PS · PDT</span></div>
     <div class="eng">Pressure Transmitter · Pressure Switch · Differential Pressure Transmitter</div>
     <p class="what">압력이 다이어프램을 휘게 해서 4–20mA 신호와 접점이 되는 과정</p>
     <div class="go">열어보기 →</div>
+    </span>
   </a>
 
   <a class="card" href="temperature/">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0"/></svg></span>
+    <span class="cardBody">
     <div class="tag">TEMPERATURE</div>
     <div class="title">온도 계열 <span class="abbr">TT · TS</span></div>
     <div class="eng">Temperature Transmitter · Temperature Switch</div>
     <p class="what">온도가 감지 소자를 바꿔서 4–20mA 신호와 접점이 되는 과정</p>
     <div class="go">열어보기 →</div>
+    </span>
   </a>
 
   <a class="card" href="level/">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12q2.5 2 5 0t5 0t5 0t5 0M2 19q2.5 2 5 0t5 0t5 0t5 0M2 5q2.5 2 5 0t5 0t5 0t5 0"/></svg></span>
+    <span class="cardBody">
     <div class="tag">LEVEL</div>
     <div class="title">레벨 계열 <span class="abbr">LT · LS</span></div>
     <div class="eng">Level Transmitter · Level Switch</div>
     <p class="what">탱크 액위를 재서 4–20mA 신호와 접점으로 바꾸는 과정</p>
     <div class="go">열어보기 →</div>
+    </span>
   </a>
 
 
