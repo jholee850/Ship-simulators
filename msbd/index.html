@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>MSBD 발전기 병렬운전 시뮬레이터</title>
+<meta name="claude:search" content="선박 주배전반(MSBD) 발전기 병렬운전 시뮬레이터. 3상 440V 60Hz 2,500kVA 발전기 3대의 START/STOP, 가버너, AVR, ACB 투입을 한 화면에서 조작하고 동기검정기, 위상차 파형, 돌입전류와 보호계전기 트립을 관찰한다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f4f7;--fg:#14181d;--cd:#fff;--mu:#667085;--ln:#d3d8e0;--bl:#1d6fd8;--or:#e07a10;--gr:#17894a;--rd:#d52b2b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1217;--fg:#e6e9ee;--cd:#171d25;--mu:#8b95a5;--ln:#2b3440;--bl:#5aa2ff;--or:#ffa23a;--gr:#2fb86d;--rd:#ff5d5d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1217;--fg:#e6e9ee;--cd:#171d25;--mu:#8b95a5;--ln:#2b3440;--bl:#5aa2ff;--or:#ffa23a;--gr:#2fb86d;--rd:#ff5d5d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.w{max-width:760px;margin:auto;padding:6px 8px}
+h1{font-size:15px;margin:2px 0 5px}h1 small{color:var(--mu);font-weight:400;font-size:11px;margin-left:6px}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:8px;margin:6px 0}
+#dash{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:6px 7px;box-shadow:0 4px 10px #0005}#dash.fl{position:static}
+#dash.alm{border-color:var(--rd);box-shadow:0 0 0 2px var(--rd),0 4px 10px #0005}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.hd b{font:700 12px ui-monospace,Menlo,monospace}.hd button{min-height:24px;padding:0 8px;font-size:12px}.st{font-size:12px;font-weight:700}
+.sg{display:grid;grid-template-columns:130px 1fr;gap:6px;margin:4px 0 2px}
+canvas{width:100%;display:block}#sc,#wv{height:130px}#t0,#t2{height:54px}.g2s{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#si{font:600 12px ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px;line-height:18px;padding:0 5px;border-radius:5px;margin-bottom:3px}
+#si.tpb{background:var(--rd);color:#fff;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.35}}.blk{animation:bl .8s steps(2) infinite}
+.mt.s{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:4px 0}
+.t{background:var(--bg);border-radius:7px;padding:2px 4px;min-width:0}.t small{display:block;color:var(--mu);font-size:9px}
+.t b{font:600 13px ui-monospace,Menlo,monospace;white-space:nowrap}.t.x b{color:var(--rd)}
+button{font:inherit;font-size:13px;border:1px solid var(--ln);background:var(--bg);color:var(--fg);border-radius:8px;padding:5px 6px;min-height:34px}
+button.on{background:var(--gr);color:#fff;border-color:var(--gr)}button.oa{background:var(--or);color:#fff;border-color:var(--or)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:5px 0}.tabs.c4{grid-template-columns:repeat(4,1fr)}
+.tabs button{min-width:0;padding:3px 2px;line-height:1.15;white-space:nowrap;font-size:12px;font-weight:700}
+.tabs button small{display:block;font-size:10px;font-weight:400}
+.sl{outline:2px solid var(--or);outline-offset:1px}
+.s-cl{background:var(--gr);color:#fff;border-color:var(--gr)}.s-run{border-color:var(--gr)}.s-off{opacity:.55}
+.s-trip{background:var(--rd);color:#fff;border-color:var(--rd);animation:bl 1s steps(2) infinite}
+.bs{color:var(--gr);border-color:var(--gr)}.bs.on{background:var(--gr);color:#fff;box-shadow:0 0 10px var(--gr)}
+.bp{color:var(--rd);border-color:var(--rd)}.bp.on{background:var(--rd);color:#fff;box-shadow:0 0 10px var(--rd)}
+.ba{color:var(--mu)}.ba.on{background:var(--gr);color:#fff;border-color:var(--gr);box-shadow:0 0 10px var(--gr)}
+.br.trp{background:var(--rd);color:#fff;border-color:var(--rd);animation:bl .8s steps(2) infinite}
+.row{display:flex;align-items:center;gap:6px;margin:4px 0}.row span{width:44px;color:var(--mu);font-size:12px;flex:none}
+.row input[type=range]{flex:1;min-width:0}.row button{min-height:30px;padding:2px 9px}
+.row b{width:50px;text-align:right;font:600 12px ui-monospace,monospace;flex:none}
+#log div{font-size:12px;padding:3px 0;border-bottom:1px solid var(--ln)}.mu{color:var(--mu);font-size:12px}
+</style></head><body><div class="w">
+<h1>MSBD 병렬운전 시뮬레이터<small>3φ 440V 60Hz · 2,500kVA ×3</small></h1>
+<div class="cd" id="dash">
+<div class="hd"><span>BUS <b id="sbV">-</b>V <b id="sbF">-</b>Hz <b id="sbP">-</b></span><span id="ss" class="st"></span><button id="md" onclick="setMode()">SYM</button><button onclick="$('#dash').classList.toggle('fl')">📌</button></div>
+<div class="sg"><canvas id="sc"></canvas><canvas id="wv"></canvas></div>
+<div id="si"></div>
+<div class="g2s"><canvas id="t0"></canvas><canvas id="t2"></canvas></div>
+<div class="mt s"><div class="t" id="tV"><small>V</small><b id="kV">-</b></div><div class="t" id="tA"><small>A</small><b id="kA">-</b></div><div class="t" id="tF"><small>Hz</small><b id="kHz">-</b></div><div class="t" id="tP"><small>kW</small><b id="kkW">-</b></div><div class="t"><small>kVAR</small><b id="kQ">-</b></div><div class="t"><small>PF</small><b id="kPF">-</b></div></div>
+<div class="tabs"><button id="tb0" onclick="sel=0"><b>G1</b><small id="ts0"></small></button><button id="tb1" onclick="sel=1"><b>G2</b><small id="ts1"></small></button><button id="tb2" onclick="sel=2"><b>G3</b><small id="ts2"></small></button></div>
+<div class="tabs c4"><button class="bs" id="bst" onclick="srt(sel)">START</button><button class="bp" id="bsp" onclick="stp(sel)">STOP</button><button class="ba" id="kcb" onclick="cbt(sel)">ACB OPEN</button><button class="br" id="krs" onclick="rst(sel)">RESET</button></div>
+<div class="row"><span id="kfl">가버너</span><button onclick="fsd(sel,-.1)">▼</button><input type="range" id="kfs" min="57" max="66" step=".05" oninput="setFs(sel,+this.value)"><button onclick="fsd(sel,.1)">▲</button><b id="kfv"></b></div>
+<div class="row"><span>AVR</span><button id="kav" onclick="G[sel].auto^=1">AUTO</button><input type="range" id="kvs" min="380" max="500" oninput="G[sel].vs=+this.value"><b id="kvv"></b></div>
+<div class="row"><span>부하</span><input type="range" id="ld" min="0" max="6000" step="50" value="1500"><b id="lv" style="width:62px"></b><button class="ba" id="b25" onclick="tg25()" title="싱크체크 릴레이: 위상 10°·주파수 0.2Hz·전압 5% 이내일 때만 투입 허가" style="white-space:nowrap;font-size:12px;font-weight:700">25 OFF</button></div>
+<div class="mu" style="font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">25 싱크체크 ON: 위상 10°·0.2Hz·5% 이내일 때만 투입 허가</div>
+</div>
+<div class="cd"><b>이벤트 / 트립 원인</b><div id="log"></div></div>
+<div class="cd mu">연습: ① G2 선택 → 가버너로 Δf≈0 ② 동기계 12시, 차전압 파형이 0일 때 ACB 투입 ③ 일부러 90°~180°에서 투입해 돌입전류·트립 확인.<br>SYM = 부하 자동 균등분담(기본). 투입하면 가버너가 공통 주파수로 맞춰지고, 가버너 ▼▲는 모선 주파수를 조정. ASYM = 수동 드룹운전: 가버너로 발전기별 kW를 이동 (한 대 ▲, 다른 대 ▼로 주파수 유지). 25 = 싱크체크 릴레이: ACB 투입 전 모선과 발전기가 맞는지 확인해, 위상차 10° · 주파수차 0.2Hz · 전압차 5% 이내일 때만 투입을 허가합니다. 버튼 ON(초록 점등) = 불일치 시 투입 차단, OFF(회색) = 강제 투입 가능. 파형: 흰색 모선 / 주황 발전기 / 빨강 점선 차전압 (주파수 차이는 ×6 확대 표시 — 실제 비율이면 0.5Hz 차이는 3사이클 안에서 거의 안 보임). 하단 좌측 그래프 = 전류(pu, 3.5 순간트립·1.1 과부하), 우측 = 주파수(흰색 모선, 주황 선택 발전기).</div>
+</div><script>
+const $=s=>document.querySelector(s),PI=Math.PI,wr=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},dg=a=>Math.round(a*180/PI);
+const SR=2500,PR=2000,VN=440,IB=SR*1e3/Math.sqrt(3)/VN,X=.3,KD=PR/(.04*60),GC=['bl','or','gr'];
+let load=1500,sel=1,tm=0,hist=[],C={},bus={f:60,V:440,live:1},mode='SYM',chk25=false;
+const G=[60,60.6,59.5].map((f,i)=>({fs:f,f:i>1?0:f,vs:440,v:i>1?0:440,run:i<2?1:0,auto:1,cb:i==0,d:i?1+i:0,w:0,sw:0,P:0,Q:0,I:0,It:0,Psw:0,Pss:0,Pl:i?0:1500,peak:0,trip:'',ov:0,rp:0,vo:0,fo:0}));
+const logs=[];function log(m){logs.unshift(tm.toFixed(1)+'s '+m);if(logs.length>8)logs.pop();$('#log').innerHTML=logs.map(x=>'<div>'+x+'</div>').join('')}
+function trip(i,code,why){const g=G[i];g.cb=false;g.sw=0;g.trip=code;g.d=0;log('⚠ G'+(i+1)+' 트립 ['+code+'] '+why);
+ const r=G.filter(x=>x.cb);if(r.length==1){r[0].sw=0;r[0].d=0}if(!r.length)log('⚠ 블랙아웃 — 모선 무전압')}
+function cbt(i){const g=G[i];if(g.cb){g.cb=false;g.sw=0;g.d=0;log('G'+(i+1)+' ACB 수동 개방');return}
+ if(g.trip){log('G'+(i+1)+' 트립 상태 — RESET 먼저');return}
+ if(!g.run||g.f<50||g.v<300){log('G'+(i+1)+' 기동/전압 미확립 — 투입 불가');return}
+ if(!G.some(x=>x.cb)){g.cb=true;g.Pl=load;bus.f=g.f;g.d=0;log('G'+(i+1)+' 무전압 모선에 투입 (Dead bus)');return}
+ const df=g.f-bus.f,dv=g.v-bus.V;
+ if(chk25&&!(Math.abs(g.d)<.175&&Math.abs(df)<.2&&Math.abs(dv)/VN<.05)){log('G'+(i+1)+' 싱크체크(25) 차단: Δθ '+dg(g.d)+'° Δf '+df.toFixed(2)+'Hz ΔV '+dv.toFixed(0)+'V (허용 10°/0.2Hz/5%)');return}
+ const oc=G.filter(x=>x.cb);if(mode=='SYM'){g.fs=+(oc.reduce((s,x)=>s+x.fs,0)/oc.length).toFixed(2);g.Pl=0}g.cb=true;g.sw=1;g.w=2*PI*df;g.peak=0;g.vo=g.fo=0;log('G'+(i+1)+' 병렬 투입: Δθ '+dg(g.d)+'° Δf '+df.toFixed(2)+'Hz ΔV '+dv.toFixed(0)+'V')}
+function tg25(){chk25=!chk25;log(chk25?'25 싱크체크 ON — 위상 ±10°, 주파수차 0.2Hz, 전압차 5% 이내일 때만 투입 허가':'25 싱크체크 OFF — 불일치 상태도 강제 투입 가능 (돌입전류·트립 주의)')}
+function rst(i){const g=G[i];g.trip='';g.ov=g.rp=g.vo=g.fo=0;g.peak=0}
+function srt(i){const g=G[i];if(g.run)return;g.run=1;log('G'+(i+1)+' 기동 — 속도·전압 상승 중')}
+function stp(i){const g=G[i];if(!g.run)return;if(g.cb){g.cb=false;g.sw=0;g.d=0;log('G'+(i+1)+' ACB 개방 후 정지')}else log('G'+(i+1)+' 정지');g.run=0}
+function setFs(i,v){v=Math.max(57,Math.min(66,+v.toFixed(2)));if(mode=='SYM'&&G[i].cb)G.forEach(g=>{if(g.cb)g.fs=v});else G[i].fs=v}
+function fsd(i,v){setFs(i,G[i].fs+v)}
+function setMode(){const cl=G.filter(g=>g.cb);if(mode=='SYM'){mode='ASYM';cl.forEach(g=>g.fs=Math.max(57,Math.min(66,+(bus.f+g.Pss/KD).toFixed(2))));log('ASYM(수동) 전환 — 가버너로 발전기별 부하 조정, 주파수는 드룹(4%) 특성으로 변동')}else{mode='SYM';cl.forEach(g=>{g.Pl=g.Pss;g.fs=+bus.f.toFixed(2)});log('SYM(균등분담) 전환 — 부하 자동 균등 배분, 가버너는 모선 주파수 조정')}}
+function step(dt){tm+=dt;const cl=G.filter(g=>g.cb),n=cl.length,k1=Math.min(1,dt/.6);
+ G.forEach(g=>{g.v+=((g.run&&g.f>54?(g.auto?VN:g.vs):0)-g.v)*k1});
+ if(n){const sym=mode=='SYM';bus.f+=((sym?cl.reduce((s,g)=>s+g.fs,0)/n:(cl.reduce((s,g)=>s+KD*g.fs,0)-load)/(n*KD))-bus.f)*Math.min(1,dt/.5);bus.V=cl.reduce((s,g)=>s+g.v,0)/n;bus.live=1;
+  cl.forEach(g=>{g.Pss=sym?(g.Pl+=(load/n-g.Pl)*Math.min(1,dt/.8)):KD*(g.fs-bus.f);g.Q=load*.75/n+1500*((g.v-bus.V)/VN)/.05;g.Psw=0;g.It=0});
+  cl.forEach(g=>{if(!g.sw)return;for(let k=0;k<4;k++){const h=dt/4;g.w+=(-89*Math.sin(g.d)-5.6*g.w)*h;g.d=wr(g.d+g.w*h)}
+   const a=g.v/VN,b=bus.V/VN;g.It=Math.sqrt(a*a+b*b-2*a*b*Math.cos(g.d))/X;g.Psw=SR*.5*a*b*Math.sin(g.d)/X;
+   if(Math.abs(g.d)<.02&&Math.abs(g.w)<.1){g.sw=0;g.d=0;g.It=0;g.Psw=0;log('G'+(G.indexOf(g)+1)+' 동기 인입 완료 (최대전류 '+g.peak.toFixed(2)+'pu)')}});
+  const sw=cl.filter(g=>g.sw),ot=cl.filter(g=>!g.sw);
+  if(sw.length&&ot.length){const It=sw.reduce((s,g)=>s+g.It,0),Ps=sw.reduce((s,g)=>s+g.Psw,0);ot.forEach(g=>{g.It=It/ot.length;g.Psw=-Ps/ot.length})}
+  cl.forEach(g=>{g.I=Math.hypot(Math.hypot(g.Pss,g.Q)/SR,g.It);g.P=g.Pss+g.Psw;g.peak=Math.max(g.peak,g.I)});
+  cl.forEach(g=>{if(!g.cb)return;const i=G.indexOf(g),ph=cl.some(x=>x.sw);
+   if(g.I>3.5)return trip(i,'50 순간과전류',g.I.toFixed(1)+'pu ('+Math.round(g.I*IB)+'A) 검출. '+(ph?'위상/전압 불일치 상태로 투입 → 차전압(Vg−Vb)이 발전기 리액턴스 X″≈0.3pu에만 걸려 돌입전류+전력 동요 발생':'과부하 또는 단락'));
+   g.ov=g.I>1.1?g.ov+dt:0;if(g.ov>8)return trip(i,'51 과부하','110% 초과 8초 지속 ('+g.I.toFixed(2)+'pu). 부하 분담 또는 발전기 추가 필요');
+   g.rp=g.Pss<-.08*PR?g.rp+dt:0;if(g.rp>3)return trip(i,'32 역전력','모터링 '+Math.round(g.Pss)+'kW — 가버너 설정이 모선보다 낮아 부하를 받지 못하고 끌려감');
+   g.vo=(g.v>1.1*VN||g.v<.9*VN)?g.vo+dt:0;if(g.vo>2)return trip(i,'27/59 전압','전압 '+g.v.toFixed(0)+'V (±10% 이탈 2초). 수동 AVR 설정 이상');
+   g.fo=(bus.f>63||bus.f<57)?g.fo+dt:0;if(g.fo>2)return trip(i,'81 주파수','모선 '+bus.f.toFixed(1)+'Hz (±5% 이탈). 과부하로 속도 붕괴 또는 가버너 이상')})}
+ else{bus.live=0;bus.V=0}
+ const nn=G.filter(g=>g.cb).length;G.forEach(g=>{if(g.cb)g.f=bus.f;else{if(!g.run)g.f=Math.max(0,g.f-4*dt);else if(g.f<g.fs-1)g.f=Math.min(g.fs,g.f+6*dt);else g.f+=(g.fs-g.f)*Math.min(1,dt/1.5);if(nn&&g.run)g.d=wr(g.d+2*PI*(g.f-bus.f)*dt);g.P=g.Q=g.I=0}})}
+function cc(){const s=getComputedStyle(document.documentElement);['bg','fg','cd','mu','ln','bl','or','gr','rd'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())}
+function cv(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!=Math.round(w*r)||c.height!=Math.round(h*r)){c.width=w*r;c.height=h*r}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.setLineDash([]);return[x,w,h]}
+function dSync(){const[x,w,h]=cv('#sc'),g=G[sel],R=Math.min(w,h)/2-6,cx=w/2,cy=h/2,act=bus.live&&!g.cb&&g.run&&g.f>50,df=g.f-bus.f,ok=act&&Math.abs(g.d)<.175&&Math.abs(df)<.2&&Math.abs(g.v-bus.V)/VN<.05;
+ x.lineWidth=2;x.strokeStyle=C.ln;x.beginPath();x.arc(cx,cy,R,0,2*PI);x.stroke();
+ x.strokeStyle=C.gr;x.lineWidth=6;x.beginPath();x.arc(cx,cy,R-3,-PI/2-.175,-PI/2+.175);x.stroke();
+ x.lineWidth=1.5;x.strokeStyle=C.mu;for(let k=0;k<12;k++){const a=k*PI/6;x.beginPath();x.moveTo(cx+R*.84*Math.sin(a),cy-R*.84*Math.cos(a));x.lineTo(cx+R*Math.sin(a),cy-R*Math.cos(a));x.stroke()}
+ x.fillStyle=C.mu;x.font='10px sans-serif';x.textAlign='center';x.fillText('FAST',cx+R*.45,cy-R*.5);x.fillText('SLOW',cx-R*.45,cy-R*.5);
+ const a=act?g.d:0;x.strokeStyle=!act?C.mu:ok?C.gr:C.rd;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*.78*Math.sin(a),cy-R*.78*Math.cos(a));x.stroke();
+ x.fillStyle=C.fg;x.beginPath();x.arc(cx,cy,4,0,2*PI);x.fill();
+ const br=act?Math.abs(Math.sin(g.d/2)):0;x.fillStyle=C.or;x.globalAlpha=.15+.85*br;x.beginPath();x.arc(cx,cy+R*.5,9,0,2*PI);x.fill();x.globalAlpha=1;x.fillStyle=C.mu;x.fillText('동기등',cx,cy+R*.5+22);
+ const s=$('#ss');s.textContent=!g.run&&!g.cb?'G'+(sel+1)+' 정지':!bus.live?'모선 무전압':g.cb?'G'+(sel+1)+' 투입됨':ok?'● 동기 OK':'● 불일치';s.style.color=ok?'var(--gr)':'var(--rd)';
+ $('#si').textContent=act?'Δθ '+dg(g.d)+'° Δf '+(df>=0?'+':'')+df.toFixed(2)+'Hz '+(df>0?'FAST':'SLOW')+' ΔV '+(g.v-bus.V).toFixed(0)+'V':g.cb?'병렬 중 — 위상차 0':'—'}
+function dWave(){const[x,w,h]=cv('#wv'),g=G[sel],vg=g.v/VN,vb=bus.live?bus.V/VN:0,d=!bus.live?0:g.cb?(g.sw?g.d:0):g.d,m=h/2,s=m/1.75,fb=bus.live?bus.f:60,rt=Math.max(.3,Math.min(2.5,1+6*(g.f-fb)/fb));
+ x.strokeStyle=C.ln;x.beginPath();x.moveTo(0,m);x.lineTo(w,m);x.stroke();
+ const pl=(f,c,ds)=>{x.beginPath();x.setLineDash(ds||[]);x.strokeStyle=c;x.lineWidth=2;for(let i=0;i<=w;i+=2){const y=m-s*f(i/w*6*PI);i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()};
+ pl(t=>vb*Math.sin(t),C.fg);pl(t=>vg*Math.sin(t*rt+d),C.or);pl(t=>vg*Math.sin(t*rt+d)-vb*Math.sin(t),C.rd,[4,3]);x.setLineDash([]);x.fillStyle=C.mu;x.font='9px sans-serif';x.textAlign='left';x.fillText('Δf×6 확대',3,10)}
+function dTr(id,ac,n,lo,hi,ln,cols){const[x,w,h]=cv(id);x.font='9px sans-serif';x.fillStyle=C.mu;x.fillText(hi,2,9);x.fillText(lo,2,h-2);
+ const Y=v=>h-Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*h;x.lineWidth=1;ln.forEach(([y,c])=>{x.strokeStyle=C[c];x.setLineDash([4,3]);x.beginPath();x.moveTo(0,Y(y));x.lineTo(w,Y(y));x.stroke()});x.setLineDash([]);
+ for(let s=0;s<n;s++){x.strokeStyle=C[cols[s]];x.lineWidth=2;x.beginPath();hist.forEach((r,k)=>{const px=w-(hist.length-1-k)*w/200,py=Y(ac(r,s));k?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
+function ui(){const g=G[sel],o=g.cb,S=(a,b)=>$(a).textContent=b,W=(a,b)=>$(a).classList.toggle('x',!!b),R=(a,c,v)=>$(a).classList.toggle(c,!!v),fa=document.activeElement.id,sp=G.reduce((s,x)=>s+(x.cb?x.P:0),0);
+ S('#sbV',bus.live?bus.V.toFixed(0):'0');S('#sbF',bus.live?bus.f.toFixed(2):'--');S('#sbP',Math.round(sp)+'kW');S('#lv',load+'kW');
+ [0,1,2].forEach(i=>{const x=G[i];S('#ts'+i,(x.trip?'TRIP':x.cb?(x.sw?'인입중':'ACB ON'):!x.run?(x.f>1?'STOPPING':'STOP'):x.f<x.fs-1?'STARTING':'RUN')+' '+(x.cb?Math.round(x.P):0)+'kW');
+  $('#tb'+i).className=(i==sel?'sl ':'')+(x.trip?'s-trip':x.cb?'s-cl':x.run?'s-run':'s-off')});
+ S('#kV',g.v.toFixed(0));S('#kA',o?Math.round(g.I*IB):0);S('#kHz',g.f.toFixed(2));S('#kkW',o?Math.round(g.P):0);S('#kQ',o?Math.round(g.Q):0);S('#kPF',o&&g.I>.01?(g.P/Math.hypot(g.P,g.Q)).toFixed(2):'-');
+ W('#tV',g.run&&Math.abs(g.v-VN)>.05*VN);W('#tA',o&&g.I>1.1);W('#tF',g.run&&Math.abs(g.f-60)>1.8);W('#tP',o&&g.P<0);
+ R('#bst','on',g.run);R('#bst','blk',g.run&&g.f<g.fs-1&&!o);R('#bsp','on',!g.run);R('#bsp','blk',!g.run&&g.f>1);
+ R('#kcb','on',o);S('#kcb',o?'ACB CLOSED':'ACB OPEN');R('#krs','trp',g.trip);$('#dash').classList.toggle('alm',G.some(x=>x.trip));
+ S('#b25',chk25?'25 ON':'25 OFF');R('#b25','on',chk25);S('#md',mode);R('#md','on',mode=='SYM');R('#md','oa',mode!='SYM');S('#kfl',mode=='SYM'&&o?'주파수':'가버너');if(fa!=='kfs')$('#kfs').value=g.fs;if(fa!=='kvs')$('#kvs').value=g.vs;
+ S('#kfv',g.fs.toFixed(2));S('#kvv',g.auto?'AUTO':g.vs+'V');R('#kav','on',g.auto);$('#kvs').disabled=!!g.auto;
+ const tr=G.map((x,i)=>x.trip?'G'+(i+1)+' '+x.trip:'').filter(Boolean),si=$('#si');si.classList.toggle('tpb',!!tr.length);
+ if(tr.length)si.textContent='⚠ TRIP '+tr.join(' / ')+' → RESET';else if(g.peak>1.01)si.textContent+='  PEAK '+g.peak.toFixed(1)+'pu'}
+$('#ld').oninput=e=>load=+e.target.value;
+let last=performance.now(),ha=0;
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);ha+=dt;if(ha>.1){ha=0;hist.push([G.map(g=>g.cb?g.I:0),bus.f,G[sel].f]);if(hist.length>200)hist.shift()}
+ cc();dSync();dWave();dTr('#t0',(r,s)=>r[0][s],3,0,6,[[3.5,'rd'],[1.1,'or']],GC);dTr('#t2',(r,s)=>s?r[2]:r[1],2,56,64,[[57,'rd'],[63,'rd']],['fg','or']);ui();requestAnimationFrame(loop)}
+log('시작: G1 운전·부하 1,500kW, G2 대기(60.6Hz), G3 정지 — START로 기동');requestAnimationFrame(loop);
+</script></body></html>

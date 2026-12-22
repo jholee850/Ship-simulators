@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>솔밸브 시뮬레이터</title>
+<meta name="claude:search" content="5/3 솔레노이드 밸브 회로 시뮬레이터. S1·S2 버튼으로 Y1·Y2 코일을 통전시키면 밸브 스풀이 움직이고 실린더가 전진·후진한다. 공압과 유압 모드를 토글로 전환하고 중립 타입과 유량조절 개도율을 바꿀 수 있다. 도면 스타일의 ISO 기호 회로.">
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+:root[data-theme="dark"]{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{position:relative;max-width:560px;height:100dvh;margin:0 auto;padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+h1{font-size:15px;margin:0;white-space:nowrap;line-height:1.15}h1 small{display:block;font-size:9.5px;font-weight:600;color:var(--mut);letter-spacing:.04em}
+.seg{display:flex;flex:1;border:1.5px solid var(--fg);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:5px 6px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--fg);color:var(--bg)}
+svg{display:block;background:var(--panel);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+#svg{width:100%;flex:1 1 auto;min-height:0}
+svg text{fill:var(--fg);font-size:12px}svg .m{fill:var(--mut)}
+.body{fill:none;stroke:var(--fg);stroke-width:2}.sym line,.sym path{stroke:var(--fg);stroke-width:1.6;fill:none}.sym{color:var(--fg)}
+#note{position:relative;background:var(--panel);border-left:4px solid var(--fg);border-radius:8px;padding:0 60px 0 9px;margin-bottom:4px;font-size:11px;line-height:1.3;min-height:28px;display:flex;align-items:center;cursor:pointer}
+.noteTitle{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noteBody{display:none}
+#note::after{content:"▾ 자세히";position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:10px;white-space:nowrap}
+#note.open{position:absolute;left:8px;right:8px;top:calc(40px + env(safe-area-inset-top,0px));z-index:5;display:block;min-height:0;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:12px;line-height:1.55}
+#note.open .noteTitle{display:block;margin-bottom:4px;padding-right:54px;white-space:normal}
+#note.open .noteBody{display:block}
+#note.open::after{content:"▴ 접기";top:12px;transform:none}
+#alm{height:0;line-height:22px;text-align:center;font-weight:700;border-radius:8px;overflow:hidden;font-size:11.5px}
+#alm.on{height:22px;margin-bottom:4px;background:#d1493a;color:#fff}
+.btns{display:flex;gap:6px;margin-top:5px}
+.btns button{flex:1;padding:7px 4px;font:inherit;font-size:13.5px;font-weight:700;border:2px solid var(--fg);border-radius:9px;background:var(--panel);color:var(--fg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.btns button.on,.hit.on{background:var(--coil);color:#222}
+#st{margin-top:4px;font-size:11px;line-height:1.25;min-height:2.5em}.warn{color:#d1493a}.hid{display:none!important}
+.sym rect{stroke:var(--fg);stroke-width:1.6}#vg rect{fill:none}
+@keyframes bl{50%{opacity:.2}}.blk{animation:bl .7s steps(2,start) infinite}
+@media(prefers-reduced-motion:reduce){.blk{animation:none}}
+.diags{display:grid;grid-template-columns:1.7fr 1.35fr;gap:5px;margin-top:4px}
+.diags.hyd{grid-template-columns:1.7fr 1fr 1.35fr}
+.diags svg{width:100%;height:100px}
+.diags #hsec{display:none}
+.diags.hyd #hsec{display:block}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+.row{background:var(--panel);border-radius:8px;padding:5px 7px}
+.row label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;color:var(--mut)}
+input[type=range]{width:100%;height:18px;margin:0}
+select{width:100%;padding:3px;font:inherit;font-size:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;margin-top:2px}
+.toprow{display:flex;gap:6px;margin-bottom:4px;align-items:stretch}
+.toprow #note{flex:1;margin:0}
+.neutralBox{width:150px;flex:none}
+.neutralBox select{height:28px;margin:0;padding:2px 4px;font-size:11.5px}
+.latchBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:58px;flex:none;background:var(--panel);border:2px solid var(--fg);border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;padding:2px 0}
+.latchBtn input{width:16px;height:16px;margin:0}
+.stage{display:flex;gap:6px;flex:1;min-height:0}
+.rail{width:66px;flex:none;background:var(--panel);border-radius:10px;padding:8px 3px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px 2px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0}
+.clab{font-size:9.5px;color:var(--mut);text-align:center;line-height:1.15}
+.cell b{font-size:10.5px;text-align:center;line-height:1.15}
+.rail input[type=range]{writing-mode:vertical-lr;direction:rtl;width:24px;flex:1;min-height:0;height:auto;margin:0}
+.rail:has(#loadRow.hid) #supRow{grid-column:1/-1}
+#svg{min-width:0}
+@media(max-height:720px){
+ .diags svg{height:72px}
+ #st{min-height:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .btns button{padding:5px 4px}
+ input[type=range]{height:16px}
+}
+@media(min-width:980px){
+ main{max-width:1180px;display:grid;grid-template-columns:minmax(400px,510px) 1fr;grid-template-rows:auto auto auto auto auto 1fr;column-gap:12px;row-gap:6px;padding:10px;
+ grid-template-areas:"head head" "svg note" "svg alm" "svg btns" "svg st" "svg diags"}
+ header{grid-area:head;margin:0}h1{font-size:17px}.seg button{padding:6px 8px;font-size:13px}
+ .stage{grid-area:svg;min-height:0} #svg{height:100%}
+ .toprow{grid-area:note;margin:0}.neutralBox{width:210px}.neutralBox select{height:auto;padding:5px;font-size:13px}
+ #note{margin:0;display:block;min-height:0;cursor:default;font-size:11.5px;line-height:1.45;padding:8px 10px}
+ #note .noteTitle{display:block;margin-bottom:3px;white-space:normal}
+ #note .noteBody{display:block}
+ #note::after{display:none}
+ #note.open{position:static;box-shadow:none}
+ #alm{grid-area:alm}#alm.on{margin:0}
+ .btns{grid-area:btns;margin:0}.btns button{padding:9px 4px;font-size:14px}
+ #st{grid-area:st;margin:0;font-size:12px;min-height:1.35em}
+ .diags{grid-area:diags;margin:0}
+ .diags{align-self:stretch} .diags svg{height:100%;min-height:132px}
+ .controls{grid-area:controls;margin:0;align-content:start;gap:6px}
+ .row{padding:7px 9px}.row label{font-size:11.5px}
+ input[type=range]{height:22px}select{padding:5px;font-size:13px}
+}
+#zoomBtn{flex:0 0 auto;padding:5px 8px;border:1.5px solid var(--fg);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#zoom{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#zoom.on{display:flex}
+#zoomBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700}
+#zoomClose{padding:7px 14px;border:2px solid var(--fg);border-radius:9px;background:var(--panel);color:var(--fg);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#zoomBody{flex:1;min-height:0;display:flex}
+#zoomBody svg{flex:1;width:100%;height:100%}
+.diags svg{cursor:zoom-in}
+
+#simWrap{display:flex;flex-direction:column;flex:1;min-height:0}
+#principle{flex:1;min-height:0;overflow-y:auto;display:none;padding-bottom:10px}
+body.principle #principle{display:block}
+body.principle #simWrap{display:none}
+body.principle #zoomBtn{visibility:hidden}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 6px}
+.chip{padding:4px 7px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);font-size:11px;font-weight:700;color:var(--mut)}
+.chip.on{background:var(--coil);border-color:var(--fg);color:#222}
+.chain .arr{color:var(--mut);font-size:11px}
+.prCard{background:var(--panel);border-radius:10px;padding:8px;margin-bottom:6px}
+.prCard h2{font-size:13px;margin:0 0 4px}
+.prCard h2 .en{display:block;font-size:10px;font-weight:600;color:var(--mut);letter-spacing:.03em;margin-top:1px}
+.chip{text-align:center;line-height:1.15}.chip small{display:block;font-size:8.5px;font-weight:600;letter-spacing:.02em;opacity:.75}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:11px;line-height:1.45}
+.terms div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed var(--line);padding:2px 0}
+.terms b{font-weight:600;white-space:nowrap}.terms span{color:var(--mut);font-weight:700;text-align:right}
+.prCard p{font-size:11.5px;line-height:1.5;margin:4px 0;color:var(--fg)}
+.prCard svg{width:100%;height:auto}
+.prBtnHead{font-size:11px;font-weight:700;color:var(--mut);margin:8px 0 4px}
+.prBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 6px}
+#prPlay{grid-column:1/-1;background:var(--fg);color:var(--bg)}
+#prPlay.on{background:var(--coil);color:#222}
+.prBtns button{flex:1;padding:8px 4px;font:inherit;font-size:13px;font-weight:700;border:2px solid var(--fg);border-radius:9px;background:var(--panel);color:var(--fg);cursor:pointer}
+.prBtns button.on{background:var(--coil);color:#222}
+#prDesc{font-size:12.5px;line-height:1.55;min-height:3.1em;background:var(--bg);border-radius:8px;padding:7px 9px}
+#prDesc b{display:block;font-size:13px;margin-bottom:2px}
+.prCols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.prCols .prCard{margin-bottom:0}
+#prPlunger,#prPoppet,#drPlunger{transition:transform .55s ease .1s}
+#prSpool{transition:transform .6s ease .25s}
+#prFlux{transition:opacity .4s;stroke-dasharray:6 6;animation:prdash 1.2s linear infinite}
+.prFlow{transition:opacity .45s;stroke-dasharray:8 5;animation:prdash .8s linear infinite}
+@keyframes prdash{to{stroke-dashoffset:-26}}
+@media(min-width:980px){
+ body:not(.principle) #simWrap{display:contents}
+ #principle{grid-column:1/-1;grid-row:2/-1;max-width:860px;margin:0 auto;width:100%}
+}
+</style></head><body><main>
+<header><h1>솔밸브 시뮬레이터<small>Solenoid Valve</small></h1><div class="seg"><button id="mPr" class="on">원리</button><button id="mP">공압</button><button id="mH">유압</button></div><button id="zoomBtn" title="회로 크게 보기">⛶ 크게</button></header><section id="principle">
+<div class="chain"><span class="chip">24VDC</span><span class="arr">→</span><span class="chip">전자석 흡인력<small>Electromagnet</small></span><span class="arr">→</span><span class="chip">플런저<small>Plunger</small></span><span class="arr">→</span><span class="chip">파일럿 압력<small>Pilot Pressure</small></span><span class="arr">→</span><span class="chip">스풀<small>Spool</small></span><span class="arr">→</span><span class="chip">유로 전환<small>Port Switching</small></span></div>
+<div class="prCard"><h2>파일럿식 솔밸브 단면 — 전체 뼈대<span class="en">Pilot-operated Solenoid Valve</span></h2>
+<svg viewBox="0 0 400 330" role="img" aria-label="파일럿식 솔레노이드 밸브 단면도">
+<defs><pattern id="prHt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a97a6" stroke-width="1.5" opacity=".55"/></pattern>
+<marker id="prAh" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="currentColor" stroke="none"/></marker></defs>
+<g transform="translate(0,-16)">
+<!-- 전원/스위치 -->
+<rect x="14" y="76" width="34" height="46" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<text x="31" y="94" text-anchor="middle" style="font-weight:700">+</text><text x="31" y="116" text-anchor="middle" style="font-weight:700">−</text>
+<text x="31" y="140" text-anchor="middle" style="font-weight:700;font-size:11px">24VDC</text>
+<circle cx="58" cy="84" r="3.5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/><circle cx="80" cy="84" r="3.5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<line id="prLever" x1="58" y1="84" x2="78" y2="68" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="69" y="62" text-anchor="middle" style="font-weight:700">S</text>
+<path id="prWire" d="M48 84H58M80 84H181V60M48 114H181V130" fill="none" stroke="var(--line)" stroke-width="2.5"/>
+<!-- 코일/플런저 -->
+<rect x="84" y="76" width="132" height="38" fill="var(--panel)" stroke="var(--line)"/>
+<ellipse id="prFlux" cx="181" cy="95" rx="46" ry="50" fill="none" stroke="#d1493a" stroke-width="2" opacity="0"/>
+<rect id="prCoil" x="152" y="60" width="58" height="70" fill="#f3c969" stroke="var(--fg)" stroke-width="2"/>
+<path d="M160 60V130M172 60V130M184 60V130M196 60V130" stroke="#b8860b" stroke-width="2"/>
+<text x="172" y="146" text-anchor="middle" style="font-weight:700;font-size:11px">코일 Y (전자석)</text>
+<text id="prFluxT" x="138" y="38" text-anchor="middle" style="font-weight:700;font-size:11px;fill:#d1493a" opacity="0">전자석이 철심을 당김</text>
+<path id="prFluxA" d="M118 42Q108 58 110 74" fill="none" stroke="#d1493a" stroke-width="1.8" marker-end="url(#prAh)" color="#d1493a" opacity="0"/>
+<g id="prPlunger"><rect x="92" y="80" width="36" height="30" fill="#5d6a78" stroke="var(--fg)" stroke-width="1.5"/><rect id="prStem" x="128" y="92" width="110" height="6" fill="#8a97a6" stroke="var(--fg)"/></g>
+<text x="110" y="146" text-anchor="middle" class="m" style="font-size:10px">플런저 (철심)</text>
+<!-- 파일럿 밸브 -->
+<rect x="216" y="60" width="92" height="70" fill="url(#prHt)" stroke="var(--fg)" stroke-width="2"/>
+<rect x="224" y="76" width="76" height="38" fill="var(--panel)"/>
+<polygon points="226,76 240,76 240,88 232,95 226,95" fill="#8a97a6" stroke="var(--fg)"/>
+<polygon points="226,114 240,114 240,102 232,95 226,95" fill="#8a97a6" stroke="var(--fg)"/>
+<g id="prPoppet"><polygon id="prPoppetTip" points="238,95 256,83 256,107" fill="#5d6a78" stroke="var(--fg)" stroke-width="1.5"/><rect x="256" y="86" width="16" height="18" fill="#8a97a6" stroke="var(--fg)" stroke-width="1.5"/></g>
+<ellipse id="prGap" cx="246" cy="95" rx="6" ry="13" fill="#e07a1f" opacity="0"/>
+<text x="232" y="125" text-anchor="middle" class="m" style="font-size:9px">시트</text>
+<text x="264" y="125" text-anchor="middle" style="font-weight:700;font-size:9.5px">포펫</text>
+<g id="prMoveArrows" opacity="0" stroke="#d1493a" stroke-width="3" color="#d1493a">
+<path d="M96 68H126" marker-end="url(#prAh)"/>
+<path d="M248 68H278" marker-end="url(#prAh)"/>
+</g>
+<g id="prLink" opacity=".35"><path d="M110 76V64H254V76" fill="none" stroke="#d1493a" stroke-width="1.8" stroke-dasharray="4 3"/><text x="182" y="59" text-anchor="middle" style="font-weight:700;font-size:9.5px;fill:#d1493a">철심—푸시핀—포펫 연결</text></g>
+<polyline id="prSpring" points="272,95 277,85 282,105 287,85 292,105 297,95" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<rect x="234" y="130" width="16" height="32" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="276" y="130" width="16" height="20" fill="var(--panel)" stroke="var(--line)"/>
+<text x="262" y="52" text-anchor="middle" style="font-weight:700;font-size:11px">파일럿 밸브</text>
+<text x="334" y="52" text-anchor="middle" class="m" style="font-size:10px;font-weight:700">복귀 스프링</text>
+<path d="M322 56Q312 74 301 88" fill="none" stroke="var(--mut)" stroke-width="1.8" marker-end="url(#prAh)" color="#5d6a78"/>
+<text x="266" y="71" text-anchor="middle" class="m" style="font-size:8.5px">압력이 차는 공간</text>
+</g>
+<text x="216" y="162" text-anchor="end" class="m" style="font-size:10px;font-weight:700">파일럿 공급 P</text>
+<path d="M220 158Q232 152 239 142" fill="none" stroke="var(--mut)" stroke-width="1.8" marker-end="url(#prAh)" color="#5d6a78"/>
+<g id="prPilotLab" opacity="0" style="transition:opacity .45s">
+<text x="392" y="92" text-anchor="end" style="font-weight:700;font-size:10px;fill:#c96a12">파일럿 유로</text>
+<text x="392" y="106" text-anchor="end" style="font-weight:700;font-size:10px;fill:#c96a12">→ 스풀 미는 공간</text>
+<path d="M352 112Q345 122 344 131" fill="none" stroke="#c96a12" stroke-width="1.8" marker-end="url(#prAh)" color="#c96a12"/>
+</g>
+<path id="prPilotFlow" class="prFlow" d="M242 146V79H262Q284 79 284 114V134H344V236" fill="none" stroke="#e07a1f" stroke-width="3.5" marker-end="url(#prAh)" color="#e07a1f" opacity="0"/>
+<!-- 메인 밸브: 포트 T96 A140 P184 B228 T272, 스풀 ON=왼쪽 / OFF=+44 -->
+<rect x="40" y="196" width="320" height="82" fill="url(#prHt)" stroke="var(--fg)" stroke-width="2"/>
+<rect x="48" y="220" width="304" height="32" fill="var(--panel)"/>
+<rect x="84" y="218" width="24" height="36" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3"/>
+<rect x="128" y="218" width="24" height="36" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3"/>
+<rect x="172" y="218" width="24" height="36" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3"/>
+<rect x="216" y="218" width="24" height="36" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3"/>
+<rect x="260" y="218" width="24" height="36" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="3 3"/>
+<rect id="prChamber" x="284" y="220" width="68" height="32" fill="#e07a1f" opacity="0"/>
+<g id="prSpool"><rect x="48" y="232" width="236" height="8" fill="#8a97a6"/><rect x="48" y="221" width="36" height="30" fill="#5d6a78" stroke="var(--fg)"/><rect x="152" y="221" width="24" height="30" fill="#5d6a78" stroke="var(--fg)"/><rect x="244" y="221" width="40" height="30" fill="#5d6a78" stroke="var(--fg)"/></g>
+<rect x="132" y="172" width="16" height="24" fill="var(--panel)" stroke="var(--line)"/><rect x="220" y="172" width="16" height="24" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="88" y="278" width="16" height="28" fill="var(--panel)" stroke="var(--line)"/><rect x="176" y="278" width="16" height="28" fill="var(--panel)" stroke="var(--line)"/><rect x="264" y="278" width="16" height="28" fill="var(--panel)" stroke="var(--line)"/>
+<path id="prFlowOff1" class="prFlow" d="M184 306V236H140V176" fill="none" stroke="#e07a1f" stroke-width="3.5" marker-end="url(#prAh)" color="#e07a1f" opacity=".55"/>
+<path id="prFlowOff2" class="prFlow" d="M228 176V236H272V302" fill="none" stroke="#8a97a6" stroke-width="3.5" marker-end="url(#prAh)" color="#8a97a6" opacity=".55"/>
+<path id="prFlow1" class="prFlow" d="M184 306V236H228V176" fill="none" stroke="#e07a1f" stroke-width="3.5" marker-end="url(#prAh)" color="#e07a1f" opacity="0"/>
+<path id="prFlow2" class="prFlow" d="M140 176V236H96V302" fill="none" stroke="#8a97a6" stroke-width="3.5" marker-end="url(#prAh)" color="#8a97a6" opacity="0"/>
+<text x="140" y="166" text-anchor="middle" style="font-weight:700">A</text><text x="228" y="166" text-anchor="middle" style="font-weight:700">B</text>
+<text x="96" y="322" text-anchor="middle" style="font-weight:700">T</text><text x="184" y="322" text-anchor="middle" style="font-weight:700">P</text><text x="272" y="322" text-anchor="middle" style="font-weight:700">T</text>
+<text x="200" y="212" text-anchor="middle" class="m" style="font-size:10px">메인 스풀 (굵은 부분=랜드가 포트를 막고 연다)</text>
+</svg>
+<div class="prBtnHead">동작 순서 보기 — 자동 재생 또는 한 단계씩</div>
+<div class="prBtns"><button id="prPlay">▶ 자동 단계 재생</button><button id="prPrev">◀ 한 단계 이전</button><button id="prNext">한 단계 다음 ▶</button><button id="prPower">전원 ON</button></div>
+<div id="prDesc"></div>
+</div>
+<div class="prCols">
+<div class="prCard"><h2>직접동작식<span class="en">Direct-acting</span></h2>
+<svg viewBox="0 0 200 150" role="img" aria-label="직접동작식 솔레노이드 밸브 단면">
+<!-- 코일: 가이드튜브를 감싼다 -->
+<rect x="52" y="24" width="34" height="54" fill="#f3c969" stroke="var(--fg)" stroke-width="2"/>
+<rect x="114" y="24" width="34" height="54" fill="#f3c969" stroke="var(--fg)" stroke-width="2"/>
+<path d="M60 24V78M70 24V78M80 24V78M122 24V78M132 24V78M142 24V78" stroke="#b8860b" stroke-width="2"/>
+<text x="69" y="16" text-anchor="middle" class="m" style="font-size:10px">코일</text>
+<!-- 가이드튜브 + 고정철심 -->
+<rect x="86" y="12" width="28" height="76" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="90" y="12" width="20" height="16" fill="#8a97a6" stroke="var(--fg)"/>
+<!-- 스프링: 플런저를 아래로 눌러 시트를 닫는다 -->
+<polyline points="100,28 94,33 106,38 94,43 106,48 100,52" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<text x="162" y="40" class="m" style="font-size:10px">스프링</text>
+<path d="M160 38Q128 40 108 44" fill="none" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#prAh)" color="#5d6a78"/>
+<!-- 플런저: 아래 끝 씰이 시트를 직접 막는다 -->
+<g id="drPlunger"><rect x="90" y="52" width="20" height="30" fill="#5d6a78" stroke="var(--fg)"/><polygon points="92,82 108,82 104,90 96,90" fill="#33414f" stroke="var(--fg)"/></g>
+<text x="38" y="64" text-anchor="end" class="m" style="font-size:10px">플런저</text>
+<path d="M40 62Q66 64 88 66" fill="none" stroke="var(--mut)" stroke-width="1.5" marker-end="url(#prAh)" color="#5d6a78"/>
+<!-- 밸브 몸체: P 입구 -> 시트 -> A 출구 -->
+<rect x="40" y="88" width="120" height="38" fill="url(#prHt)" stroke="var(--fg)" stroke-width="2"/>
+<rect x="48" y="104" width="46" height="14" fill="var(--panel)"/>
+<rect x="106" y="90" width="46" height="20" fill="var(--panel)"/>
+<rect x="94" y="90" width="12" height="16" fill="var(--panel)" stroke="var(--line)"/>
+<text x="122" y="92" class="m" style="font-size:9px">시트</text>
+<path id="drFlow" class="prFlow" d="M52 111H100V92H140V132" fill="none" stroke="#e07a1f" stroke-width="3.5" marker-end="url(#prAh)" color="#e07a1f" opacity="0"/>
+<text x="62" y="142" text-anchor="middle" style="font-weight:700;font-size:11px">P 공급(입구)</text>
+<text x="140" y="142" text-anchor="middle" style="font-weight:700;font-size:11px">A 출구</text>
+</svg>
+<p><b>P는 공급압이 들어오는 입구, A는 나가는 출구</b>다. 평소엔 스프링이 플런저를 눌러 아래 끝 씰이 시트를 막고, 전원이 들어오면 전자석이 플런저를 위로 당겨 올려 시트가 열리며 P→A로 흐른다. 플런저가 <b>직접 시트를 여닫는</b> 구조라 단순하지만, 코일 힘으로 압력과 스프링을 이겨야 해서 소형·소유량 밸브에 쓴다.</p></div>
+<div class="prCard"><h2>파일럿식<span class="en">Pilot-operated</span></h2>
+<p>코일은 <b>작은 파일럿 밸브만</b> 열고, 실제 스풀은 파일럿 압력이 민다.</p>
+<p>예: 파일럿압 0.5MPa × 스풀 단면적 78mm² ≈ <b>39N</b>. 코일 흡인력보다 훨씬 큰 힘을 얻는 <b>힘 증폭</b>이 핵심이다.</p>
+<p>공압 방향제어밸브 대부분이 이 방식이고, 유압 솔밸브는 푸시핀으로 스풀을 직접 미는 방식이 많다.</p></div>
+</div>
+<div class="prCard" style="margin-top:6px"><h2>주요 부품 영문 명칭<span class="en">도면·카탈로그에서 쓰는 정식 표기</span></h2>
+<div class="terms">
+<div><b>코일</b><span>Coil</span></div><div><b>전자석</b><span>Electromagnet</span></div>
+<div><b>플런저 (철심)</b><span>Plunger / Core</span></div><div><b>푸시핀</b><span>Push Pin</span></div>
+<div><b>파일럿 밸브</b><span>Pilot Valve</span></div><div><b>포펫</b><span>Poppet</span></div>
+<div><b>시트</b><span>Valve Seat</span></div><div><b>복귀 스프링</b><span>Return Spring</span></div>
+<div><b>메인 스풀</b><span>Main Spool</span></div><div><b>랜드</b><span>Spool Land</span></div>
+<div><b>방향제어밸브</b><span>Directional Control Valve</span></div><div><b>릴리프밸브</b><span>Relief Valve</span></div>
+<div><b>유량조절밸브</b><span>Flow Control Valve</span></div><div><b>실린더</b><span>Cylinder</span></div>
+<div><b>매니폴드 베이스</b><span>Manifold Base</span></div><div><b>포트</b><span>Port</span></div>
+</div>
+<p><b>P</b> = Pressure (공급) · <b>A·B</b> = Work Ports (실린더로 가는 작업 포트) · <b>T</b> = Tank (유압 탱크 리턴, 공압에서는 배기 Exhaust로도 표기)</p></div>
+<div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px">
+<div class="prCard"><h2>에어 매니폴드 (공압) — 밸브 여러 개를 한 받침에 얹는다<span class="en">Air Manifold</span></h2>
+<svg viewBox="0 0 400 176" role="img" aria-label="에어 매니폴드 단면 개념도">
+<!-- 밸브마다 따로 나가는 A/B 출력 -->
+<g stroke-width="3.5">
+<path d="M58 34V20" stroke="#e07a1f"/><path d="M98 34V20" stroke="#2f7fe0"/>
+<path d="M180 34V20" stroke="#e07a1f"/><path d="M220 34V20" stroke="#2f7fe0"/>
+<path d="M302 34V20" stroke="#e07a1f"/><path d="M342 34V20" stroke="#2f7fe0"/>
+</g>
+<g style="font-weight:700;font-size:11px" text-anchor="middle">
+<text x="58" y="14">A</text><text x="98" y="14">B</text>
+<text x="180" y="14">A</text><text x="220" y="14">B</text>
+<text x="302" y="14">A</text><text x="342" y="14">B</text>
+</g>
+<!-- 밸브 3개 -->
+<g fill="var(--panel)" stroke="var(--fg)" stroke-width="2">
+<rect x="36" y="34" width="84" height="44"/><rect x="158" y="34" width="84" height="44"/><rect x="280" y="34" width="84" height="44"/>
+</g>
+<g style="font-weight:700;font-size:12px" text-anchor="middle">
+<text x="78" y="60">밸브1</text><text x="200" y="60">밸브2</text><text x="322" y="60">밸브3</text>
+</g>
+<!-- 매니폴드 베이스 -->
+<rect x="16" y="78" width="368" height="72" fill="url(#prHt)" stroke="var(--fg)" stroke-width="2"/>
+<!-- 공통 배기 통로: P riser와 닿지 않게 끊어서 그림 -->
+<g stroke="#8a97a6" stroke-width="4">
+<path d="M28 98H70M86 98H192M208 98H314M330 98H376" fill="none"/>
+<path d="M52 78V98M104 78V98M174 78V98M226 78V98M296 78V98M348 78V98" fill="none" stroke-width="3"/>
+</g>
+<path d="M368 98H380" stroke="#8a97a6" stroke-width="4" marker-end="url(#prAh)" color="#8a97a6"/>
+<!-- 공통 공급 P 통로 -->
+<g stroke="#e07a1f" stroke-width="4" fill="none">
+<path d="M28 128H376"/>
+<path d="M78 78V128M200 78V128M322 78V128" stroke-width="3"/>
+</g>
+<path d="M20 128H32" stroke="#e07a1f" stroke-width="4" marker-end="url(#prAh)" color="#e07a1f"/>
+<text x="139" y="92" text-anchor="middle" style="font-weight:700;font-size:10.5px;fill:#5d6a78">공통 배기</text>
+<text x="139" y="122" text-anchor="middle" style="font-weight:700;font-size:10.5px;fill:#c96a12">공통 공급 P</text>
+<text x="200" y="144" text-anchor="middle" class="m" style="font-size:10.5px">매니폴드 베이스 — 밸브를 얹는 받침, 속에 공통 통로가 뚫려 있다</text>
+<text x="200" y="168" text-anchor="middle" style="font-weight:700;font-size:11px">공급·배기는 같이 쓰고, A·B 출력만 밸브마다 따로</text>
+</svg>
+<p>밸브마다 배관을 따로 하지 않고, 받침(베이스) 속 <b>공통 공급 P 통로와 공통 배기 통로</b>를 같이 쓴다. 실린더로 가는 <b>A·B만 밸브마다 따로</b> 나간다. 밸브 여러 개가 동시에 움직이면 공급 공기가 모자라 압력이 떨어질 수 있어, 그때를 기준으로 공급 굵기를 정한다.</p></div>
+<div class="prCard"><h2>하이드로블럭 (유압) — 쇳덩어리 속에 유로를 뚫는다<span class="en">Hydraulic Manifold Block</span></h2>
+<svg viewBox="0 0 400 196" role="img" aria-label="하이드로블럭 단면 개념도">
+<!-- 코일 + 솔밸브 -->
+<rect x="74" y="36" width="36" height="24" fill="#f3c969" stroke="var(--fg)" stroke-width="2"/>
+<text x="92" y="52" text-anchor="middle" style="font-weight:700;font-size:10px">코일</text>
+<rect x="110" y="28" width="150" height="40" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<text x="185" y="53" text-anchor="middle" style="font-weight:700;font-size:12px">솔밸브 (스풀)</text>
+<!-- 블럭 -->
+<rect x="16" y="68" width="368" height="104" fill="url(#prHt)" stroke="var(--fg)" stroke-width="2"/>
+<!-- 밸브 장착면 O링 -->
+<g fill="none" stroke="#33414f" stroke-width="2">
+<circle cx="140" cy="68" r="3.5"/><circle cx="170" cy="68" r="3.5"/><circle cx="200" cy="68" r="3.5"/><circle cx="230" cy="68" r="3.5"/>
+</g>
+<g style="font-weight:700;font-size:10px">
+<text x="147" y="82">A</text><text x="177" y="82">B</text><text x="207" y="82">P</text><text x="237" y="82">T</text>
+</g>
+<!-- A: 밸브에서 왼쪽으로 나가 실린더로 (P/T와 연결 안 됨) -->
+<path d="M140 68V88H24" fill="none" stroke="#e07a1f" stroke-width="4" marker-end="url(#prAh)" color="#e07a1f"/>
+<text x="66" y="82" text-anchor="middle" style="font-weight:700;font-size:10.5px;fill:#c96a12">A → 실린더</text>
+<!-- B: A보다 아래 통로로 왼쪽으로 -->
+<path d="M170 68V106H24" fill="none" stroke="#2f7fe0" stroke-width="4" marker-end="url(#prAh)" color="#2f7fe0"/>
+<text x="66" y="100" text-anchor="middle" style="font-weight:700;font-size:10.5px;fill:#2f7fe0">B → 실린더</text>
+<!-- T: 오른쪽으로 탱크 -->
+<path d="M230 68V124H376" fill="none" stroke="#8a97a6" stroke-width="4" marker-end="url(#prAh)" color="#8a97a6"/>
+<text x="266" y="118" text-anchor="middle" style="font-weight:700;font-size:10.5px;fill:#5d6a78">T → 탱크로 돌아감</text>
+<!-- P: 오른쪽에서 펌프 압력 들어옴 -->
+<path d="M376 148H200V68" fill="none" stroke="#d1493a" stroke-width="4"/>
+<path d="M384 148H372" stroke="#d1493a" stroke-width="4" marker-end="url(#prAh)" color="#d1493a"/>
+<text x="266" y="142" text-anchor="middle" style="font-weight:700;font-size:10.5px;fill:#d1493a">P ← 펌프에서 들어옴</text>
+<!-- 릴리프밸브: P와 T를 잇는다 -->
+<path d="M340 148V124" stroke="var(--fg)" stroke-width="3"/>
+<circle cx="340" cy="136" r="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M333 143L347 129" stroke="var(--fg)" stroke-width="2"/>
+<text x="340" y="102" text-anchor="middle" style="font-weight:700;font-size:10.5px">릴리프밸브</text>
+<path d="M340 106V122" stroke="var(--mut)" stroke-width="1.8" marker-end="url(#prAh)" color="#5d6a78"/>
+<text x="200" y="164" text-anchor="middle" class="m" style="font-size:10.5px">압력이 넘으면 릴리프가 열려 P → T로 빼준다</text>
+<text x="200" y="188" text-anchor="middle" style="font-weight:700;font-size:11px">A·B는 실린더로 따로, P는 펌프, T는 탱크 — 서로 섞이지 않는다</text>
+</svg>
+<p>호스 대신 <b>쇳덩어리(블럭) 속에 구멍을 뚫어 유로</b>를 만든다. 밸브가 얹히는 면에는 새지 않게 막는 고무링(O링)이 있고, 릴리프밸브 같은 부품은 블럭에 나사로 박아 넣는다. 유로가 가늘면 지나가면서 압력이 떨어지고, T로 돌아가는 길이 좁으면 실린더가 느려지거나 열이 난다.</p></div>
+</div>
+<div class="prCard" style="margin-top:6px"><h2>설계 사고 순서</h2>
+<p>① 실린더 힘·속도 정하기 → ② 필요한 유량(얼마나 많이 흘러야 하나) → ③ 밸브 크기 (Cv = 얼마나 잘 흐르는지 나타내는 숫자, 클수록 잘 흐른다) → ④ 포트·튜브·블럭 속 유로 굵기 → ⑤ 밸브를 몇 개 얹을지, 그중 동시에 몇 개가 움직이는지. <b>공급과 리턴은 같이 쓰고, 출력만 따로 나눈다</b>가 매니폴드와 하이드로블럭의 공통 뼈대다.</p>
+<p>다음은 상단 <b>공압/유압</b> 탭에서 이 원리가 실제 회로에서 어떻게 동작하는지 확인해 보자.</p></div>
+</section><div id="simWrap">
+<div class="toprow"><div id="note" title="눌러서 펼치기/접기"></div><div class="neutralBox"><select id="neu" aria-label="중립 위치 타입" title="중립 위치 타입"><option value="tan">탠덤 센터 (P→T 무부하)</option><option value="closed">클로즈드 센터 (전 포트 차단)</option><option value="exh">이그조스트 센터 (양쪽 배기)</option><option value="pres">프레셔 센터 (양쪽 가압)</option></select></div></div>
+<div id="alm"></div>
+<div class="stage"><div class="rail">
+<div class="cell"><span class="clab">V1<br>후진</span><b id="o1T">40%</b><input type="range" id="o1" min="2" max="100" value="15" aria-label="V1 후진 속도 제한"></div>
+<div class="cell"><span class="clab">V2<br>전진</span><b id="o2T">40%</b><input type="range" id="o2" min="2" max="100" value="15" aria-label="V2 전진 속도 제한"></div>
+<div class="cell" id="supRow"><span class="clab" id="supL">공급압</span><b id="supV"></b><input type="range" id="sup" aria-label="공급압"></div>
+<div class="cell hid" id="loadRow"><span class="clab">부하압</span><b id="ldT">60 bar</b><input type="range" id="load" min="0" max="350" step="5" value="60" aria-label="부하압"></div>
+</div><svg id="svg" viewBox="0 0 400 526" role="img" aria-label="5/3 솔밸브 회로">
+<defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="currentColor" stroke="none"/></marker></defs>
+<!-- fluid lines -->
+<path id="l4" d="M125 60V225H180V250" fill="none" stroke-width="3.5"/>
+<path id="l2" d="M275 60V225H220V250" fill="none" stroke-width="3.5"/>
+<path id="lp" d="M200 290V322" fill="none" stroke-width="3.5"/>
+<line id="e5" x1="172" y1="290" x2="172" y2="312" stroke-width="3"/><line id="e3" x1="228" y1="290" x2="228" y2="312" stroke-width="3"/>
+<g id="exh" class="sym"></g>
+<!-- cylinder -->
+<rect class="body" x="110" y="20" width="180" height="40" fill="var(--panel)"/>
+<rect id="pis" x="112" y="21" width="10" height="38" fill="#7aa" />
+<line id="rod" y1="40" y2="40" stroke="var(--fg)" stroke-width="5"/><line id="rodE" y1="28" y2="52" stroke="var(--fg)" stroke-width="4"/>
+<text x="112" y="14" style="font-weight:700">실린더 (Cylinder)</text><text id="posT" x="300" y="14" style="font-weight:700;font-size:13px">0%</text>
+<!-- flow controls -->
+<g class="sym"><rect x="95" y="100" width="60" height="40" fill="var(--panel)"/><line x1="105" y1="132" x2="145" y2="108"/><rect x="245" y="100" width="60" height="40" fill="var(--panel)"/><line x1="255" y1="132" x2="295" y2="108"/></g>
+<text x="120" y="154" text-anchor="end" class="m" style="font-size:9px">유량조절밸브</text><text x="281" y="154" class="m" style="font-size:9px">유량조절밸브</text><text x="200" y="186" text-anchor="middle" style="font-weight:700">Solenoid Valve</text><text x="200" y="199" text-anchor="middle" class="m" style="font-size:9px">5/3 방향제어밸브</text><line x1="200" y1="204" x2="200" y2="246" stroke="var(--line)" stroke-dasharray="3 3"/><text id="pn" x="165" y="358" text-anchor="end" class="m" style="font-size:10px"></text><text x="98" y="97">V1</text><text id="v1T" x="127" y="97" class="m">15%</text><text x="248" y="97">V2</text><text id="v2T" x="277" y="97" class="m">15%</text>
+<!-- valve -->
+<g id="vg" class="sym"><g id="gl"></g><g id="gc"></g><g id="gr"></g>
+<rect x="95" y="250" width="70" height="40"/><rect x="165" y="250" width="70" height="40"/><rect x="235" y="250" width="70" height="40"/>
+<rect x="75" y="260" width="20" height="20" id="s1b" fill="var(--panel)"/><text x="79" y="274" style="font-size:9px">Y1</text>
+<rect x="305" y="260" width="20" height="20" id="s2b" fill="var(--panel)"/><text x="309" y="274" style="font-size:9px">Y2</text></g>
+<rect id="act" x="165" y="250" width="70" height="40" fill="rgba(46,158,91,.38)" stroke="var(--ok)" stroke-width="2" pointer-events="none"/>
+<text x="168" y="244" style="font-size:12px;font-weight:700">4</text><text x="226" y="244" style="font-size:12px;font-weight:700">2</text>
+<text x="161" y="307" style="font-size:12px;font-weight:700">5</text><text x="204" y="307" style="font-size:12px;font-weight:700">1</text><text x="233" y="307" style="font-size:12px;font-weight:700">3</text>
+<!-- pump -->
+<circle cx="200" cy="338" r="15" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/><path d="M193 343L200 331L207 343z" fill="var(--fg)"/>
+<text id="supT" x="165" y="342" text-anchor="end" style="font-weight:700">6.0 bar</text>
+<g id="rv" style="display:none"><path id="rb" d="M200 306H320V322" fill="none" stroke="var(--line)" stroke-width="3"/><g class="sym"><rect x="305" y="322" width="30" height="28" fill="var(--panel)"/><line x1="312" y1="346" x2="328" y2="326" marker-end="url(#ah)"/><path id="rr" d="M320 350V392" style="stroke-width:3"/></g><text x="342" y="334" class="m" style="font-size:10px">릴리프밸브</text><text x="342" y="346" class="m" style="font-size:9px">Relief Valve</text></g>
+<g id="tk" style="display:none"><rect x="60" y="388" width="280" height="24" fill="rgba(224,122,31,.22)"/><path d="M60 372V412H340V372" fill="none" stroke="var(--fg)" stroke-width="2.5"/><path d="M62 388q35-5 70 0t70 0t70 0t66 0" fill="none" stroke="#e0a060" stroke-width="1.5"/><text x="70" y="406" style="font-weight:700">Hydro Oil Tank</text><path id="rs" d="M200 392V353" fill="none" stroke="var(--line)" stroke-width="3"/><text x="208" y="372" class="m" style="font-size:9px">흡입</text></g>
+<!-- electric -->
+<g><line x1="20" y1="434" x2="380" y2="434" stroke="#d1493a" stroke-width="3"/><text x="22" y="430">+24V</text>
+<line x1="20" y1="510" x2="380" y2="510" stroke="#2f6fd0" stroke-width="3"/><text x="22" y="522">0V</text>
+<g id="el1"></g><g id="el2"></g></g>
+</svg></div>
+<div class="btns"><button class="sw" data-n="1">S1 → Y1 (전진)</button><button class="sw" data-n="2">S2 → Y2 (후진)</button><label class="latchBtn" title="래치 모드: 한 번 누르면 켜짐"><input type="checkbox" id="latch"><span>래치</span></label></div>
+<div id="st"></div>
+<div class="diags" id="diags"><svg id="sec" viewBox="0 0 400 190" role="img" aria-label="밸브 내부 단면도"></svg>
+<svg id="hsec" viewBox="0 0 220 190" role="img" aria-label="하이드로블럭 내부 릴리프밸브 단면도">
+<defs><pattern id="hbHt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a97a6" stroke-width="1.5" opacity=".55"/></pattern></defs>
+<text x="110" y="15" text-anchor="middle" style="font-weight:700;font-size:11px">하이드로블럭 내부</text>
+<text id="hbSt" x="110" y="29" text-anchor="middle" class="m" style="font-size:9.5px">닫힘 · 리턴 흐름 없음</text>
+<rect x="14" y="38" width="192" height="112" fill="url(#hbHt)" stroke="var(--fg)" stroke-width="2"/>
+<rect x="28" y="76" width="170" height="36" fill="var(--panel)" stroke="var(--line)"/>
+<rect id="hbPress" x="30" y="78" width="52" height="32" fill="#e07a1f" opacity=".15"/>
+<rect id="hbRet" x="100" y="78" width="34" height="32" fill="#e07a1f" opacity="0"/>
+<rect x="42" y="112" width="18" height="52" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="112" y="112" width="18" height="52" fill="var(--panel)" stroke="var(--line)"/>
+<text x="22" y="54" class="m" style="font-size:9px">Hydro Block</text>
+<polygon points="82,76 100,76 100,88 90,94 82,94" fill="#8a97a6" stroke="var(--fg)" stroke-width="1.2"/>
+<polygon points="82,112 100,112 100,100 90,94 82,94" fill="#8a97a6" stroke="var(--fg)" stroke-width="1.2"/>
+<ellipse id="hbGap" cx="99" cy="94" rx="7" ry="11" fill="#e07a1f" opacity="0"/>
+<g id="hbPop"><polygon points="92,94 114,82 114,106" fill="#5d6a78" stroke="var(--fg)" stroke-width="1.5"/><rect x="114" y="83" width="18" height="22" fill="#8a97a6" stroke="var(--fg)" stroke-width="1.5"/><rect x="132" y="91" width="7" height="6" fill="#8a97a6" stroke="var(--fg)"/></g>
+<polyline id="hbSpr" points="138,94 144,84 150,104 156,84 162,104 168,84 174,104 180,84 188,94" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<rect x="188" y="80" width="10" height="28" fill="#8a97a6" stroke="var(--fg)" stroke-width="1.5"/>
+<path id="hbFlow" d="M51 166V94H88Q103 109 121 112V164" fill="none" stroke="#e07a1f" stroke-width="3.5" stroke-dasharray="8 5" marker-end="url(#ah)" color="#e07a1f" opacity="0"/>
+<text id="hbPush" x="104" y="66" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#d1493a" opacity="0">포펫 밀림 →</text>
+<text x="164" y="66" text-anchor="middle" class="m" style="font-size:9px">스프링</text>
+<text x="51" y="184" text-anchor="middle" style="font-weight:700">P · 펌프압</text>
+<text x="121" y="184" text-anchor="middle" style="font-weight:700">T · 리턴→탱크</text>
+</svg>
+<svg id="gph" viewBox="0 0 400 120" role="img" aria-label="압력 그래프"><rect x="10" y="20" width="380" height="90" fill="none" stroke="var(--line)"/><text x="10" y="13">압력 변화 (bar)</text><text id="gt" x="390" y="13" text-anchor="end" class="m"></text><line id="gs" x1="10" x2="390" stroke="#d1493a" stroke-dasharray="4 3"/><polyline id="gline" fill="none" stroke="var(--fg)" stroke-width="2"/></svg></div></div>
+</main><div id="zoom"><div id="zoomBar"><span id="zoomTitle">크게 보기</span><button id="zoomClose">✕ 닫기</button></div><div id="zoomBody"></div></div>
+<script>
+const $=i=>document.getElementById(i);
+let mode='pneu',neutral='closed',latch=false,sw=[0,0,0],spool=0,pos=.2,vel=0,o1=15,o2=15,sup=6,last=0,off=0,load=60,p=6,hist=[],gc=0,rv=0;
+const PC={pneu:'#2f7fe0',hyd:'#e07a1f'},EC='#8a97a6';
+// electric circuit
+function elec(n,x){return `<path d="M${x} 434V444" stroke="#d1493a" stroke-width="3" fill="none"/>
+<circle cx="${x}" cy="448" r="3.5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/><circle cx="${x}" cy="466" r="3.5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<line id="lv${n}" x1="${x}" y1="466" x2="${x+16}" y2="450" stroke="var(--fg)" stroke-width="2.5"/>
+<path id="wb${n}" d="M${x} 470V476" stroke-width="3" fill="none"/>
+<rect id="cl${n}" x="${x-18}" y="476" width="36" height="22" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/><line x1="${x-12}" y1="494" x2="${x+12}" y2="480" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M${x} 498V510" stroke="#2f6fd0" stroke-width="3" fill="none"/>
+<text x="${x+24}" y="492" style="font-weight:700">Y${n} 코일</text><text x="${x-44}" y="460" style="font-weight:700">S${n}</text>
+<rect class="hit" data-n="${n}" x="${x-52}" y="436" width="104" height="74" fill="transparent" style="cursor:pointer"/>`}
+$('el1').innerHTML=elec(1,110);$('el2').innerHTML=elec(2,290);
+// valve symbols
+const ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" marker-end="url(#ah)"/>`,bar=(x,y)=>`<line x1="${x-5}" y1="${y}" x2="${x+5}" y2="${y}"/>`;
+$('gl').innerHTML=ln(130,290,110,250)+ln(150,250,158,290);
+$('gr').innerHTML=ln(270,290,290,250)+ln(250,250,242,290);
+function center(){const t=[180,220],b=[172,200,228];let s;
+ if(neutral=='tan')s=bar(t[0],258)+bar(t[1],258)+'<path d="M200 290V272H172V290" marker-end="url(#ah)"/><path d="M200 272H228V290" marker-end="url(#ah)"/>';else if(neutral=='closed')s=bar(t[0],258)+bar(t[1],258)+bar(b[0],282)+bar(b[1],282)+bar(b[2],282);
+ else if(neutral=='exh')s=ln(t[0],250,b[0],290)+ln(t[1],250,b[2],290)+bar(b[1],282);
+ else s=ln(b[1],290,t[0],250)+ln(b[1],290,t[1],250)+bar(b[0],282)+bar(b[2],282);
+ $('gc').innerHTML=s}
+function setMode(m){mode=m;$('mP').classList.toggle('on',m=='pneu');$('mH').classList.toggle('on',m=='hyd');
+ const s=$('sup');if(m=='pneu'){s.min=2;s.max=10;s.step=.1;s.value=sup=6}else{s.min=50;s.max=350;s.step=5;s.value=sup=150}
+ $('supL').textContent=m=='pneu'?'공급압':'릴리프압';$('rv').style.display=m=='hyd'?'':'none';$('diags').classList.toggle('hyd',m=='hyd');$('loadRow').classList.toggle('hid',m=='pneu');p=m=='pneu'?sup:load;hist=[];
+ $('exh').innerHTML=m=='pneu'?[172,228].map(x=>`<path d="M${x} 312l-5 9h10z"/>`).join(''):'';['e5','e3'].forEach(i=>$(i).setAttribute('y2',m=='pneu'?312:392));$('tk').style.display=m=='hyd'?'':'none';$('pn').textContent=m=='pneu'?'공압원 (Compressor)':'유압펌프 (Hydro Pump)';$('note').innerHTML=m=='pneu'?'<span class="noteTitle">공압 특이사항 · 밀림 현상</span><span class="noteBody">공기는 눌리면 줄어드는(압축성) 유체라서, 부하가 걸리거나 밸브가 중립으로 막힌 상태에서도 피스톤이 스프링처럼 밀리거나 처집니다. 정확한 위치에 세우기 어렵고 속도도 부하에 따라 출렁입니다.</span>':'<span class="noteTitle">유압 특이사항 · 정지 안정성</span><span class="noteBody">작동유는 거의 압축되지 않아 밸브를 막으면 실린더가 제자리를 잘 유지하고, 부하가 변해도 속도가 일정합니다. 대신 막히면 압력이 급상승하므로 릴리프(안전)밸브가 반드시 필요합니다.</span>';neutral=m=='hyd'?'tan':'closed';$('neu').value=neutral;$('neu').options[0].disabled=m=='pneu';$('neu').options[2].text=m=='hyd'?'플로트 센터 (A·B→T, P 차단)':'이그조스트 센터 (양쪽 배기)';$('neu').options[3].text=m=='hyd'?'프레셔 센터 (P·A·B 연결)':'프레셔 센터 (양쪽 가압)';center();supUp()}
+function supUp(){sup=+$('sup').value;$('supV').textContent=(mode=='pneu'?sup.toFixed(1):Math.round(sup))+' bar'}
+$('note').onclick=()=>$('note').classList.toggle('open');$('mP').onclick=()=>{showPrinciple(false);setMode('pneu')};$('mH').onclick=()=>{showPrinciple(false);setMode('hyd')};
+// 원리 페이지
+let prStep=0,prTimer=null;
+const prDesc=[
+'<b>0. 전원 OFF — 스프링 복귀 위치</b>전자석이 꺼져 스프링이 플런저와 스풀을 복귀 위치(오른쪽)에 둔다. 이때 메인은 P→A, B→T로 연결돼 있다. 랜드(스풀의 굵은 부분)가 어느 포트를 막고 어느 포트를 잇는지 봐두자.',
+'<b>1. 24VDC 전원 넣기</b>스위치나 PLC 출력이 코일에 24VDC를 건다. 전기 신호는 여기서 시작된다.',
+'<b>2. 코일에 전류 흐름 — 전자석이 된다</b>코일에 전류가 흐르면 코일과 철심이 전자석이 되어, 플런저(철심)를 코일 쪽으로 잡아당기는 힘(흡인력)이 생긴다.',
+'<b>3. 전자석이 플런저를 당긴다 — 포펫이 밀려 열린다</b>① 전자석이 플런저(철심)를 코일 쪽, 즉 오른쪽으로 당긴다. ② 플런저와 한 몸인 푸시핀(가운데 막대)도 같이 오른쪽으로 움직인다. ③ 푸시핀 끝이 파일럿 밸브 안의 포펫(원뿔 모양 부품)을 밀어, 복귀 스프링을 압축하면서 포펫을 시트(닫히는 자리)에서 떨어뜨린다. ④ 그 틈으로 파일럿 압력이 통과한다. 그림 위 점선처럼 철심—푸시핀—포펫은 이어져 있어 같이 움직인다. 용접된 한 몸이라기보다 푸시핀 끝이 포펫에 닿아 밀어주는 연결이다.',
+'<b>4. 파일럿 압력 전달</b>파일럿 공급 P에서 들어온 압력이 열린 파일럿 밸브를 지나, 복귀 스프링이 있는 공간을 거쳐 파일럿 유로로 나간다. 스프링 쪽으로 새는 게 아니라 그 공간 자체가 유로다. 압력은 스풀 오른쪽 끝 공간에 차고, 반대쪽은 배기(공압)나 탱크(유압)로 빠져 압력차가 생긴다.',
+'<b>5. 스풀 이동 — 힘 증폭</b>압력차 × 스풀 단면적의 힘이 스프링과 마찰을 이겨 스풀을 민다. 작은 전기 신호가 큰 기계적 힘으로 증폭되는 지점이다.',
+'<b>6. 유로 전환 — 실린더 동작</b>P→B, A→T로 연결이 바뀌어 실린더가 움직인다. 전원을 끄면 전자석이 꺼져 스프링이 역순으로 복귀시킨다. 이때 코일에서 거꾸로 튀는 전압(역기전력·서지)이 생겨 다이오드 같은 보호 부품이 필요하다.'];
+function renderPr(){const s=prStep;
+ document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i==s-1));
+ $('prLever').setAttribute('x2',s>=1?80:78);$('prLever').setAttribute('y2',s>=1?84:68);
+ $('prWire').style.stroke=s>=1?'#d1493a':'var(--line)';
+ $('prFlux').style.opacity=s>=2?1:0;$('prFluxT').style.opacity=s>=2?1:0;$('prFluxA').style.opacity=s>=2?1:0;$('prCoil').style.fill=s>=2?'#ffd23f':'#f3c969';
+ $('prPlunger').style.transform=s>=3?'translateX(16px)':'';
+ $('prPoppet').style.transform=s>=3?'translateX(16px)':'';$('prMoveArrows').style.opacity=s>=3?1:0;$('prLink').style.opacity=s>=3?1:.35;$('prPoppetTip').style.fill=s>=3?'#d1493a':'#5d6a78';$('prGap').style.opacity=s>=3?.55:0;$('prStem').style.fill=s>=3?'#d1493a':'#8a97a6';
+ $('prSpring').style.transform=s>=3?'scaleX(.72)':'';$('prSpring').style.transformOrigin='297px 95px';
+ $('prPilotFlow').style.opacity=s>=4?1:0;$('prPilotLab').style.opacity=s>=4?1:0;$('prChamber').style.opacity=s>=4?.45:0;
+ $('prSpool').style.transform=s>=5?'translateX(0px)':'translateX(44px)';
+ $('prFlow1').style.opacity=s>=6?1:0;$('prFlow2').style.opacity=s>=6?1:0;$('prFlowOff1').style.opacity=s<5?.55:0;$('prFlowOff2').style.opacity=s<5?.55:0;
+ $('drPlunger').style.transform=s>=3?'translateY(-11px)':'';$('drFlow').style.opacity=s>=3?1:0;
+ $('prDesc').innerHTML=prDesc[s];
+ $('prPower').textContent=s>0?'전원 OFF':'전원 ON';$('prPower').classList.toggle('on',s>0)}
+function stopPrPlay(){if(prTimer){clearInterval(prTimer);prTimer=null;$('prPlay').textContent='▶ 자동 단계 재생';$('prPlay').classList.remove('on')}}
+$('prNext').onclick=()=>{stopPrPlay();prStep=Math.min(6,prStep+1);renderPr()};
+$('prPrev').onclick=()=>{stopPrPlay();prStep=Math.max(0,prStep-1);renderPr()};
+$('prPower').onclick=()=>{stopPrPlay();prStep=prStep>0?0:6;renderPr()};
+$('prPlay').onclick=()=>{if(prTimer){stopPrPlay();return}if(prStep>=6)prStep=0;renderPr();
+ $('prPlay').textContent='■ 정지';$('prPlay').classList.add('on');
+ prTimer=setInterval(()=>{prStep++;renderPr();if(prStep>=6)stopPrPlay()},1200)};
+function showPrinciple(on){document.body.classList.toggle('principle',on);
+ $('mPr').classList.toggle('on',on);
+ if(on){$('mP').classList.remove('on');$('mH').classList.remove('on')}
+ else{$('mP').classList.toggle('on',mode=='pneu');$('mH').classList.toggle('on',mode=='hyd')}}
+$('mPr').onclick=()=>showPrinciple(true);
+
+$('neu').onchange=e=>{neutral=e.target.value;center()};
+$('o1').oninput=e=>{o1=+e.target.value;$('o1T').textContent=$('v1T').textContent=o1+'%'};
+$('o2').oninput=e=>{o2=+e.target.value;$('o2T').textContent=$('v2T').textContent=o2+'%'};
+$('sup').oninput=supUp;
+$('latch').onchange=e=>{latch=e.target.checked;if(!latch)sw=[0,0,0]};
+document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(latch)sw[n]^=1;else sw[n]=1});
+ ['pointerup','pointerleave','pointercancel'].forEach(v=>el.addEventListener(v,()=>{if(!latch)sw[n]=0}))});
+const col=(el,s,dir)=>{el.style.stroke=s=='P'?PC[mode]:s=='E'?EC:PC[mode];el.style.opacity=s=='B'?.4:1;el.style.strokeDasharray=s=='B'?'none':'9 5';el.style.strokeDashoffset=(s=='P'?off:-off)*dir};
+function tick(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;off+=dt*45;
+ const tg=sw[1]&&!sw[2]?1:sw[2]&&!sw[1]?-1:0;spool+=Math.max(-dt*8,Math.min(dt*8,tg-spool));
+ let a,b;
+ if(spool>.95){a='P';b='E'}else if(spool<-.95){a='E';b='P'}else if(Math.abs(spool)<.05){a=b=neutral=='exh'?'E':neutral=='pres'?'P':'B'}else{a=b='B'}
+ const d0=a=='P'&&b=='E'?1:b=='P'&&a=='E'?-1:0,dir=mode=='hyd'&&load>=sup?0:d0,op=(dir>0?o2:o1)/100,unl=mode=='hyd'&&neutral=='tan'&&Math.abs(spool)<.05;
+ const tv=mode=='pneu'?dir*.9*op*Math.sqrt(sup/6):dir*.9*op,k=mode=='pneu'?6:25;
+ vel+=(tv-vel)*Math.min(1,k*dt);pos+=vel*dt;if(pos>=1){pos=1;vel=0}if(pos<=0){pos=0;vel=0}
+ // render
+ $('vg').setAttribute('transform',`translate(${spool*70} 0)`);
+ col($('l4'),a,1);col($('l2'),b,1);col($('lp'),'P',1);const rs=$('rs');rs.style.stroke='#e0a060';rs.style.strokeDasharray='9 5';rs.style.strokeDashoffset=-off;
+ const ex=(el,on)=>{el.style.stroke=on?(mode=='hyd'?'#e0a060':EC):'var(--line)';el.style.strokeDasharray=on&&mode=='hyd'?'9 5':'none';el.style.strokeDashoffset=-off};ex($('e5'),a=='E'||unl);ex($('e3'),b=='E'||unl);
+ const px=112+pos*166;$('pis').setAttribute('x',px);$('rod').setAttribute('x1',px+10);$('rod').setAttribute('x2',px+80);$('rodE').setAttribute('x1',px+80);$('rodE').setAttribute('x2',px+80);
+ $('posT').textContent=Math.round(pos*100)+'%';
+ const stall=dir!=0&&((dir>0&&pos>=1)||(dir<0&&pos<=0)),pt=mode=='pneu'?sup:unl?5:(dir!=0&&!stall?load:sup);p+=(pt-p)*Math.min(1,dt*(mode=='hyd'?10:4));const rb=$('rb'),rr=$('rr'),ro=mode=='hyd'&&p>=sup*.985;if(ro){col(rb,'P',-1);rr.style.stroke='#e0a060';rr.style.strokeDasharray='9 5';rr.style.strokeDashoffset=-off}else{[rb,rr].forEach(e=>{e.style.stroke='var(--line)';e.style.opacity=1;e.style.strokeDasharray='none'})}rv+=((ro?1:0)-rv)*Math.min(1,dt*7);if(rv<.002)rv=0;const rdx=rv*14;$('hbPop').setAttribute('transform',`translate(${rdx} 0)`);$('hbSpr').setAttribute('transform',`translate(188 0) scale(${1-rdx/50} 1) translate(-188 0)`);$('hbFlow').style.opacity=rv;$('hbFlow').style.strokeDashoffset=-off;$('hbGap').style.opacity=rv*.55;$('hbGap').setAttribute('transform',`translate(${rdx/2} 0)`);$('hbRet').style.opacity=rv*.28;$('hbPush').style.opacity=rv;$('hbPress').style.opacity=mode=='hyd'?.12+.25*Math.min(1,p/sup):0;const hbs=$('hbSt');hbs.textContent=mode!='hyd'?'유압 모드에서 동작':ro?'개방 · 리턴라인으로 배출 중':p>=sup*.9?'개방 직전 · 압력 상승 중':'닫힘 · 리턴 흐름 없음';hbs.style.fill=ro?'#d1493a':'';const al=mode=='hyd'&&p>=sup*.9,sT=$('supT'),ab=$('alm');sT.style.fill=al?'#d1493a':'';sT.classList.toggle('blk',al);ab.classList.toggle('on',al);ab.classList.toggle('blk',al);ab.textContent=ro?'⚠ 고압 경보: 릴리프 개방 · 탱크로 리턴 중':'⚠ 고압 주의: 릴리프 설정압 근접';$('gl').style.stroke=al?'#d1493a':'';
+ $('supT').textContent=(mode=='pneu'?p.toFixed(1):Math.round(p))+' bar';
+ [1,2].forEach(n=>{const on=sw[n]?1:0,y=(n==1?sw[1]:sw[2]);
+  $('lv'+n).setAttribute('x2',on?(n==1?110:290):(n==1?126:306));$('lv'+n).setAttribute('y2',on?448:450);
+  $('wb'+n).style.stroke=on?'#d1493a':'var(--line)';
+  $('cl'+n).style.fill=on?'var(--coil)':'var(--panel)';$('s'+n+'b').style.fill=on?'var(--coil)':'var(--panel)'});
+ document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',!!sw[+e.dataset.n]));
+ let m;if(sw[1]&&sw[2])m='<span class="warn">Y1·Y2 동시 통전: 스풀이 중립에 머뭅니다 (실제 밸브는 피해야 하는 조건)</span>';
+ else if(sw[1])m='Y1 통전 → 스풀 전환 → P→4, 2→3 '+(mode=='hyd'?'탱크 리턴':'배기')+'. '+(stall?'전진 끝 (정지)':'전진 중');
+ else if(sw[2])m='Y2 통전 → 스풀 전환 → P→2, 4→5 '+(mode=='hyd'?'탱크 리턴':'배기')+'. '+(stall?'후진 끝 (정지)':'후진 중');
+ else m='중립 ('+$('neu').selectedOptions[0].text+'): '+(neutral=='tan'?'펌프 유량이 P→T로 무부하 복귀(저압), 실린더 정지':neutral=='closed'?'실린더 정지, 관로 갇힘'+(mode=='hyd'?' · 펌프 데드헤드→릴리프 개방(발열·에너지 낭비)':''):neutral=='exh'?(mode=='hyd'?'A·B가 탱크와 연결돼 부하에 따라 자유 이동, P는 차단이라 펌프는 릴리프로 배출':'양쪽 배기, 부하에 따라 자유 이동'):'양쪽 가압, 거의 정지');
+ if(mode=='hyd'&&p>=sup*.985)m+=' · <b>릴리프 개방</b>: 유량이 탱크로 복귀';if($('st').dataset.m!=m){$('st').innerHTML=m;$('st').dataset.m=m}sect();graph();
+ requestAnimationFrame(tick)}
+const PX=[90,140,190,240,290],K={closed:[145,245],exh:[165,215],pres:[115,265],tan:[145,245]};
+(function(){let h='<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a97a6" stroke-width="1.5" opacity=".6"/></pattern></defs><rect x="20" y="40" width="340" height="100" fill="url(#ht)" stroke="var(--fg)" stroke-width="2"/>';
+ PX.forEach((x,i)=>{const t=i==1||i==3;h+=`<rect x="${x-5}" y="${t?20:108}" width="10" height="52" fill="var(--panel)"/>`});
+ h+='<rect x="25" y="72" width="330" height="36" fill="var(--panel)"/>';
+ for(let i=0;i<5;i++)h+=`<rect id="ch${i}" y="72" height="36"/>`;
+ h+='<rect id="sh" y="87" height="6" fill="#8a97a6"/>';
+ for(let i=0;i<4;i++)h+=`<rect id="ld${i}" y="73" width="12" height="34" fill="#8a97a6" stroke="var(--fg)" stroke-width="1.5"/>`;
+ for(let i=0;i<5;i++)h+=`<path id="pl${i}" fill="none" stroke-width="3"/>`;h+='<path id="bp" fill="none" stroke-width="3"/>';
+ h+='<rect id="c1" x="1" y="76" width="18" height="28" stroke="var(--fg)" stroke-width="2"/><rect id="c2" x="361" y="76" width="18" height="28" stroke="var(--fg)" stroke-width="2"/><text x="3" y="94" style="font-size:9px">Y1</text><text x="363" y="94" style="font-size:9px">Y2</text>';
+ ['3','2','1(P)','4','5'].forEach((n,i)=>{h+=`<text x="${PX[i]}" y="${i==1||i==3?13:178}" text-anchor="middle" style="font-weight:700">${n}</text>`});
+ h+='<text x="200" y="36" text-anchor="middle" class="m" style="font-size:9px">Solenoid Valve 내부 단면 (스풀 + 랜드)</text>';$('sec').innerHTML=h})();
+function sect(){const t=Math.abs(spool),N=K[neutral],g=spool>=0?[160,260,76,334]:[130,230,46,304],b=[N[0],N[1],61,319],L=b.map((v,i)=>v+(g[i]-v)*t),ld=[L[2],L[0],L[1],L[3]];
+ ld.forEach((x,i)=>$('ld'+i).setAttribute('x',x-6));$('sh').setAttribute('x',ld[0]);$('sh').setAttribute('width',ld[3]-ld[0]);
+ const ci=PX.map(x=>ld.filter(l=>l<x).length),cov=PX.map(x=>ld.some(l=>Math.abs(l-x)<9));
+ for(let i=0;i<5;i++)$('pl'+i).setAttribute('d','');
+ for(let c=0;c<5;c++){const m=[0,1,2,3,4].filter(i=>!cov[i]&&ci[i]==c),hp=m.includes(2),ex=m.includes(0)||m.includes(4),wk=m.some(i=>i==1||i==3),l=c?ld[c-1]+6:25,r=c<4?ld[c]-6:355,e=$('ch'+c);
+  e.setAttribute('x',l);e.setAttribute('width',Math.max(0,r-l));e.style.fill=hp?PC[mode]:ex?EC:'none';e.style.opacity=.3;
+  m.forEach(i=>{const w=i==1||i==3,role=i==2?1:w?(hp?0:ex?1:-1):(hp||wk?0:-1);if(role<0)return;const o=w?20:160,x=PX[i],el=$('pl'+i);el.setAttribute('d',role?`M${x} ${o}V90`:`M${x} 90V${o}`);el.style.stroke=hp?PC[mode]:EC;el.style.strokeDasharray='7 5';el.style.strokeDashoffset=-off})}
+ const bp=$('bp');if(neutral=='tan'&&t<.05){bp.setAttribute('d','M190 135H290V160');bp.style.stroke=PC[mode];bp.style.strokeDasharray='7 5';bp.style.strokeDashoffset=-off}else bp.setAttribute('d','');$('c1').style.fill=sw[1]?'var(--coil)':'var(--panel)';$('c2').style.fill=sw[2]?'var(--coil)':'var(--panel)'}
+function graph(){if(++gc%3==0){hist.push(p);if(hist.length>150)hist.shift()}const ym=mode=='pneu'?10:400,Y=v=>105-Math.min(v,ym)/ym*85;
+ $('gline').setAttribute('points',hist.map((v,i)=>`${10+i*2.5},${Y(v)}`).join(' '));$('gs').setAttribute('y1',Y(sup));$('gs').setAttribute('y2',Y(sup));
+ $('gt').textContent=(mode=='pneu'?'공급압 ':'릴리프 설정 ')+(mode=='pneu'?sup.toFixed(1):Math.round(sup))+' / 현재 '+(mode=='pneu'?p.toFixed(1):Math.round(p))}
+$('load').oninput=e=>{load=+e.target.value;$('ldT').textContent=load+' bar'};
+function setO(n,v){v=Math.max(2,Math.min(100,v));if(n==1)o1=v;else o2=v;$('o'+n).value=v;$('o'+n+'T').textContent=$('v'+n+'T').textContent=v+'%'}
+let zoomed=null,zoomHome=null;
+function openZoom(el,title){if(zoomed)return;zoomed=el;zoomHome=document.createComment('zoom');el.parentNode.insertBefore(zoomHome,el);$('zoomBody').appendChild(el);$('zoomTitle').textContent=title;$('zoom').classList.add('on')}
+function closeZoom(){if(!zoomed)return;zoomHome.parentNode.insertBefore(zoomed,zoomHome);zoomHome.remove();zoomed=null;$('zoom').classList.remove('on')}
+$('zoomBtn').onclick=()=>openZoom($('svg'),'회로 크게 보기 · S1·S2도 여기서 눌러요');
+$('zoomClose').onclick=closeZoom;
+$('sec').onclick=()=>openZoom($('sec'),'밸브 내부 단면 크게 보기');
+$('hsec').onclick=()=>openZoom($('hsec'),'하이드로블럭 내부 크게 보기');
+$('gph').onclick=()=>openZoom($('gph'),'압력 그래프 크게 보기');
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeZoom()});
+center();setMode('pneu');setO(1,40);setO(2,40);renderPr();showPrinciple(true);requestAnimationFrame(tick);
+</script></body></html>
