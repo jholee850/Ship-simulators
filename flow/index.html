@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>유량 계열 FT·FS 시뮬레이터</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(76px + env(safe-area-inset-bottom,0px))}
+h1{font-size:21px;margin:0;line-height:1.2}h1 small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+h2{font-size:clamp(20px,5.8vw,23px);margin:0 0 2px;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}h2 .full{font-size:.8em;font-weight:800}h2 .full-s{font-size:.86em}h2 .full-m{font-size:.7em}h2 .full-l{font-size:.54em;letter-spacing:-.01em}h2 .en{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:2px;white-space:normal;letter-spacing:0}
+.lead{font-size:16px;font-weight:600;line-height:1.5;margin:6px 0 2px}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:7px}
+.chip{border:1.5px solid var(--fg);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;background:var(--panel);white-space:nowrap}
+.chip.hot{background:var(--coil);color:#222}.arr{color:var(--mut);font-size:11px;flex:none}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:11px;letter-spacing:-.03em;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222;border-color:var(--fg)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:6px}
+.ioGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.io{border:1.5px solid var(--line);border-radius:12px;padding:9px;min-width:0}
+.io h3{margin:0;font-size:15.5px;line-height:1.3}.io h3 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:1px}
+.io .big{font-size:clamp(15px,4.8vw,20px);font-weight:800;margin:4px 0;white-space:nowrap;letter-spacing:-.02em}
+.io .one{font-size:13.5px;font-weight:600;line-height:1.45;margin:7px 0 0}
+svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:8px}
+svg text{fill:var(--fg);font-size:11px}svg .m{fill:var(--mut)}svg .b{font-weight:700}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:8px 8px;cursor:pointer}
+button.on{background:var(--coil);color:#222}
+button:disabled{opacity:.35}
+.btnRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.btnRow button{flex:1;font-size:13px;padding:8px 2px;white-space:nowrap}
+.seg{display:flex;border:2px solid var(--fg);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{white-space:nowrap;flex:1;border:0;border-radius:0;padding:10px 4px;font-size:14.5px}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.ctl{margin-top:10px}.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);font-weight:700}
+.ctl label b{color:var(--fg);white-space:nowrap;font-size:15px}
+input[type=range]{width:100%;height:30px;margin:0}
+.state{font-size:15.5px;font-weight:700;margin-top:8px;min-height:1.45em;line-height:1.45}
+.warn{color:var(--red)}.good{color:var(--ok)}
+.bigVal{font-size:34px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin:8px 0 0}
+.scale{position:relative;height:34px;margin:14px 4px 2px;border-radius:8px;background:linear-gradient(90deg,var(--red) 0 20%,var(--ok) 20% 100%);opacity:.9}
+.scale i{position:absolute;top:-4px;width:4px;height:42px;background:var(--fg);border-radius:2px;transform:translateX(-2px)}
+.scaleLab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin:0 2px}
+.note{background:var(--bg);border-left:5px solid var(--coil);border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.6;margin-top:10px}
+details{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:9px 12px}
+details summary{font-size:15px;font-weight:800;cursor:pointer;padding:2px 0}
+details p{font-size:14.5px;line-height:1.65;margin:8px 0}
+.terms{display:grid;gap:2px;font-size:14.5px;line-height:1.5;margin-top:8px}
+.terms div{border-bottom:1px dashed var(--line);padding:7px 0}
+.terms b{white-space:nowrap;font-size:16px}.terms span{color:var(--mut)}
+.valveBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
+.valveBtns button{white-space:nowrap;font-size:13px;font-weight:800;padding:6px 2px;min-height:34px;border-radius:9px;border-width:1.5px}
+.pager{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1.5px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.pagerIn{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.pager button{flex:1;padding:12px 8px;font-size:15.5px}
+.pager .pos{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+@media(max-width:380px){.io{padding:7px}.tabs button{font-size:10.5px}}
+.flow{display:grid;gap:0;margin-top:8px}
+.fstep{border:2px solid var(--fg);border-radius:14px;background:var(--bg);padding:6px 12px;display:flex;align-items:center;gap:8px}
+.fstep.hot{background:var(--coil);color:#222}
+.ftext{flex:1;min-width:0;text-align:left}
+.fstep .t{white-space:nowrap;font-size:clamp(18px,5.4vw,24px);font-weight:800;line-height:1.2}
+.fstep .d{white-space:nowrap;font-size:13px;font-weight:600;color:var(--mut);margin-top:2px;line-height:1.35}
+.fstep.hot .d{color:#555}
+.fanim{flex:none;width:92px}
+.fanim svg{background:transparent;border-radius:0}
+.farr{text-align:center;font-size:15px;line-height:1.05;color:var(--mut);font-weight:800}
+.dashmove{stroke-dasharray:7 6;animation:dashmove .8s linear infinite}
+.flowdash{stroke-dasharray:8 7;animation:dashmove .65s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-26}}
+.basicsLink{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
+.contactBox{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#f4f8ff}
+.contactBox h3{font-size:16px;margin-bottom:6px}
+.contactRow{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;padding:5px 0;border-top:1px dashed var(--line)}
+.contactRow .now{font-weight:800;white-space:nowrap}
+.contactNote{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.keyPoint{background:linear-gradient(180deg,#fff3bf,#ffe58a);border:2px solid #e0a800;border-left:7px solid #e0a800;border-radius:12px;padding:10px 12px;margin:10px 0;box-shadow:0 2px 8px rgba(224,168,0,.25)}
+.keyPoint p{margin:0}
+.keyPoint u{text-decoration:underline;text-decoration-color:#d92d20;text-decoration-thickness:3px;text-underline-offset:3px;font-weight:800}
+</style></head><body><main>
+<h1>유량 계열 FT·FS</h1>
+<a class="basicsLink" href="https://jholee850.github.io/Ship-simulators/basics/">신호·4–20mA 기초 먼저 보기 →</a>
+
+<nav class="tabs" aria-label="순서 탭">
+<button data-page="0" class="on">① 원리</button>
+<button data-page="1">② FT</button>
+<button data-page="2">③ FS</button>
+<button data-page="3">④ 약자</button>
+</nav>
+
+<!-- ① 원리 한눈에 -->
+<section class="page on card">
+<h2>① 원리 한눈에<span class="en">모든 유량 기기는 이 순서로 동작해</span></h2>
+<div class="flow">
+<div class="fstep"><div class="ftext"><div class="t">흐름</div><div class="d">배관 속 액체·기체가 지나가</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="배관 속 흐름 애니메이션">
+<path d="M4 16h84M4 40h84" stroke="currentColor" stroke-width="2.5"/>
+<path class="flowdash" d="M8 28h70" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/>
+<path d="M78 21l10 7-10 7Z" fill="#2f7fe0"/></svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep hot"><div class="ftext"><div class="t">차압·회전·진동·시간차 변화</div><div class="d">흐를수록 감지부의 값이 커져</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="게이지 바늘 애니메이션">
+<path d="M10 44A26 26 0 0 1 62 44" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<g stroke="#d1493a" stroke-width="3.5" stroke-linecap="round"><line x1="36" y1="44" x2="36" y2="24"/>
+<animateTransform attributeName="transform" type="rotate" values="-55 36 44;55 36 44;-55 36 44" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></g>
+<circle cx="36" cy="44" r="4" fill="currentColor"/></svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep"><div class="ftext"><div class="t">감지부 변화</div><div class="d">오리피스·오벌 기어·진동관·센서가 반응해</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="패들이 흐름에 밀리는 애니메이션">
+<path d="M4 12h84M4 46h84" stroke="currentColor" stroke-width="2.5"/>
+<g><line x1="46" y1="12" x2="46" y2="38" stroke="#e07a1f" stroke-width="5" stroke-linecap="round"/>
+<animateTransform attributeName="transform" type="rotate" values="0 46 12;32 46 12;0 46 12" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></g>
+<path class="flowdash" d="M8 30h30" stroke="#2f7fe0" stroke-width="3.5" stroke-linecap="round"/></svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep"><div class="ftext"><div class="t">4–20mA · 접점</div><div class="d">AI는 연속값, DI는 ON/OFF</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="전류가 4에서 20mA로 올라갔다 내려가는 애니메이션">
+<rect x="6" y="10" width="80" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="8" y="12" width="14" height="11" rx="3" fill="#2e9e5b">
+<animate attributeName="width" values="14;76;14" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></rect>
+<text x="6" y="40" style="font-size:10px;font-weight:800">4</text>
+<text x="86" y="40" text-anchor="end" style="font-size:10px;font-weight:800">20mA</text>
+<circle cx="46" cy="36" r="5" fill="#8d99a6" stroke="currentColor" stroke-width="1.5">
+<animate attributeName="fill" values="#8d99a6;#ffd23f;#8d99a6" keyTimes="0;.5;1" dur="1.6s" repeatCount="indefinite"/></circle>
+</svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep"><div class="ftext"><div class="t">지시·적산·알람</div><div class="d">화면 표시 · 총량 계산 · 저유량 경보</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="적산 숫자와 알람 램프 애니메이션">
+<rect x="8" y="14" width="48" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="32" y="33" text-anchor="middle" style="font-size:15px;font-weight:800">m³</text>
+<circle cx="76" cy="27" r="10" fill="#8d99a6" stroke="currentColor" stroke-width="2">
+<animate attributeName="fill" values="#8d99a6;#d1493a;#8d99a6" keyTimes="0;.5;1" dur="1.6s" repeatCount="indefinite"/></circle>
+</svg></div></div>
+</div>
+</section>
+
+<!-- ② FT -->
+<section class="page card">
+<h2>② FT = <span class="full">Flow Transmitter</span><span class="en">유량을 재서 4–20mA로 보내는 기기 · AI</span></h2>
+<p class="lead" id="ftLead">오리피스를 지나며 생기는 차압으로 재요.</p>
+<div class="seg" role="group" aria-label="FT 방식 선택" style="display:grid;grid-template-columns:1fr 1fr">
+<button id="ftOrificeBtn" class="on">차압식 오리피스</button>
+<button id="ftPdBtn">용적식 오벌기어</button>
+</div>
+<svg id="ftSvg" viewBox="0 0 360 250" role="img" aria-label="FT 단면 그림"></svg>
+<div class="ctl"><label>유량 Flow <b id="ftFlowLab">50 m³/h</b></label>
+<input id="ftFlow" type="range" min="0" max="100" value="50"></div>
+<div class="state" id="ftState"></div>
+<details><summary>자세히 보기</summary>
+<p><b>오리피스 차압식:</b> 배관에 구멍 뚫린 판(오리피스 Orifice)을 넣으면 앞뒤 압력 차이(차압)가 생겨. 차압은 유량의 <b>제곱</b>으로 커져서, 유량 50%면 차압은 25%야. 그래서 트랜스미터 안에서 제곱근(Square Root)을 뽑아 유량으로 바꿔. 압력 계열 PDT와 같은 기기를 쓰는 방식이야.</p>
+<p><b>용적식 (Positive Displacement):</b> 연료유 서플라이 유닛과 주기관·발전기 전단에서 연료 소모량을 재는 대표 방식이야. 로터리 피스톤이나 오벌 기어가 일정한 부피를 가둬서 돌리고, 회전수를 세어 부피를 구해. 점도가 높은 중유에도 정확하고 직관 길이가 필요 없어. 엔진은 쓴 것보다 많이 순환시켜 돌려보내서, 공급과 리턴에 하나씩 달아 빼는 차감 방식이 많아. 질량으로 바꾸려면 온도와 밀도 보정이 필요해.</p>
+<p><b>용어 정리:</b> Mass Flow(질량유량)는 kg/h처럼 시간당 질량, Volume Flow(부피유량)는 L/h처럼 시간당 부피야. 적산값은 Flow가 아니라 Total이야. 질량 적산은 Mass Total(kg), 부피 적산은 Volume Total(L). 현장에서 적산값을 매스 플로우 디스플레이라고 부르는 건 줄여 말하는 거고, 정확한 표기는 단위를 보면 돼. /h가 붙으면 유량(Flow), 안 붙으면 적산(Total)이야.</p>
+<p><b>실시간 유량과 적산:</b> 기어가 도는 속도가 지금 흐르는 양, 즉 실시간 유량(L/h)이야. 회전수를 계속 더한 값이 지금까지 지나간 총량, 적산(Total, L)이야. 용적식은 부피를 재니까 적산도 L 단위고, 질량(kg)으로 바꾸려면 밀도를 곱해. 예: 500 L/h × 밀도 0.85 kg/L = 425 kg/h. 질량식으로 재는 코리올리스와는 그게 차이야.</p>
+<p>그 밖에 코리올리스 질량식(kg/h 직접 측정), 초음파 클램프온(배관 밖 부착), 전자식(해수·밸러스트)이 있지만 선박에서 자주 보는 건 위 두 방식이야.</p>
+<p><b>전자식 (Magnetic)</b>은 해수·밸러스트·냉각수처럼 전기가 통하는 액체에 써. 연료유처럼 전기가 안 통하면 못 재. 그 밖에 터빈식, 와류식(Vortex)도 있어.</p>
+<p><b>어디에 쓰나:</b> 차압식은 증기·물·공기 같은 일반 라인, 용적식은 연료유 소모량이 대표적이야.</p>
+</details>
+</section>
+
+<!-- ③ FS -->
+<section class="page card">
+<h2>③ FS = <span class="full">Flow Switch</span><span class="en">흐름이 기준보다 적은지 접점으로 알려주는 기기 · DI</span></h2>
+<p class="lead" id="fsLead">패들(Paddle)이 흐름에 밀려 기울어져요.</p>
+<div class="seg" role="group" aria-label="FS 방식 선택">
+<button id="fsPaddleBtn" class="on">패들식</button>
+<button id="fsThermalBtn">열식</button>
+<button id="fsPistonBtn">피스톤식</button>
+</div>
+<svg id="fsSvg" viewBox="0 0 360 230" role="img" aria-label="FS 패들식 단면 그림"></svg>
+<div class="ctl"><label>유량 Flow <b id="fsFlowLab">60%</b></label>
+<input id="fsFlow" type="range" min="0" max="100" value="60"></div>
+<div class="ctl"><label><span id="fsSetName">저유량 Low 설정값</span> <b id="fsSetLab">30%</b></label>
+<input id="fsSet" type="range" min="5" max="80" value="30"></div>
+<div class="state" id="fsState"></div>
+<div class="contactBox">
+<h3>접점 방식 NO · NC <span style="font-size:12px;color:var(--muted)">흐름이 없을 때 기준</span></h3>
+<div class="contactRow"><span><b id="falTitle">저유량 FAL = NC</b> <span id="falNc">Normally Closed</span><br><span id="falHow">패들 아래(무흐름) = 닫힘 = 알람 → 밀리면 열림 = 정상</span></span><span class="now" id="falContact"></span></div>
+<p class="contactNote">레벨 스위치 저레벨과 같은 모양이야. 빈 배관에서는 이미 알람 상태라, 흐름을 만들어야 리셋이 확인돼.</p>
+</div>
+<details><summary>자세히 보기</summary>
+<p><b>패들식</b>은 배관 안에 얇은 판(패들)을 매달아. 흐름이 세면 패들이 밀려 기울고, 축 위쪽 마이크로스위치(Micro Switch) 접점이 바뀌어. 냉각수·윤활유처럼 "흐르고 있는지"만 확인하면 되는 곳에 많이 써.</p>
+<p>알람은 설정값보다 5% 더 흘러야 꺼져(데드밴드 Deadband). 흐름이 출렁일 때 알람이 켜졌다 꺼졌다 반복하는 것(Chattering)을 막기 위해서야.</p>
+<p>패들이 부러지거나 이물질이 끼면 흐름이 있어도 알람이 뜨거나, 반대로 흐름이 없어도 정상으로 보일 수 있어. 정기 테스트로 패들이 실제로 움직이는지 확인해.</p>
+<p><b>열식 (Thermal Dispersion):</b> 데운 센서가 흐름에 식는 정도로 판단해. 움직이는 부품이 없어 이물질에 강하고 작은 배관·기체에도 써. 대신 반응이 느리고 액체 온도가 갑자기 바뀌면 영향을 받아.</p>
+<p><b>피스톤식 (Piston):</b> 작은 배관 안에서 스프링 달린 피스톤이 흐름에 밀리고, 자석이 바깥 리드 스위치를 붙여. 윤활유처럼 작은 유량·높은 압력 라인에 써.</p>
+<p><b>어디에 쓰나:</b> 패들식은 냉각수·윤활유 계통의 흐름 확인, 열식은 작은 배관과 기체, 피스톤식은 소구경 오일 라인이 대표적이야.</p>
+<div class="keyPoint"><p>⭐✨ <b>단선까지 생각하면:</b> 알람일 때 닫히는 방식은 <u>전선이 끊기면 알람 신호가 안 들어가</u>. 그래서 중요한 알람은 정상일 때 닫혀 있다가 알람·단선일 때 열리는 방식으로 결선하기도 해. <u>신호가 끊기면 곧 알람이라 고장을 놓치지 않거든</u>. <u>어느 쪽인지는 선박 도면의 알람 철학을 따라가</u>.</p></div>
+</details>
+</section>
+
+<!-- ④ 약자 -->
+<section class="page card">
+<h2>④ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
+<p class="lead">유량 계열에서 쓰는 약자예요.</p>
+<div class="terms">
+<div><b>FT</b> = Flow Transmitter <span>= 유량을 재서 4–20mA로 보내는 기기</span></div>
+<div><b>FS</b> = Flow Switch <span>= 흐름이 기준을 넘으면 접점을 바꾸는 기기</span></div>
+<div><b>FAL</b> = Flow Alarm Low <span>= 저유량 알람</span></div>
+<div><b>FIQ</b> = Flow Indicating Totalizer <span>= 유량을 보여주고 총량을 적산하는 기기</span></div>
+<div><b>DP</b> = Differential Pressure <span>= 두 곳의 압력 차이, 차압</span></div>
+</div>
+<details><summary>자세히 보기</summary>
+<p>앞글자 F는 Flow(흐름), 뒷글자 T는 Transmitter, S는 Switch야. 압력 PT·PS, 온도 TT·TS, 레벨 LT·LS와 같은 규칙이야.</p>
+<p>적산(Totalizer)은 유량을 시간으로 쌓아 총량(m³, t)을 구하는 거야. 연료 소모량이나 급수량을 셀 때 써.</p>
+</details>
+</section>
+</main>
+<div class="pager"><div class="pagerIn">
+<button id="prevBtn">◀ 이전</button>
+<span class="pos" id="pagePos">1 / 6</span>
+<button id="nextBtn">다음 ▶</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const pages=[...document.querySelectorAll('.page')];
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+let cur=0;
+function showPage(n){cur=Math.max(0,Math.min(pages.length-1,n));
+  pages.forEach((p,i)=>p.classList.toggle('on',i===cur));
+  tabBtns.forEach((b,i)=>b.classList.toggle('on',i===cur));
+  $('pagePos').textContent=(cur+1)+' / '+pages.length;
+  window.scrollTo({top:0});}
+tabBtns.forEach(b=>b.onclick=()=>showPage(+b.dataset.page));
+$('prevBtn').onclick=()=>showPage(cur-1);
+$('nextBtn').onclick=()=>showPage(cur+1);
+
+/* FT */
+let ftMode='orifice';
+const ftBtns={orifice:$('ftOrificeBtn'),pd:$('ftPdBtn')};
+const ftLeads={orifice:'오리피스를 지나며 생기는 차압으로 재요.',
+  pd:'용적식 Positive Displacement, 일정한 부피를 가둬 돌리며 회전수를 세요.',
+  coriolis:'진동하는 관이 비틀리는 정도로 재요.',
+  ultra:'배관 밖에서 초음파가 지나는 시간 차이로 재요.'};
+function setFtMode(m){ftMode=m;
+  Object.entries(ftBtns).forEach(([k,b])=>b.classList.toggle('on',k===m));
+  $('ftLead').textContent=ftLeads[m];drawFt();}
+Object.entries(ftBtns).forEach(([k,b])=>b.onclick=()=>setFtMode(k));
+
+function pipeSvg(inner){
+  return `<rect x="20" y="70" width="320" height="64" fill="#dceeff" stroke="var(--fg)" stroke-width="2.5"/>
+  <path class="flowdash" d="M30 102h290" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/>
+  <path d="M322 94l14 8-14 8Z" fill="#2f7fe0"/>
+  <text x="34" y="60" style="font-size:13px;font-weight:700">흐름 Flow →</text>${inner}`;
+}
+function displaySvg(x,y,val,ma,label){
+  const cx=x+52,cy=y+26;
+  return `<g id="ftHead" style="cursor:pointer">
+  <rect x="${cx-9}" y="${cy-46}" width="18" height="16" fill="#7d90a5" stroke="var(--fg)" stroke-width="2"/>
+  <circle cx="${cx}" cy="${cy}" r="40" fill="#33475e" stroke="var(--fg)" stroke-width="2.5"/>
+  <circle cx="${cx}" cy="${cy}" r="33" fill="#22344d" stroke="#8fb3d9" stroke-width="1.5"/>
+  <rect x="${cx-30}" y="${cy-20}" width="60" height="40" rx="6" fill="#0f1c2c"/>
+  <text x="${cx}" y="${cy-10}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#8fb3d9">${label||''}</text>
+  <text id="ftDispVal" x="${cx}" y="${cy+5}" text-anchor="middle" style="font-size:15px;font-weight:800;fill:#fff">${val}</text>
+  <text x="${cx}" y="${cy+18}" text-anchor="middle" style="font-size:12.5px;font-weight:800;fill:#7ee2a0">${ma}</text>
+  <circle cx="${cx-26}" cy="${cy-26}" r="3" fill="#8fb3d9"/><circle cx="${cx+26}" cy="${cy-26}" r="3" fill="#8fb3d9"/>
+  <circle cx="${cx-26}" cy="${cy+26}" r="3" fill="#8fb3d9"/><circle cx="${cx+26}" cy="${cy+26}" r="3" fill="#8fb3d9"/>
+  </g>
+  <g id="dispBtn0" style="cursor:pointer">
+  <rect x="${cx+50}" y="${cy-34}" width="104" height="30" rx="8" fill="${ftDisp===0?'var(--fg)':'var(--bg)'}" stroke="var(--fg)" stroke-width="2"/>
+  <text x="${cx+102}" y="${cy-15}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:${ftDisp===0?'var(--bg)':'var(--fg)'}">Volume Flow</text></g>
+  <g id="dispBtn1" style="cursor:pointer">
+  <rect x="${cx+50}" y="${cy+4}" width="104" height="30" rx="8" fill="${ftDisp===1?'var(--fg)':'var(--bg)'}" stroke="var(--fg)" stroke-width="2"/>
+  <text x="${cx+102}" y="${cy+23}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:${ftDisp===1?'var(--bg)':'var(--fg)'}">Volume Total</text></g>`;
+}
+let ftDisp=0;
+let pdAngle=0,pdTotal=0,pdLast=performance.now();
+function pdTick(now){
+  const dt=Math.min(100,now-pdLast);pdLast=now;
+  {
+    const f=+$('ftFlow').value;
+    pdAngle=(pdAngle+f*dt*0.0036)%360;
+    pdTotal+=f*10*dt/3600000*60;
+    const dv=document.getElementById('ftDispVal');
+    if(dv&&ftDisp===1)dv.textContent=pdTotal.toFixed(1)+' L';
+    const a=document.getElementById('gearA'),b=document.getElementById('gearB'),t=document.getElementById('pdTotal');
+    if(a)a.style.transform=`rotate(${pdAngle+90}deg)`;
+    if(b)b.style.transform=`rotate(${-pdAngle}deg)`;
+    if(t)t.textContent='적산 '+pdTotal.toFixed(1)+' L';
+  }
+  requestAnimationFrame(pdTick);
+}
+requestAnimationFrame(pdTick);
+function drawFt(){
+  const f=+$('ftFlow').value, ma=(4+16*f/100).toFixed(1)+' mA';
+  $('ftFlowLab').textContent=(f*10)+' L/h';
+  let svg='', state='';
+  if(ftMode==='orifice'){
+    const dp=(50*Math.pow(f/100,2)).toFixed(1);
+    const dpH=18+f*0.42, dpL=18+f*0.10;
+    svg=pipeSvg(`
+    <rect x="52" y="${134-dpH}" width="16" height="${dpH}" fill="#d92d20" opacity="0.85"/>
+    <rect x="292" y="${134-dpL}" width="16" height="${dpL}" fill="#2f7fe0" opacity="0.85"/>
+    <text x="60" y="150" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:#d92d20">압력 높음</text>
+    <text x="300" y="150" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:#2f7fe0">압력 낮음</text>
+    <path d="M84 84C130 84 150 96 172 100M84 120C130 120 150 108 172 104" fill="none" stroke="#2f7fe0" stroke-width="2.5"/>
+    <path d="M188 100C214 92 240 84 284 84M188 104C214 112 240 120 284 120" fill="none" stroke="#2f7fe0" stroke-width="2.5" opacity="0.55"/>
+    <text x="88" y="26" text-anchor="middle" style="font-size:12.5px;font-weight:700">오리피스 판 Orifice Plate</text>
+    <g transform="translate(180 102) skewY(-5) translate(-180 -102)">
+    <rect x="158" y="58" width="14" height="88" rx="3" fill="#9fb2c4" stroke="var(--fg)" stroke-width="2"/>
+    <rect x="188" y="58" width="14" height="88" rx="3" fill="#9fb2c4" stroke="var(--fg)" stroke-width="2"/>
+    <rect x="172" y="52" width="16" height="100" fill="#5a6b7d" stroke="var(--fg)" stroke-width="2"/>
+    <polygon points="173,86 179,86 188,74 188,130 179,118 173,118" fill="#dceeff" stroke="#33475e" stroke-width="1.2"/>
+    <rect x="158" y="14" width="44" height="42" rx="5" fill="#5a6b7d" stroke="var(--fg)" stroke-width="2"/>
+    <text x="180" y="31" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#fff">DN50</text>
+    <text x="180" y="45" text-anchor="middle" style="font-size:10px;font-weight:800;fill:#fff">d=25.4</text>
+    <g fill="#33475e"><circle cx="165" cy="66" r="3"/><circle cx="165" cy="138" r="3"/>
+    <circle cx="195" cy="66" r="3"/><circle cx="195" cy="138" r="3"/></g>
+    <text x="78" y="164" text-anchor="middle" style="font-size:11.5px;font-weight:700">플랜지 Flange</text>
+    <path d="M112 156L156 140" stroke="var(--fg)" stroke-width="1.6"/>
+    <g>
+      <ellipse cx="292" cy="50" rx="30" ry="34" fill="#7d90a5" stroke="var(--fg)" stroke-width="2"/>
+      <ellipse cx="286" cy="50" rx="30" ry="34" fill="#c7d3df" stroke="var(--fg)" stroke-width="2"/>
+      <ellipse cx="286" cy="50" rx="11" ry="13" fill="#22344d"/>
+      <rect x="272" y="8" width="28" height="16" rx="3" fill="#7d90a5" stroke="var(--fg)" stroke-width="1.8"/>
+      <text x="286" y="20" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#fff">DN50</text>
+      <text x="286" y="76" text-anchor="middle" style="font-size:10px;font-weight:800">DN50</text>
+      <text x="289" y="98" text-anchor="middle" style="font-size:11px;font-weight:700">실제 모양</text>
+    </g>
+    </g>
+    <path d="M140 150v22h40" fill="none" stroke="#d92d20" stroke-width="3"/>
+    <path d="M220 150v22h-40" fill="none" stroke="#2f7fe0" stroke-width="3"/>
+    <text x="128" y="164" text-anchor="middle" style="font-size:13px;font-weight:800;fill:#d92d20">H</text>
+    <text x="232" y="164" text-anchor="middle" style="font-size:13px;font-weight:800;fill:#2f7fe0">L</text>
+    <text x="16" y="216" style="font-size:12.5px;font-weight:700">차압 트랜스미터</text><text x="16" y="232" style="font-size:11px;font-weight:700">DP Transmitter</text>`)
+      +displaySvg(128,182,ftDisp===0?(f*10)+' L/h':pdTotal.toFixed(1)+' L',ma,ftDisp===0?'Volume':'Total');
+    state=`유량 ${f}% → 차압 ${dp} kPa (제곱으로 커짐) → 제곱근을 뽑아 ${ma}`;
+  }else if(ftMode==='pd'){
+    const pulse=Math.round(f*10), ang=(f*3.6)%360;
+    const gear=(cx,cy,ang,col,id)=>`<g id="${id}" style="transform:rotate(${ang}deg);transform-origin:${cx}px ${cy}px">
+      <ellipse cx="${cx}" cy="${cy}" rx="14" ry="22" fill="none" stroke="${col}" stroke-width="8" stroke-dasharray="5 3.4"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="12" ry="20" fill="${col}" stroke="var(--fg)" stroke-width="2"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="7" ry="13" fill="#ffffff55"/>
+      <circle cx="${cx}" cy="${cy}" r="6" fill="#33475e" stroke="#fff" stroke-width="2"/></g>`;
+    svg=pipeSvg(`
+    <rect x="124" y="48" width="112" height="108" rx="16" fill="#b8c7d6" stroke="var(--fg)" stroke-width="2.5"/>
+    <rect x="112" y="72" width="14" height="60" rx="4" fill="#7d90a5" stroke="var(--fg)" stroke-width="2"/>
+    <rect x="234" y="72" width="14" height="60" rx="4" fill="#7d90a5" stroke="var(--fg)" stroke-width="2"/>
+    <g fill="#33475e"><circle cx="119" cy="80" r="2.6"/><circle cx="119" cy="124" r="2.6"/>
+    <circle cx="241" cy="80" r="2.6"/><circle cx="241" cy="124" r="2.6"/></g>
+    <circle cx="180" cy="102" r="40" fill="#f4ecd9" stroke="#5a6b7d" stroke-width="2"/>
+    <rect x="136" y="22" width="88" height="26" rx="7" fill="#22344d"/>
+    <text id="pdTotal" x="180" y="39" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#7ee2a0">적산 ${pdTotal.toFixed(1)} L</text>
+    <path d="M140 92C152 72 168 64 184 64C200 64 214 74 222 88" fill="none" stroke="#2f7fe0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M228 94l-12-1 6-9Z" fill="#2f7fe0"/>
+    <path d="M140 112C152 132 168 140 184 140C200 140 214 130 222 116" fill="none" stroke="#2f7fe0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M228 110l-12 1 6 9Z" fill="#2f7fe0"/>
+    ${gear(180,84,pdAngle+90,'#d97a1f','gearA')}
+    ${gear(180,120,-pdAngle,'#3d7fc4','gearB')}
+    <text x="16" y="210" style="font-size:12.5px;font-weight:700">오벌 기어</text><text x="16" y="226" style="font-size:11px;font-weight:700">Oval Gear</text><text x="16" y="242" style="font-size:11px;font-weight:700">공급 − 리턴 = 소모량</text>`)
+       +displaySvg(118,184,ftDisp===0?(f*10)+' L/h':pdTotal.toFixed(1)+' L',ma,ftDisp===0?'Volume':'Total');
+    state=`기어 회전 속도 = 실시간 유량 ${f*10} L/h · 펄스 ${pulse}/min → ${ma} · 적산은 위 카운터 (60배속 표시)`;
+  }else if(ftMode==='ultra'){
+    const ns=(f*0.8).toFixed(0);
+    svg=pipeSvg(`
+    <rect x="104" y="64" width="10" height="76" fill="#5a6b7d"/>
+    <rect x="246" y="64" width="10" height="76" fill="#5a6b7d"/>
+    <path class="flowdash" d="M132 70L180 128L228 70" fill="none" stroke="#e07a1f" stroke-width="3.5"/>
+    <polygon points="106,70 146,70 138,44 114,44" fill="#22344d" stroke="var(--fg)" stroke-width="2"/>
+    <polygon points="214,70 254,70 246,44 222,44" fill="#22344d" stroke="var(--fg)" stroke-width="2"/>
+    <path d="M126 44v-8M234 44v-8" stroke="#d92d20" stroke-width="3"/>
+    <path d="M126 30h108" stroke="var(--fg)" stroke-width="1.8"/>
+    <path d="M126 24v12M234 24v12" stroke="var(--fg)" stroke-width="1.8"/>
+    <text x="180" y="22" text-anchor="middle" style="font-size:11.5px;font-weight:800">센서 간격 L · 얼라인 마크 일치</text>
+    <path d="M118 46C92 26 66 34 54 58" fill="none" stroke="#33475e" stroke-width="3"/>
+    <path d="M242 46C280 30 300 44 308 66" fill="none" stroke="#33475e" stroke-width="3"/>
+    <text x="126" y="160" text-anchor="middle" style="font-size:12px;font-weight:700">상류 Upstream</text>
+    <text x="234" y="160" text-anchor="middle" style="font-size:12px;font-weight:700">하류 Downstream</text>
+    <text x="180" y="180" text-anchor="middle" style="font-size:12px;font-weight:700">밴드로 조이고 커플런트 도포 · V법 반사</text>`)
+      +displaySvg(24,192,f+' m³/h',ma);
+    state=`순방향·역방향 초음파 시간차 ${ns} ns → ${ma} · 배관을 자르지 않고 압력 손실 없음`;
+  }else{
+    const kg=Math.round(f*8.5), twist=(f/100*10).toFixed(1);
+    svg=pipeSvg(`
+    <path d="M70 102h40q0 44 40 44h60q40 0 40-44h40" fill="none" stroke="#2f7fe0" stroke-width="7" stroke-linecap="round"/>
+    <text x="180" y="188" text-anchor="middle" style="font-size:12.5px;font-weight:700">진동관 Vibrating Tube · 비틀림 ${twist}°</text>
+    <path d="M120 132q10-8 20 0M220 132q10-8 20 0" fill="none" stroke="#e07a1f" stroke-width="3"/>`)
+      +displaySvg(128,198,kg+' kg/h',ma);
+    state=`질량유량 ${kg} kg/h (밀도 850 kg/m³ 기준) → ${ma} · 밀도도 같이 측정`;
+  }
+  $('ftSvg').innerHTML=svg;
+  const head=document.getElementById('ftHead');
+  if(head)head.onclick=()=>{ftDisp=1-ftDisp;drawFt();};
+  [0,1].forEach(i=>{const b=document.getElementById('dispBtn'+i);
+    if(b)b.onclick=()=>{ftDisp=i;drawFt();};});
+  $('ftState').textContent=state;
+}
+$('ftFlow').oninput=drawFt;
+
+/* FS */
+let fsAlarm=false, fsMode='paddle';const fsBtns={paddle:$('fsPaddleBtn'),thermal:$('fsThermalBtn'),piston:$('fsPistonBtn')};
+const fsLeads={paddle:'패들(Paddle)이 흐름에 밀려 기울어져요.',
+  thermal:'데운 센서가 흐름에 식는 정도로 판단해요.',
+  piston:'피스톤이 흐름에 밀려 자석이 스위치를 붙여요.'};
+Object.entries(fsBtns).forEach(([k,b])=>b.onclick=()=>{fsMode=k;
+  Object.entries(fsBtns).forEach(([k2,b2])=>b2.classList.toggle('on',k2===k));
+  $('fsLead').textContent=fsLeads[k];drawFs();});
+function drawFs(){
+  const f=+$('fsFlow').value, set=+$('fsSet').value;
+  $('fsFlowLab').textContent=f+'%'; $('fsSetLab').textContent=set+'%';
+  if(f<set) fsAlarm=true; else if(f>=set+5) fsAlarm=false;
+  const alarmName='저유량 FAL';
+  const lampText='Low Alarm';
+  const ang=Math.min(48,f*0.55);
+  const paddleSvg=`
+  <rect x="20" y="86" width="320" height="64" fill="#dceeff" stroke="var(--fg)" stroke-width="2.5"/>
+  <path class="flowdash" d="M30 118h290" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round" opacity="${f===0?0.15:1}"/>
+  <path d="M322 110l14 8-14 8Z" fill="#2f7fe0" opacity="${f===0?0.15:1}"/>
+  <text x="34" y="76" style="font-size:13px;font-weight:700">흐름 Flow →</text>
+  <rect x="126" y="12" width="108" height="60" rx="8" fill="#eef3f8" stroke="var(--fg)" stroke-width="2.5"/>
+  <text x="118" y="30" text-anchor="end" style="font-size:11.5px;font-weight:700">마이크로스위치</text>
+  <text x="118" y="45" text-anchor="end" style="font-size:10px;font-weight:700">Micro Switch</text>
+  <g style="transform:rotate(${f>=set?-7:0}deg);transform-origin:148px 58px;transition:transform .3s">
+    <line x1="148" y1="58" x2="196" y2="44" stroke="#5a6b7d" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="200" cy="43" r="5" fill="${f>=set?'#ffd23f':'#c8d2dd'}" stroke="var(--fg)" stroke-width="1.8"/>
+  </g>
+  <circle cx="148" cy="58" r="4" fill="var(--fg)"/>
+  <circle cx="212" cy="38" r="5" fill="#c8d2dd" stroke="var(--fg)" stroke-width="1.8"/>
+  <path d="M212 38h14M200 48v14M148 58v10" stroke="#5a6b7d" stroke-width="2.5"/>
+  <text x="218" y="30" style="font-size:9.5px;font-weight:800">NO</text>
+  <text x="192" y="70" style="font-size:9.5px;font-weight:800">COM</text>
+  <text x="138" y="70" style="font-size:9.5px;font-weight:800">NC</text>
+  <text x="180" y="24" text-anchor="middle" style="font-size:10px;font-weight:700">${f>=set?'접점 붙음 ●':'접점 떨어짐 ○'}</text>
+  <circle cx="180" cy="86" r="6" fill="var(--fg)"/>
+  <g style="transform:rotate(${-ang}deg);transform-origin:180px 86px;transition:transform .3s">
+    <line x1="180" y1="70" x2="180" y2="86" stroke="#e07a1f" stroke-width="5"/>
+    <rect x="168" y="86" width="24" height="56" rx="5" fill="#e07a1f"/>
+  </g>
+  <text x="252" y="176" style="font-size:12.5px;font-weight:700">패들 Paddle</text><path d="M246 168L206 138" stroke="var(--fg)" stroke-width="1.8"/>
+  <circle cx="316" cy="38" r="14" fill="${fsAlarm?'#d92d20':'#8d99a6'}" stroke="var(--fg)" stroke-width="2"/>
+  <text x="316" y="66" text-anchor="middle" style="font-size:12px;font-weight:800">${alarmName}</text>
+  <text x="316" y="80" text-anchor="middle" style="font-size:11px;font-weight:700">${lampText}</text>
+  <text x="180" y="196" text-anchor="middle" style="font-size:13px;font-weight:700">설정값 ${set}% · 데드밴드 5%</text>`;
+  const lampSvg=`<circle cx="316" cy="38" r="14" fill="${fsAlarm?'#d92d20':'#8d99a6'}" stroke="var(--fg)" stroke-width="2"/>
+  <text x="316" y="66" text-anchor="middle" style="font-size:12px;font-weight:800">${alarmName}</text>
+  <text x="316" y="80" text-anchor="middle" style="font-size:11px;font-weight:700">${lampText}</text>`;
+  const pipeBase=`<rect x="20" y="86" width="320" height="64" fill="#dceeff" stroke="var(--fg)" stroke-width="2.5"/>
+  <path class="flowdash" d="M30 118h290" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round" opacity="${f===0?0.15:1}"/>
+  <path d="M322 110l14 8-14 8Z" fill="#2f7fe0" opacity="${f===0?0.15:1}"/>
+  <text x="34" y="76" style="font-size:13px;font-weight:700">흐름 Flow →</text>`;
+  const diff=(40-f*0.3).toFixed(0);
+  const thermalSvg=pipeBase+`
+  <rect x="150" y="28" width="60" height="42" rx="8" fill="#22344d"/>
+  <text x="180" y="46" text-anchor="middle" style="font-size:11.5px;font-weight:700;fill:#fff">열식 센서</text>
+  <text x="180" y="61" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#8fb3d9">Thermal</text>
+  <line x1="168" y1="70" x2="168" y2="128" stroke="#d92d20" stroke-width="6" stroke-linecap="round"/>
+  <line x1="194" y1="70" x2="194" y2="128" stroke="#2f7fe0" stroke-width="6" stroke-linecap="round"/>
+  <text x="128" y="100" text-anchor="end" style="font-size:12px;font-weight:700">데운 센서</text>
+  <text x="234" y="100" style="font-size:12px;font-weight:700">기준 센서</text>
+  <text x="180" y="182" text-anchor="middle" style="font-size:13px;font-weight:700">온도차 ${diff}°C · 흐를수록 작아짐</text>
+  <text x="180" y="202" text-anchor="middle" style="font-size:13px;font-weight:700">설정값 ${set}% · 데드밴드 5%</text>`+lampSvg;
+  const px=120+f*1.1;
+  const pistonSvg=pipeBase+`
+  <rect x="96" y="96" width="190" height="44" rx="10" fill="#fff7e6" stroke="var(--fg)" stroke-width="2.5"/>
+  <path d="M${px+34} 104l14 7-14 7 14 7-14 7" fill="none" stroke="#5a6b7d" stroke-width="3"/>
+  <rect x="${px}" y="100" width="30" height="36" rx="6" fill="#e07a1f" stroke="var(--fg)" stroke-width="2"/>
+  <circle cx="${px+15}" cy="118" r="6" fill="#22344d"/>
+  <rect x="206" y="56" width="66" height="24" rx="6" fill="#22344d"/>
+  <text x="239" y="72" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">리드 스위치</text>
+  <text x="180" y="176" text-anchor="middle" style="font-size:12.5px;font-weight:700">피스톤 Piston · 자석 Magnet · 스프링 Spring</text>
+  <text x="180" y="198" text-anchor="middle" style="font-size:13px;font-weight:700">설정값 ${set}% · 데드밴드 5%</text>`+lampSvg;
+  $('fsSvg').innerHTML=fsMode==='paddle'?paddleSvg:(fsMode==='thermal'?thermalSvg:pistonSvg);
+  $('fsState').innerHTML=fsAlarm
+    ?`${alarmName} <b>ON</b> · 접점 닫힘 · DI 신호 들어감`
+    :`${alarmName} OFF · 접점 열림 · 정상 흐름`;
+
+  $('fsState').className='state '+(fsAlarm?'warn':'');
+  $('falHow').textContent={paddle:'패들 아래(무흐름) = 닫힘 = 알람 → 밀리면 열림 = 정상',
+    thermal:'흐름 없음(온도차 큼) = 닫힘 = 알람 → 식으면 열림 = 정상',
+    piston:'피스톤 복귀(무흐름) = 닫힘 = 알람 → 밀리면 열림 = 정상'}[fsMode];
+  $('falContact').textContent=fsAlarm?'지금 닫힘 ●':'지금 열림 ○';
+  $('falContact').style.color=fsAlarm?'var(--red)':'var(--muted)';
+}
+['fsFlow','fsSet'].forEach(id=>$(id).oninput=drawFs);
+
+showPage(0);drawFt();drawFs();
+</script></body></html>
