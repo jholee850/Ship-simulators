@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>압력 계열 PT·PS·PDT 시뮬레이터</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(76px + env(safe-area-inset-bottom,0px))}
+h1{font-size:21px;margin:0;line-height:1.2}h1 small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
+h2{font-size:clamp(20px,5.8vw,23px);margin:0 0 2px;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}h2 .full{font-size:.8em;font-weight:800}h2 .full-s{font-size:.86em}h2 .full-m{font-size:.7em}h2 .full-l{font-size:.54em;letter-spacing:-.01em}h2 .en{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:2px;white-space:normal;letter-spacing:0}
+.lead{font-size:16px;font-weight:600;line-height:1.5;margin:6px 0 2px}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:7px}
+.chip{border:1.5px solid var(--fg);border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;background:var(--panel);white-space:nowrap}
+.chip.hot{background:var(--coil);color:#222}.arr{color:var(--mut);font-size:11px;flex:none}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:11px;letter-spacing:-.03em;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222;border-color:var(--fg)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:6px}
+.ioGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.io{border:1.5px solid var(--line);border-radius:12px;padding:9px;min-width:0}
+.io h3{margin:0;font-size:15.5px;line-height:1.3}.io h3 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:1px}
+.io .big{font-size:clamp(15px,4.8vw,20px);font-weight:800;margin:4px 0;white-space:nowrap;letter-spacing:-.02em}
+.io .one{font-size:13.5px;font-weight:600;line-height:1.45;margin:7px 0 0}
+svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:8px}
+svg text{fill:var(--fg);font-size:11px}svg .m{fill:var(--mut)}svg .b{font-weight:700}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:8px 8px;cursor:pointer}
+button.on{background:var(--coil);color:#222}
+button:disabled{opacity:.35}
+.btnRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.btnRow button{flex:1;font-size:13px;padding:8px 2px;white-space:nowrap}
+.seg{display:flex;border:2px solid var(--fg);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{white-space:nowrap;flex:1;border:0;border-radius:0;padding:10px 4px;font-size:14.5px}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.ctl{margin-top:10px}.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);font-weight:700}
+.ctl label b{color:var(--fg);white-space:nowrap;font-size:15px}
+input[type=range]{width:100%;height:30px;margin:0}
+.state{font-size:15.5px;font-weight:700;margin-top:8px;min-height:1.45em;line-height:1.45}
+.warn{color:var(--red)}.good{color:var(--ok)}
+.bigVal{font-size:34px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin:8px 0 0}
+.scale{position:relative;height:34px;margin:14px 4px 2px;border-radius:8px;background:linear-gradient(90deg,var(--red) 0 20%,var(--ok) 20% 100%);opacity:.9}
+.scale i{position:absolute;top:-4px;width:4px;height:42px;background:var(--fg);border-radius:2px;transform:translateX(-2px)}
+.scaleLab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin:0 2px}
+.note{background:var(--bg);border-left:5px solid var(--coil);border-radius:9px;padding:10px 12px;font-size:15px;line-height:1.6;margin-top:10px}
+details{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:9px 12px}
+details summary{font-size:15px;font-weight:800;cursor:pointer;padding:2px 0}
+details p{font-size:14.5px;line-height:1.65;margin:8px 0}
+.terms{display:grid;gap:2px;font-size:14.5px;line-height:1.5;margin-top:8px}
+.terms div{border-bottom:1px dashed var(--line);padding:7px 0}
+.terms b{white-space:nowrap;font-size:16px}.terms span{color:var(--mut)}
+.valveBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
+.valveBtns button{white-space:nowrap;font-size:13px;font-weight:800;padding:6px 2px;min-height:34px;border-radius:9px;border-width:1.5px}
+.pager{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1.5px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.pagerIn{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.pager button{flex:1;padding:12px 8px;font-size:15.5px}
+.pager .pos{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+@media(max-width:380px){.io{padding:7px}.tabs button{font-size:10.5px}}
+.flow{display:grid;gap:0;margin-top:8px}
+.fstep{border:2px solid var(--fg);border-radius:14px;background:var(--bg);padding:6px 12px;display:flex;align-items:center;gap:8px}
+.fstep.hot{background:var(--coil);color:#222}
+.ftext{flex:1;min-width:0;text-align:left}
+.fstep .t{white-space:nowrap;font-size:clamp(18px,5.4vw,24px);font-weight:800;line-height:1.2}
+.fstep .d{white-space:nowrap;font-size:13px;font-weight:600;color:var(--mut);margin-top:2px;line-height:1.35}
+.fstep.hot .d{color:#555}
+.fanim{flex:none;width:92px}
+.fanim svg{background:transparent;border-radius:0}
+.farr{text-align:center;font-size:15px;line-height:1.05;color:var(--mut);font-weight:800}
+.dashmove{stroke-dasharray:7 6;animation:dashmove .8s linear infinite}
+.flowdash{stroke-dasharray:8 7;animation:dashmove .65s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-26}}
+</style></head><body><main>
+<h1>압력 계열 PT·PS·PDT</h1>
+
+<nav class="tabs" aria-label="순서 탭">
+<button data-page="0" class="on">① 원리</button>
+<button data-page="1">② 신호</button>
+<button data-page="2">③ 4–20mA</button>
+<button data-page="3">④ PT</button>
+<button data-page="4">⑤ PS</button>
+<button data-page="5">⑥ PDT</button>
+<button data-page="6">⑦ 약자</button>
+</nav>
+
+<!-- ① 원리 한눈에 -->
+<section class="page on card">
+<h2>① 원리 한눈에<span class="en">모든 압력 기기는 이 순서로 동작해</span></h2>
+<div class="flow">
+<div class="fstep"><div class="ftext"><div class="t">압력</div><div class="d">배관·탱크 안에서 미는 힘</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="압력이 배관 안으로 들어와 미는 애니메이션">
+<path d="M4 13H88M4 41H88" stroke="currentColor" stroke-width="2.5"/>
+<g stroke="#e07a1f" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g><path d="M14 27h16M24 20l7 7-7 7"/><animateTransform attributeName="transform" type="translate" values="-12 0;26 0" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.6s" repeatCount="indefinite"/></g>
+<g><path d="M14 27h16M24 20l7 7-7 7"/><animateTransform attributeName="transform" type="translate" values="-12 0;26 0" dur="1.6s" begin="-.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.6s" begin="-.8s" repeatCount="indefinite"/></g>
+</g></svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep hot"><div class="ftext"><div class="t">다이어프램 휘어짐</div><div class="d">얇은 막이 압력에 밀려 휘어</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="다이어프램이 휘어졌다 펴지는 애니메이션">
+<path d="M30 4v10M30 40v10M62 4v10M62 40v10" stroke="currentColor" stroke-width="3"/>
+<path d="M8 27h14M16 21l7 6-7 6" stroke="#e07a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<animate attributeName="opacity" values=".25;1;.25" dur="2.4s" repeatCount="indefinite"/></path>
+<path d="M46 5Q46 27 46 49" stroke="#d1493a" stroke-width="4" fill="none" stroke-linecap="round">
+<animate attributeName="d" values="M46 5Q46 27 46 49;M46 5Q70 27 46 49;M46 5Q46 27 46 49" keyTimes="0;.5;1" dur="2.4s" repeatCount="indefinite"/></path>
+</svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep"><div class="ftext"><div class="t">전기 신호 변화</div><div class="d">휘어진 만큼 신호가 변해</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="전기 신호 파형이 흐르는 애니메이션">
+<path d="M4 27H88" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
+<path class="dashmove" d="M4 27Q15 6 26 27T48 27T70 27T92 27" stroke="#2f7fe0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle r="4" fill="#2f7fe0"><animateMotion dur="1.8s" repeatCount="indefinite" path="M4 27Q15 6 26 27T48 27T70 27T92 27"/></circle>
+</svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep"><div class="ftext"><div class="t">4–20mA · 접점</div><div class="d">AI는 연속값, DI는 ON/OFF</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="전류가 4에서 20mA로 올라갔다 내려가는 애니메이션">
+<rect x="6" y="10" width="80" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="8" y="12" width="14" height="11" rx="3" fill="#2e9e5b">
+<animate attributeName="width" values="14;76;14" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></rect>
+<text x="6" y="40" style="font-size:10px;font-weight:800">4</text>
+<text x="86" y="40" text-anchor="end" style="font-size:10px;font-weight:800">20mA</text>
+<circle cx="46" cy="36" r="5" fill="#8d99a6" stroke="currentColor" stroke-width="1.5">
+<animate attributeName="fill" values="#8d99a6;#ffd23f;#8d99a6" keyTimes="0;.5;1" dur="1.6s" repeatCount="indefinite"/></circle>
+</svg></div></div>
+<div class="farr">▼</div>
+<div class="fstep"><div class="ftext"><div class="t">지시·알람·트립</div><div class="d">화면 표시 · 경보 · 보호 정지</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="지시 바늘과 알람 램프 애니메이션">
+<path d="M10 44A26 26 0 0 1 62 44" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<g stroke="#d1493a" stroke-width="3.5" stroke-linecap="round">
+<line x1="36" y1="44" x2="36" y2="24"/>
+<animateTransform attributeName="transform" type="rotate" values="-55 36 44;55 36 44;-55 36 44" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></g>
+<circle cx="36" cy="44" r="4" fill="currentColor"/>
+<circle cx="78" cy="24" r="10" fill="#8d99a6" stroke="currentColor" stroke-width="2">
+<animate attributeName="fill" values="#8d99a6;#d1493a;#8d99a6" keyTimes="0;.5;1" dur="1.6s" repeatCount="indefinite"/></circle>
+</svg></div></div>
+</div>
+</section>
+
+<!-- ② 신호 종류 -->
+<section class="page card">
+<h2>② 신호 종류<span class="en">DI · DO · AI · AO — PLC·IAS 제어시스템 기준</span></h2>
+<p class="lead">입력은 들어오고, 출력은 나가요.</p>
+<div class="ioGrid">
+<div class="io">
+<h3>DI = Digital Input<small>접점 ON/OFF가 들어오는 입력</small></h3>
+<svg viewBox="0 0 160 92" role="img" aria-label="DI 접점과 사각파 그래프">
+<circle cx="22" cy="24" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="58" cy="24" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<line id="diBlade" x1="22" y1="24" x2="54" y2="10" stroke="var(--fg)" stroke-width="3"/>
+<text x="40" y="42" text-anchor="middle" class="m" style="font-size:9.5px">현장 접점 (PS·TS)</text>
+<path d="M14 78H150M14 78V52" stroke="var(--line)" fill="none"/>
+<text x="8" y="56" class="m" style="font-size:9px">1</text><text x="8" y="80" class="m" style="font-size:9px">0</text>
+<polyline id="diGraph" points="" fill="none" stroke="#2f7fe0" stroke-width="2.5"/>
+</svg>
+<div class="state" id="diState">DI = 0 · 접점 열림</div>
+<div class="btnRow"><button id="diBtn">접점 붙이기</button></div>
+<p class="one">중간값 없이 1 아니면 0.</p>
+</div>
+<div class="io">
+<h3>DO = Digital Output<small>켜고 끄는 명령이 나가는 출력</small></h3>
+<svg viewBox="0 0 160 92" role="img" aria-label="DO 램프와 솔레노이드">
+<circle id="doLamp" cx="42" cy="30" r="16" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
+<text x="42" y="58" text-anchor="middle" class="m" style="font-size:9.5px">알람 램프</text><text x="42" y="69" text-anchor="middle" class="m" style="font-size:8px">Alarm Lamp</text>
+<rect id="doCoil" x="92" y="14" width="46" height="32" rx="4" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
+<path d="M102 14V46M115 14V46M128 14V46" stroke="#8a97a6" stroke-width="2"/>
+<rect id="doPlunger" x="108" y="46" width="14" height="16" fill="#5d6a78" stroke="var(--fg)"/>
+<text x="115" y="74" text-anchor="middle" class="m" style="font-size:9.5px">솔레노이드 코일</text><text x="115" y="85" text-anchor="middle" class="m" style="font-size:8px">Solenoid Coil</text>
+</svg>
+<div class="state" id="doState">DO = OFF · 꺼짐</div>
+<div class="btnRow"><button id="doAuto" class="on">자동 반복</button><button id="doBtn">수동 ON</button></div>
+<p class="one">램프·코일을 켜고 꺼요.</p>
+</div>
+<div class="io">
+<h3>AI = 4–20mA<small>Analogue Input · 연속 입력</small></h3>
+<div class="big" id="aiVal">12.0mA · 50%</div>
+<svg viewBox="0 0 160 62" role="img" aria-label="AI 연속 신호 그래프">
+<path d="M14 52H150M14 52V8" stroke="var(--line)" fill="none"/>
+<text x="2" y="14" class="m" style="font-size:9px">20</text><text x="4" y="54" class="m" style="font-size:9px">4</text>
+<polyline id="aiGraph" points="" fill="none" stroke="#e07a1f" stroke-width="2.5"/>
+</svg>
+<div class="ctl"><label><span>측정값</span><b id="aiPctLab">50%</b></label>
+<input type="range" id="aiSlider" min="0" max="100" value="50"></div>
+<div class="btnRow"><button id="aiBreak">전선 끊기 (단선)</button></div>
+<p class="one">PT·PDT·TT의 신호.</p>
+</div>
+<div class="io">
+<h3>AO = 4–20mA 명령<small>Analogue Output · 연속 출력</small></h3>
+<div class="big" id="aoVal">12.0mA · 50%</div>
+<svg viewBox="0 0 160 118" role="img" aria-label="AO 연속 명령과 컨트롤 밸브 단면">
+<path d="M12 34H150M12 34V6" stroke="var(--line)" fill="none"/>
+<polyline id="aoGraph" points="" fill="none" stroke="#2e9e5b" stroke-width="2.5"/>
+<!-- 다이어프램 액추에이터 -->
+<path d="M52 66a28 17 0 0 1 56 0Z" fill="#7fa3b8" stroke="var(--fg)" stroke-width="2"/>
+<path d="M52 66q7-4 14 0t14 0 14 0 14 0" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<polyline points="80,50 74,55 86,59 80,64" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<path d="M68 66v8M92 66v8" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="2" y="50" class="m" style="font-size:9px">액추에이터</text><text x="2" y="61" class="m" style="font-size:8px">Actuator</text>
+<path d="M44 54h10" stroke="var(--mut)" stroke-width="1.4"/>
+<!-- 배관과 밸브 몸통 -->
+<rect x="2" y="92" width="156" height="15" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M56 107V84l10-10h28l10 10v23Z" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
+<rect x="69" y="99" width="22" height="5" fill="#5d6a78" stroke="var(--fg)"/>
+<rect id="aoGap" x="72" y="99" width="16" height="0" fill="#ffd23f" opacity=".8"/>
+<!-- 스템+플러그 (명령값 따라 위아래) -->
+<g id="aoPlug">
+<rect x="77" y="64" width="6" height="26" fill="#5d6a78" stroke="var(--fg)"/>
+<path d="M70 90h20l-3 9H73Z" fill="#d1493a" stroke="var(--fg)" stroke-width="1.6"/>
+</g>
+<path id="aoFlow" class="flowdash" d="M8 99.5h56q16-6 32 0h56" fill="none" stroke="#e07a1f" stroke-width="3" opacity=".5"/>
+<g id="aoChev" stroke="#e07a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5">
+<g><path d="M18 94l7 5.5-7 5.5"/><animateTransform attributeName="transform" type="translate" values="-8 0;22 0" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.2s" repeatCount="indefinite"/></g>
+<g><path d="M118 94l7 5.5-7 5.5"/><animateTransform attributeName="transform" type="translate" values="-8 0;22 0" dur="1.2s" begin="-.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.2s" begin="-.6s" repeatCount="indefinite"/></g>
+</g>
+<text x="80" y="116" text-anchor="middle" class="m" style="font-size:9px">컨트롤 밸브 Control Valve</text>
+</svg>
+<div class="ctl"><label><span>명령값</span><b id="aoPctLab">50%</b></label>
+<input type="range" id="aoSlider" min="0" max="100" value="50"></div>
+<p class="one">밸브를 그만큼 여는 명령.</p>
+</div>
+</div>
+<details><summary>자세히 보기</summary>
+<p>방향은 제어시스템 기준이야. 입력은 현장 → 제어시스템, 출력은 제어시스템 → 현장이야.</p>
+<p><b>PLC</b> = Programmable Logic Controller = 프로그램으로 기계를 제어하는 컴퓨터.<br>
+<b>IAS</b> = Integrated Automation System = 선박 전체를 감시·제어하는 통합 자동화 시스템.</p>
+<p>DI 그래프가 각지게 꺾이는 게 디지털 신호의 모습이야. AI·AO는 값이 연속으로 변해서 그래프가 부드럽게 이어져. AO는 밸브 포지셔너나 I/P 컨버터로 나가서 밸브 개도를 정해.</p>
+</details>
+</section>
+
+<!-- ③ 왜 4–20mA -->
+<section class="page card">
+<h2>③ 왜 4–20mA인가<span class="en">왜 0mA부터 시작하지 않는가 · Live Zero</span></h2>
+<p class="lead">측정값 0% = 4mA, 100% = 20mA.<br>0mA는 단선·고장이라는 뜻.</p>
+<div class="bigVal" id="whyVal">12.0mA · 50%</div>
+<div class="scale"><i id="whyMark" style="left:60%"></i></div>
+<div class="scaleLab"><span>0mA 단선</span><span>4mA = 0%</span><span>20mA = 100%</span></div>
+<div class="ctl"><label><span>측정값</span><b id="whyPctLab">50%</b></label>
+<input type="range" id="whySlider" min="0" max="100" value="50"></div>
+<div class="seg" role="group" aria-label="신호 방식 비교">
+<button id="mode420" class="on">4–20mA (실제)</button>
+<button id="mode020">0–20mA (비교)</button>
+</div>
+<div class="btnRow"><button id="whyBreak">전선 끊기 (단선)</button></div>
+<div class="note" id="whyNote"></div>
+<details><summary>자세히 보기</summary>
+<p>4mA를 <b>살아 있는 0점, Live Zero</b>라고 해. 정상 0%에서도 4mA가 흐르니까, 전선이 끊겨 0mA가 되면 제어시스템이 바로 고장이라고 알아.</p>
+<p>2선식 트랜스미터는 이 전류로 자기 전자회로도 돌려야 해서 0%일 때도 최소 전류가 필요해. 또 전류 신호는 긴 배선의 전압 강하와 노이즈에 전압 신호보다 강해.</p>
+<p>측정값을 0%로 내리고 전선 끊기를 눌러봐. 0–20mA에서는 정상 0%와 단선이 둘 다 0mA라 구분이 안 돼.</p>
+</details>
+</section>
+
+<!-- ④ PT -->
+<section class="page card">
+<h2>④ PT = <span class="full">Pressure Transmitter</span><span class="en">압력을 재서 4–20mA로 보내는 기기 · AI</span></h2>
+<p class="lead">다이어프램이 휘면 출력 mA도 변해.</p>
+<svg viewBox="0 0 400 310" role="img" aria-label="압력 트랜스미터 단면">
+<defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="currentColor" stroke="none"/></marker></defs>
+<rect x="152" y="18" width="96" height="82" rx="26" fill="#31556e" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="200" cy="56" r="25" fill="#eaf3f8" stroke="var(--fg)" stroke-width="2"/>
+<text id="ptDisp" x="200" y="48" text-anchor="middle" class="b" style="font-size:14px;fill:#1d2733">5.00</text>
+<text x="200" y="59" text-anchor="middle" style="font-size:8px;fill:#5d6a78">bar</text>
+<text id="ptDispMa" x="200" y="73" text-anchor="middle" class="b" style="font-size:10.5px;fill:#2e9e5b">12.0mA</text>
+<rect x="186" y="100" width="28" height="26" fill="#31556e" stroke="var(--fg)" stroke-width="2"/>
+<path d="M158 126H242L232 196H168Z" fill="#7fa3b8" stroke="var(--fg)" stroke-width="2"/>
+<path id="ptOil" d="M176 188H224L218 150H182Z" fill="#f3c969" opacity=".75"/>
+<line x1="184" y1="142" x2="216" y2="142" stroke="var(--fg)" stroke-width="3"/>
+<path id="ptSense" d="M182 152Q200 152 218 152" fill="none" stroke="#d1493a" stroke-width="3"/>
+<rect x="140" y="196" width="120" height="34" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="154" cy="213" r="5" fill="var(--panel)" stroke="var(--fg)"/><circle cx="246" cy="213" r="5" fill="var(--panel)" stroke="var(--fg)"/>
+<rect x="190" y="188" width="20" height="42" fill="#f3c969" opacity=".75"/>
+<path id="ptDia" d="M168 230Q200 230 232 230" fill="none" stroke="#d1493a" stroke-width="4"/>
+<path d="M176 230V286M224 230V286" stroke="var(--fg)" stroke-width="2"/>
+<path id="ptFlow" class="flowdash" d="M200 292V244" stroke="#e07a1f" stroke-width="4" marker-end="url(#ah)" color="#e07a1f"/>
+<g id="ptChev" stroke="#e07a1f" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g><path d="M191 282l9-8 9 8"/><animateTransform attributeName="transform" type="translate" values="0 10;0 -34" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.3s" repeatCount="indefinite"/></g>
+<g><path d="M191 282l9-8 9 8"/><animateTransform attributeName="transform" type="translate" values="0 10;0 -34" dur="1.3s" begin="-.65s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.3s" begin="-.65s" repeatCount="indefinite"/></g>
+</g>
+<text x="200" y="305" text-anchor="middle" class="b">공정 압력 P <tspan class="m" style="font-size:8.5px">Process Pressure</tspan></text>
+<g style="font-size:11px" font-weight="700">
+<text x="146" y="50" text-anchor="end">전자부·디스플레이</text><text x="146" y="63" text-anchor="end" class="m" style="font-size:8.5px;font-weight:600">Electronics · Display</text><path d="M150 54H158" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="146" y="144" text-anchor="end">센서 모듈</text><text x="146" y="157" text-anchor="end" class="m" style="font-size:8.5px;font-weight:600">Sensor Module</text><path d="M150 148H164" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="254" y="140">감지 다이어프램</text><text x="254" y="153" class="m" style="font-size:8.5px;font-weight:600">Sensing Diaphragm</text><path d="M250 148Q232 150 220 151" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="254" y="172">충진 오일</text><text x="254" y="185" class="m" style="font-size:8.5px;font-weight:600">Fill Oil</text><path d="M250 176Q236 174 226 172" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="270" y="210">코플래너 플랜지</text><text x="270" y="223" class="m" style="font-size:8.5px;font-weight:600">Coplanar Flange</text><path d="M266 213H262" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="146" y="248" text-anchor="end">절연 다이어프램</text><text x="146" y="261" text-anchor="end" class="m" style="font-size:8.5px;font-weight:600">Isolating Diaphragm</text><path d="M150 250Q162 242 170 233" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="254" y="256">공정 연결부</text><text x="254" y="269" class="m" style="font-size:8.5px;font-weight:600">Process Connection</text><path d="M250 260Q236 258 226 256" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+</g>
+</svg>
+<div class="ctl"><label><span>공정 압력</span><b id="ptPLab">5.0 bar</b></label>
+<input type="range" id="ptSlider" min="0" max="10" step="0.1" value="5"></div>
+<div class="state" id="ptState"></div>
+<details><summary>자세히 보기</summary>
+<p>공정 압력이 절연 다이어프램을 밀면 충진 오일이 그 힘을 감지 셀까지 그대로 전달해. 감지 다이어프램이 휘어 간격이 변하면 전기 신호가 변하고, 전자부가 4–20mA로 바꿔 보내. 그림은 Emerson Rosemount 스타일이야.</p>
+<p><b>LRV</b> = Lower Range Value = 측정 범위의 아래값 (여기서는 0 bar → 4mA).<br>
+<b>URV</b> = Upper Range Value = 측정 범위의 위값 (여기서는 10 bar → 20mA).<br>
+같은 PT라도 LRV·URV 설정에 따라 같은 압력이 다른 mA가 돼.</p>
+</details>
+</section>
+
+<!-- ⑤ PS -->
+<section class="page card">
+<h2>⑤ PS = <span class="full full-s">Pressure Switch</span><span class="en">설정값을 넘으면 접점을 바꾸는 기기 · DI</span></h2>
+<p class="lead">압력이 밀어 올리면 접점이 붙어.</p>
+<svg viewBox="0 0 400 300" role="img" aria-label="압력 스위치 내부 단면">
+<rect x="150" y="34" width="100" height="150" rx="10" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<rect x="160" y="48" width="80" height="60" fill="#31556e" stroke="var(--fg)" stroke-width="2"/>
+<line x1="219" y1="48" x2="219" y2="66" stroke="var(--fg)" stroke-width="3"/>
+<circle id="psGlow" cx="219" cy="76" r="14" fill="#ffd23f" opacity="0"/>
+<circle id="psContactA" cx="219" cy="71" r="5" fill="#c9d2dc" stroke="var(--fg)"/>
+<g id="psLever">
+<line x1="168" y1="100" x2="234" y2="100" stroke="#e6ebf0" stroke-width="4"/>
+<circle id="psContactB" cx="222" cy="94" r="5" fill="#c9d2dc" stroke="var(--fg)"/>
+</g>
+<circle cx="168" cy="100" r="4" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<text x="200" y="27" text-anchor="middle" class="m" style="font-size:8.5px;font-weight:600">Micro Switch</text><text x="200" y="44" text-anchor="middle" class="b" style="font-size:11px">마이크로스위치</text>
+<polyline id="psSpring" points="" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<g id="psMoving">
+<rect x="198" y="100" width="16" height="5" fill="#5d6a78" stroke="var(--fg)"/>
+<rect x="200" y="105" width="12" height="68" fill="#5d6a78" stroke="var(--fg)"/>
+<rect x="180" y="146" width="40" height="7" fill="#5d6a78" stroke="var(--fg)"/>
+<path d="M158 184Q200 162 242 184L242 196H158Z" fill="#7fa3b8" stroke="var(--fg)" stroke-width="2"/>
+</g>
+<path d="M182 196V258M218 196V258" stroke="var(--fg)" stroke-width="2"/>
+<path id="psFlow" class="flowdash" d="M200 266V214" stroke="#e07a1f" stroke-width="4" marker-end="url(#ah)" color="#e07a1f"/>
+<g id="psChev" stroke="#e07a1f" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g><path d="M191 256l9-8 9 8"/><animateTransform attributeName="transform" type="translate" values="0 8;0 -40" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.3s" repeatCount="indefinite"/></g>
+<g><path d="M191 256l9-8 9 8"/><animateTransform attributeName="transform" type="translate" values="0 8;0 -40" dur="1.3s" begin="-.65s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.3s" begin="-.65s" repeatCount="indefinite"/></g>
+</g>
+<text x="200" y="282" text-anchor="middle" class="b">압력 입구 P</text><text x="200" y="295" text-anchor="middle" class="m" style="font-size:8.5px;font-weight:600">Pressure Inlet</text>
+<circle id="psLamp" cx="316" cy="66" r="17" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/>
+<text x="316" y="94" text-anchor="middle" class="m" style="font-size:10.5px">알람 램프</text><text x="316" y="106" text-anchor="middle" class="m" style="font-size:8px">Alarm Lamp</text>
+<path d="M250 66H296" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
+<g style="font-size:11px" font-weight="700">
+<text x="144" y="60" text-anchor="end">고정 접점</text><text x="144" y="72" text-anchor="end" class="m" style="font-size:8px;font-weight:600">Fixed Contact</text><path d="M148 64Q184 62 212 68" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="144" y="90" text-anchor="end">이동 접점·레버</text><text x="144" y="102" text-anchor="end" class="m" style="font-size:8px;font-weight:600">Moving Contact · Lever</text><path d="M148 90Q186 92 210 88" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="144" y="124" text-anchor="end">설정 스프링</text><text x="144" y="136" text-anchor="end" class="m" style="font-size:8px;font-weight:600">Set Spring</text><path d="M148 126H180" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="256" y="134">푸시로드</text><text x="256" y="146" class="m" style="font-size:8px;font-weight:600">Push Rod</text><path d="M252 138Q228 136 208 134" fill="none" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="144" y="184" text-anchor="end">다이어프램</text><text x="144" y="196" text-anchor="end" class="m" style="font-size:8px;font-weight:600">Diaphragm</text><path d="M148 188H156" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+</g>
+</svg>
+<div class="ctl"><label><span>공정 압력</span><b id="psPLab">3.0 bar</b></label>
+<input type="range" id="psSlider" min="0" max="10" step="0.1" value="3"></div>
+<div class="ctl"><label><span>설정압 (동작점)</span><b id="psSetLab">6.0 bar</b></label>
+<input type="range" id="psSet" min="1" max="9" step="0.1" value="6"></div>
+<div class="ctl"><label><span>데드밴드 (복귀 차이)</span><b id="psDeadLab">0.8 bar</b></label>
+<input type="range" id="psDead" min="0.1" max="2" step="0.1" value="0.8"></div>
+<div class="state" id="psState"></div>
+<details><summary>자세히 보기</summary>
+<p>연속값은 없고 붙었다·떨어졌다만 있어. 푸시로드가 스프링 힘을 이기고 마이크로스위치 레버를 눌러 접점이 붙어.</p>
+<p><b>히스테리시스</b>: 올라갈 때는 설정압에서 붙지만, 내려올 때는 데드밴드만큼 더 내려가야 떨어져. 이 차이가 없으면 설정값 근처에서 접점이 빠르게 붙었다 떨어졌다(채터링) 해서 알람이 깜빡이고 접점이 상해. 압력을 천천히 올렸다 내려보면서 확인해봐.</p>
+</details>
+</section>
+
+<!-- ⑥ PDT -->
+<section class="page card">
+<h2>⑥ PDT = <span class="full full-l">Differential Pressure Transmitter</span><span class="en">차압을 재서 4–20mA로 보내는 기기 · AI</span></h2>
+<p class="lead">H는 고압쪽, L은 저압쪽에 꽂아.</p>
+<svg viewBox="0 0 400 360" role="img" aria-label="차압 트랜스미터와 3밸브 매니폴드">
+<rect x="152" y="14" width="96" height="72" rx="24" fill="#31556e" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="200" cy="46" r="22" fill="#eaf3f8" stroke="var(--fg)" stroke-width="2"/>
+<text id="pdtDisp" x="200" y="44" text-anchor="middle" class="b" style="font-size:13px;fill:#1d2733">0.80</text>
+<text x="200" y="58" text-anchor="middle" style="font-size:8.5px;fill:#5d6a78">bar ΔP</text>
+<rect x="188" y="86" width="24" height="18" fill="#31556e" stroke="var(--fg)" stroke-width="2"/>
+<text x="146" y="42" text-anchor="end" style="font-size:11px;font-weight:700">전자부·디스플레이</text><text x="146" y="55" text-anchor="end" class="m" style="font-size:8.5px;font-weight:600">Electronics · Display</text><path d="M150 46H158" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<text x="248" y="116" style="font-size:11px;font-weight:700">센서 모듈</text><text x="248" y="129" class="m" style="font-size:8.5px;font-weight:600">Sensor Module</text><path d="M244 120H238" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<path d="M160 104H240L232 140H168Z" fill="#7fa3b8" stroke="var(--fg)" stroke-width="2"/>
+<rect x="150" y="140" width="100" height="22" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="172" cy="151" r="10" fill="#d1493a"/><text x="172" y="156" text-anchor="middle" class="b" style="fill:#fff;font-size:12px">H</text>
+<circle cx="228" cy="151" r="10" fill="#2f7fe0"/><text x="228" y="156" text-anchor="middle" class="b" style="fill:#fff;font-size:12px">L</text>
+<rect x="162" y="162" width="20" height="6" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
+<rect x="218" y="162" width="20" height="6" fill="#9db6c4" stroke="var(--fg)" stroke-width="2"/>
+<rect x="128" y="168" width="144" height="46" fill="#c7d5de" stroke="var(--fg)" stroke-width="2"/>
+<path d="M172 168V186H156V214M228 168V186H244V214M156 200H244" fill="none" stroke="#8fa9b8" stroke-width="5"/>
+<text x="146" y="184" class="b" style="font-size:12px;fill:#d1493a">H</text>
+<text x="246" y="184" class="b" style="font-size:12px;fill:#2f7fe0">L</text>
+<text x="284" y="184" class="b" style="font-size:11px">3밸브 매니폴드</text><text x="284" y="197" class="m" style="font-size:8.5px;font-weight:600">3-Valve Manifold</text><path d="M280 191H274" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+<g id="mvHp"><circle cx="156" cy="200" r="9" fill="#2e9e5b" stroke="var(--fg)" stroke-width="2"/><path d="M150 200H162M156 194V206" stroke="#fff" stroke-width="2"/></g>
+<g id="mvEq"><circle cx="200" cy="200" r="9" fill="#c9d2dc" stroke="var(--fg)" stroke-width="2"/><path d="M194 200H206M200 194V206" stroke="#fff" stroke-width="2"/></g>
+<g id="mvLp"><circle cx="244" cy="200" r="9" fill="#2e9e5b" stroke="var(--fg)" stroke-width="2"/><path d="M238 200H250M244 194V206" stroke="#fff" stroke-width="2"/></g>
+<path id="lineH" d="M156 214V282" fill="none" stroke="#d1493a" stroke-width="4"/>
+<path id="lineL" d="M244 214V282" fill="none" stroke="#2f7fe0" stroke-width="4"/>
+<rect x="96" y="282" width="208" height="52" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M186 282V334M214 282V334" stroke="var(--line)" stroke-width="3" stroke-dasharray="4 4"/>
+<text x="200" y="300" text-anchor="middle" class="b" style="font-size:11px">필터 <tspan class="m" style="font-size:8.5px">Filter</tspan></text>
+<circle cx="156" cy="282" r="11" fill="#d1493a"/><text x="156" y="287" text-anchor="middle" class="b" style="fill:#fff;font-size:12px">H</text>
+<circle cx="244" cy="282" r="11" fill="#2f7fe0"/><text x="244" y="287" text-anchor="middle" class="b" style="fill:#fff;font-size:12px">L</text>
+<text x="166" y="352" text-anchor="end" class="b" style="font-size:10.5px;fill:#d1493a">High point · 필터 입구</text>
+<text x="234" y="352" class="b" style="font-size:10.5px;fill:#2f7fe0">Low point · 필터 출구</text>
+<path class="flowdash" d="M56 308H344" fill="none" stroke="#e07a1f" stroke-width="3.5" opacity=".85"/>
+<g stroke="#e07a1f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g><path d="M62 300l9 8-9 8"/><animateTransform attributeName="transform" type="translate" values="-10 0;26 0" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.4s" repeatCount="indefinite"/></g>
+<g><path d="M118 300l9 8-9 8"/><animateTransform attributeName="transform" type="translate" values="-10 0;34 0" dur="1.4s" begin="-.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.4s" begin="-.45s" repeatCount="indefinite"/></g>
+<g><path d="M238 300l9 8-9 8"/><animateTransform attributeName="transform" type="translate" values="-10 0;34 0" dur="1.4s" begin="-.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.4s" begin="-.9s" repeatCount="indefinite"/></g>
+<g><path d="M312 300l9 8-9 8"/><animateTransform attributeName="transform" type="translate" values="-10 0;26 0" dur="1.4s" begin="-1.15s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.25;.75;1" dur="1.4s" begin="-1.15s" repeatCount="indefinite"/></g>
+</g>
+<text x="52" y="296" class="m" style="font-size:9.5px">흐름 Flow</text>
+<text x="148" y="246" text-anchor="end" style="font-size:11px;font-weight:700">임펄스 배관</text><text x="148" y="259" text-anchor="end" class="m" style="font-size:8.5px;font-weight:600">Impulse Line</text><path d="M152 250H154" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#ah)" color="#5d6a78"/>
+</svg>
+<div class="valveBtns">
+<button id="btnHp" class="on">HP 열림</button>
+<button id="btnEq">균압 닫힘</button>
+<button id="btnLp" class="on">LP 열림</button>
+</div>
+<div class="ctl"><label><span>HP 압력 (고압쪽)</span><b id="hpLab">7.0 bar</b></label>
+<input type="range" id="hpSlider" min="0" max="10" step="0.1" value="7"></div>
+<div class="ctl"><label><span>LP 압력 (저압쪽)</span><b id="lpLab">6.2 bar</b></label>
+<input type="range" id="lpSlider" min="0" max="10" step="0.1" value="6.2"></div>
+<div class="seg" role="group" aria-label="H L 연결 방향">
+<button id="connOk" class="on">올바르게 연결</button>
+<button id="connSwap">H·L 뒤바꿔 연결</button>
+</div>
+<div class="state" id="pdtState"></div>
+<details><summary>자세히 보기</summary>
+<p>트랜스미터 아래 두 임펄스 배관이 <b>High point(고압쪽)</b>와 <b>Low point(저압쪽)</b>에 꽂혀. 커넥션 부위와 매니폴드 양쪽 모두 H·L 표기가 있어.</p>
+<p><b>설치 체크</b>: 트랜스미터 H → 매니폴드 H → 필터 입구 High point가 한 줄로 이어져야 해. L도 저압쪽에 맞춰. 뒤바꾸면 차압이 음수가 되고 지시가 거꾸로 돼서, 필터가 막혀도 막힌 줄 모르게 돼.</p>
+<p><b>균압밸브</b>를 열면 H와 L이 이어져 차압이 0이 되는데, 이걸로 4mA(0점)를 점검할 수 있어. 차단밸브가 닫히면 실제 차압을 못 재고 지시가 마지막 값에 멈춰.</p>
+</details>
+</section>
+
+<!-- ⑦ 약자 -->
+<section class="page card">
+<h2>⑦ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
+<p class="lead">앞글자 = 재는 것, 뒷글자 = 하는 일.</p>
+<div class="terms">
+<div><b>PT</b> = Pressure Transmitter <span>= 압력을 재서 4–20mA로 보내는 기기</span></div>
+<div><b>PS</b> = Pressure Switch <span>= 압력이 설정값을 넘으면 접점을 바꾸는 기기</span></div>
+<div><b>PDT</b> = Differential Pressure Transmitter <span>= 두 곳의 압력 차이를 재서 4–20mA로 보내는 기기</span></div>
+<div><b>TT</b> = Temperature Transmitter <span>= 온도를 재서 4–20mA로 보내는 기기</span></div>
+<div><b>TS</b> = Temperature Switch <span>= 온도가 설정값을 넘으면 접점을 바꾸는 기기</span></div>
+<div><b>DI</b> = Digital Input <span>= 접점 ON/OFF가 들어오는 입력</span></div>
+<div><b>DO</b> = Digital Output <span>= 램프·솔레노이드를 켜고 끄는 출력</span></div>
+<div><b>AI</b> = Analogue Input <span>= 4–20mA 연속 신호가 들어오는 입력</span></div>
+<div><b>AO</b> = Analogue Output <span>= 4–20mA 연속 명령이 나가는 출력</span></div>
+<div><b>PLC</b> = Programmable Logic Controller <span>= 프로그램으로 기계를 제어하는 컴퓨터</span></div>
+<div><b>IAS</b> = Integrated Automation System <span>= 선박 통합 자동화 시스템</span></div>
+<div><b>LRV</b> = Lower Range Value <span>= 측정 범위의 아래값 (4mA 지점)</span></div>
+<div><b>URV</b> = Upper Range Value <span>= 측정 범위의 위값 (20mA 지점)</span></div>
+</div>
+<details><summary>자세히 보기</summary>
+<p>T가 앞이면 Temperature(온도), 뒤면 Transmitter(보내는 기기)라서 TT는 "온도 + 보내는 기기"야. 이 규칙이면 LT(Level Transmitter, 레벨 전송기) 같은 약자도 읽을 수 있어.</p>
+</details>
+</section>
+</main>
+
+<div class="pager"><div class="pagerIn">
+<button id="prevBtn">◀ 이전</button>
+<span class="pos" id="pagePos">1 / 7</span>
+<button id="nextBtn">다음 ▶</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* 탭 전환 */
+const pages=[...document.querySelectorAll('.page')];
+const tabBtns=[...document.querySelectorAll('.tabs button')];
+let cur=0;
+function showPage(i){
+  cur=clamp(i,0,pages.length-1);
+  pages.forEach((p,j)=>p.classList.toggle('on',j===cur));
+  tabBtns.forEach((b,j)=>b.classList.toggle('on',j===cur));
+  $('pagePos').textContent=(cur+1)+' / '+pages.length;
+  $('prevBtn').disabled=cur===0;
+  $('nextBtn').disabled=cur===pages.length-1;
+  window.scrollTo(0,0);
+}
+tabBtns.forEach(b=>b.onclick=()=>showPage(+b.dataset.page));
+$('prevBtn').onclick=()=>showPage(cur-1);
+$('nextBtn').onclick=()=>showPage(cur+1);
+
+/* DI: 접점 + 사각파 */
+let diOn=false;const diHist=Array(28).fill(0);
+function drawDi(){
+  $('diBlade').setAttribute('y2',diOn?24:10);
+  $('diState').textContent=diOn?'DI = 1 · 접점 닫힘':'DI = 0 · 접점 열림';
+  $('diState').className='state '+(diOn?'good':'');
+  $('diBtn').textContent=diOn?'접점 떼기':'접점 붙이기';
+  $('diBtn').classList.toggle('on',diOn);
+  const pts=[];diHist.forEach((v,i)=>{const x=16+i*4.8,y=v?56:76;
+    if(i>0)pts.push(x.toFixed(1)+','+(diHist[i-1]?56:76));
+    pts.push(x.toFixed(1)+','+y);});
+  $('diGraph').setAttribute('points',pts.join(' '));
+}
+$('diBtn').onclick=()=>{diOn=!diOn;drawDi();};
+setInterval(()=>{diHist.push(diOn?1:0);diHist.shift();drawDi();},450);
+
+/* DO: 램프·솔레노이드 반복 */
+let doOn=false,doAuto=true;
+function drawDo(){
+  $('doLamp').setAttribute('fill',doOn?'#ffd23f':'#c9d2dc');
+  $('doCoil').setAttribute('fill',doOn?'#ffd23f':'#c9d2dc');
+  $('doPlunger').setAttribute('y',doOn?40:46);
+  $('doState').textContent=doOn?'DO = ON · 켜짐':'DO = OFF · 꺼짐';
+  $('doState').className='state '+(doOn?'good':'');
+  $('doBtn').textContent=doOn?'수동 OFF':'수동 ON';
+  $('doAuto').textContent=doAuto?'자동 반복':'자동 시작';
+  $('doAuto').classList.toggle('on',doAuto);
+}
+setInterval(()=>{if(doAuto){doOn=!doOn;drawDo();}},1200);
+$('doAuto').onclick=()=>{doAuto=!doAuto;drawDo();};
+$('doBtn').onclick=()=>{doAuto=false;doOn=!doOn;drawDo();};
+
+/* AI / AO 공통 트렌드 */
+function trend(el,hist,lo,hi,x0,x1,yTop,yBot){
+  const pts=hist.map((v,i)=>{const x=x0+i*(x1-x0)/(hist.length-1);
+    const y=yBot-(clamp(v,lo,hi)-lo)/(hi-lo)*(yBot-yTop);
+    return x.toFixed(1)+','+y.toFixed(1);});
+  el.setAttribute('points',pts.join(' '));
+}
+
+/* AI + 4-20 / 0-20 비교 + 단선 (①·② 페이지 공유) */
+let aiMode='420',aiBreak=false;const aiHist=Array(28).fill(12);
+function aiMa(){const pct=+$('aiSlider').value;
+  if(aiBreak)return 0;
+  return aiMode==='420'?4+16*pct/100:20*pct/100;}
+function drawAi(){
+  const pct=+$('aiSlider').value,ma=aiMa();
+  $('aiPctLab').textContent=pct+'%';
+  $('aiVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
+  $('aiVal').className='big'+(aiBreak?' warn':'');
+  $('aiBreak').textContent=aiBreak?'전선 다시 연결':'전선 끊기 (단선)';
+  $('aiBreak').classList.toggle('on',aiBreak);
+  $('whySlider').value=pct;
+  $('whyPctLab').textContent=pct+'%';
+  $('whyVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
+  $('whyVal').className='bigVal'+(aiBreak?' warn':'');
+  $('whyMark').style.left=(ma/20*100)+'%';
+  $('whyBreak').textContent=aiBreak?'전선 다시 연결':'전선 끊기 (단선)';
+  $('whyBreak').classList.toggle('on',aiBreak);
+  $('mode420').classList.toggle('on',aiMode==='420');
+  $('mode020').classList.toggle('on',aiMode==='020');
+  let msg;
+  if(aiMode==='420'){
+    msg=aiBreak?'단선: <b>0mA</b>라서 바로 고장이라고 알아. 정상 0%는 4mA니까 구분돼.'
+      :'정상: '+pct+'% → <b>'+ma.toFixed(1)+'mA</b>. 0%여도 4mA가 흘러 살아 있어.';
+  }else{
+    msg=aiBreak?'단선: <b>0mA</b>. 그런데 진짜 0%여도 0mA라 구분이 안 돼. 이래서 0–20mA를 안 써.'
+      :'비교용: '+pct+'% → <b>'+ma.toFixed(1)+'mA</b>. 0%에서 0mA인데 단선과 똑같이 보여.';
+  }
+  $('whyNote').innerHTML=msg;
+}
+$('aiSlider').oninput=drawAi;
+$('whySlider').oninput=()=>{$('aiSlider').value=$('whySlider').value;drawAi();};
+$('aiBreak').onclick=()=>{aiBreak=!aiBreak;drawAi();};
+$('whyBreak').onclick=()=>{aiBreak=!aiBreak;drawAi();};
+$('mode420').onclick=()=>{aiMode='420';drawAi();};
+$('mode020').onclick=()=>{aiMode='020';drawAi();};
+setInterval(()=>{aiHist.push(aiMa());aiHist.shift();
+  trend($('aiGraph'),aiHist,0,20,16,148,10,50);},450);
+
+/* AO */
+const aoHist=Array(28).fill(12);
+function drawAo(){
+  const pct=+$('aoSlider').value,ma=4+16*pct/100;
+  $('aoPctLab').textContent=pct+'%';
+  $('aoVal').textContent=ma.toFixed(1)+'mA · '+pct+'%';
+  const lift=pct*0.16;
+  $('aoPlug').setAttribute('transform','translate(0 '+(-lift)+')');
+  $('aoGap').setAttribute('y',99-lift);
+  $('aoGap').setAttribute('height',lift);
+  $('aoFlow').setAttribute('opacity',pct/100);
+  $('aoChev').setAttribute('opacity',pct/100);
+}
+$('aoSlider').oninput=drawAo;
+setInterval(()=>{aoHist.push(4+16*(+$('aoSlider').value)/100);aoHist.shift();
+  trend($('aoGraph'),aoHist,0,20,14,148,8,32);},450);
+
+/* PT: 다이어프램 휨 */
+function drawPt(){
+  const p=+$('ptSlider').value,pct=p/10*100,ma=4+16*p/10;
+  const bend=p*1.7;
+  $('ptDia').setAttribute('d','M168 230Q200 '+(230-bend*2)+' 232 230');
+  $('ptSense').setAttribute('d','M182 152Q200 '+(152-bend*1.1)+' 218 152');
+  $('ptDisp').textContent=p.toFixed(2);
+  $('ptDispMa').textContent=ma.toFixed(1)+'mA';
+  $('ptPLab').textContent=p.toFixed(1)+' bar';
+  $('ptFlow').setAttribute('opacity',p>0?1:.25);
+  $('ptChev').setAttribute('opacity',p>0?1:.25);
+  $('ptState').innerHTML=p.toFixed(1)+' bar → 출력 <b>'+ma.toFixed(1)+'mA</b> ('+pct.toFixed(0)+'%) · AI';
+}
+$('ptSlider').oninput=drawPt;
+
+/* PS: 히스테리시스 */
+let psOn=false;
+function springPoints(compress){
+  const top=110,bottom=146-compress,n=6,pts=[];
+  for(let i=0;i<=n;i++){const y=top+(bottom-top)*i/n;
+    const x=i===0||i===n?200:(i%2?184:216);
+    pts.push(x+','+y.toFixed(1));}
+  return pts.join(' ');
+}
+function drawPs(){
+  const p=+$('psSlider').value,set=+$('psSet').value,dead=+$('psDead').value;
+  if(p>=set)psOn=true;else if(p<=set-dead)psOn=false;
+  const angle=psOn?-14:-clamp(p/set,0,1)*8;
+  const lift=38*Math.tan(-angle*Math.PI/180);
+  $('psMoving').setAttribute('transform','translate(0 '+(-lift)+')');
+  $('psSpring').setAttribute('points',springPoints(lift));
+  $('psLever').setAttribute('transform','rotate('+angle+' 168 100)');
+  $('psGlow').setAttribute('opacity',psOn?.55:0);
+  $('psContactA').setAttribute('fill',psOn?'#ffd23f':'#c9d2dc');
+  $('psContactB').setAttribute('fill',psOn?'#ffd23f':'#c9d2dc');
+  $('psLamp').setAttribute('fill',psOn?'#d1493a':'#c9d2dc');
+  $('psFlow').setAttribute('opacity',p>0?1:.25);
+  $('psChev').setAttribute('opacity',p>0?1:.25);
+  $('psPLab').textContent=p.toFixed(1)+' bar';
+  $('psSetLab').textContent=set.toFixed(1)+' bar';
+  $('psDeadLab').textContent=dead.toFixed(1)+' bar';
+  $('psState').innerHTML=psOn
+    ?'접점 <b>닫힘</b> · DI = 1 · 알람 ON (복귀 '+(set-dead).toFixed(1)+'↓)'
+    :'접점 <b>열림</b> · DI = 0 · 알람 OFF (동작 '+set.toFixed(1)+' bar)';
+  $('psState').className='state '+(psOn?'warn':'');
+}
+['psSlider','psSet','psDead'].forEach(id=>$(id).oninput=drawPs);
+
+/* PDT: H/L, 매니폴드, 뒤바꿈, 균압 */
+let hpOpen=true,lpOpen=true,eqOpen=false,swapped=false,lastDp=0.8;
+function drawPdt(){
+  const hp=+$('hpSlider').value,lp=+$('lpSlider').value;
+  $('hpLab').textContent=hp.toFixed(1)+' bar';
+  $('lpLab').textContent=lp.toFixed(1)+' bar';
+  let dp=swapped?lp-hp:hp-lp,note='';
+  if(eqOpen){dp=0;note='균압밸브 열림 → 차압 0, 4.0mA (0점 점검)';}
+  else if(!hpOpen||!lpOpen){dp=lastDp;note='<span class="warn">차단밸브 닫힘 — 지시가 마지막 값에 멈춰 있어.</span>';}
+  else{lastDp=dp;
+    note=swapped?'<span class="warn">H·L 뒤바뀜 — 차압 음수, 지시가 거꾸로 가.</span>'
+      :'정상 연결. 필터가 막힐수록 ΔP가 커져.';}
+  const ma=clamp(4+16*dp/2,3.8,20.5);
+  $('pdtDisp').textContent=dp.toFixed(2);
+  $('pdtState').innerHTML='ΔP <b>'+dp.toFixed(2)+' bar</b> → <b>'+ma.toFixed(1)+'mA</b> · '+note;
+  $('lineH').setAttribute('d',swapped?'M156 214C156 250 244 248 244 282':'M156 214V282');
+  $('lineL').setAttribute('d',swapped?'M244 214C244 250 156 248 156 282':'M244 214V282');
+  $('mvHp').firstElementChild.setAttribute('fill',hpOpen?'#2e9e5b':'#c9d2dc');
+  $('mvLp').firstElementChild.setAttribute('fill',lpOpen?'#2e9e5b':'#c9d2dc');
+  $('mvEq').firstElementChild.setAttribute('fill',eqOpen?'#ffd23f':'#c9d2dc');
+  $('btnHp').textContent='HP '+(hpOpen?'열림':'닫힘');$('btnHp').classList.toggle('on',hpOpen);
+  $('btnLp').textContent='LP '+(lpOpen?'열림':'닫힘');$('btnLp').classList.toggle('on',lpOpen);
+  $('btnEq').textContent='균압 '+(eqOpen?'열림':'닫힘');$('btnEq').classList.toggle('on',eqOpen);
+  $('connOk').classList.toggle('on',!swapped);
+  $('connSwap').classList.toggle('on',swapped);
+}
+$('hpSlider').oninput=drawPdt;$('lpSlider').oninput=drawPdt;
+$('btnHp').onclick=()=>{hpOpen=!hpOpen;drawPdt();};
+$('btnLp').onclick=()=>{lpOpen=!lpOpen;drawPdt();};
+$('btnEq').onclick=()=>{eqOpen=!eqOpen;drawPdt();};
+$('connOk').onclick=()=>{swapped=false;drawPdt();};
+$('connSwap').onclick=()=>{swapped=true;drawPdt();};
+
+showPage(0);
+drawDi();drawDo();drawAi();drawAo();drawPt();drawPs();drawPdt();
+</script></body></html>
