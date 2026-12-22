@@ -98,7 +98,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <animateTransform attributeName="transform" type="translate" values="0 4;0 -6;0 4" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></path>
 </svg></div></div>
 <div class="farr">▼</div>
-<div class="fstep"><div class="ftext"><div class="t">감지부 변화</div><div class="d">다이어프램·부자·포크가 반응해</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="부자가 액위를 따라 오르내리는 애니메이션">
+<div class="fstep"><div class="ftext"><div class="t">감지부 변화</div><div class="d">다이어프램·부자가 반응해</div></div><div class="fanim"><svg viewBox="0 0 92 54" role="img" aria-label="부자가 액위를 따라 오르내리는 애니메이션">
 <path d="M10 40q10-7 20 0t20 0 20 0 12 0" fill="none" stroke="#2f7fe0" stroke-width="3.5" stroke-linecap="round"/>
 <g><circle cx="46" cy="30" r="11" fill="#ffd23f" stroke="currentColor" stroke-width="2.5"/>
 <line x1="46" y1="19" x2="46" y2="4" stroke="currentColor" stroke-width="3"/>
@@ -324,7 +324,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <!-- ⑤ LS -->
 <section class="page card">
 <h2>⑤ LS = <span class="full full-s">Level Switch</span><span class="en">설정 높이에 닿으면 접점을 바꾸는 기기 · DI</span></h2>
-<p class="lead">연속값이 아니라, 그 높이에 닿았는지만 봐요.</p>
+<p class="lead">주로 부자식이에요. 수직형과 수평형 두 가지.</p>
 <svg viewBox="0 0 400 338" role="img" aria-label="부자식과 진동 포크식 레벨 스위치 단면" style="margin-top:8px">
 <defs><marker id="lsAh" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--fg)"/></marker></defs>
 <!-- 알람 램프 -->
@@ -341,13 +341,13 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <rect id="lsChLiquid" x="73" y="190" width="24" height="62" fill="#2f7fe0" opacity=".45"/>
 <!-- 탱크 -->
 <rect x="130" y="68" width="170" height="207" fill="none" stroke="var(--fg)" stroke-width="3"/>
-<text x="215" y="292" text-anchor="middle" class="b">탱크 <tspan class="m" style="font-size:9.5px">Tank</tspan></text>
+<text x="238" y="292" text-anchor="middle" class="b">탱크 <tspan class="m" style="font-size:9.5px">Tank</tspan></text>
 <!-- 부자 챔버와 연결관 -->
 <rect x="70" y="86" width="30" height="170" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
 <path d="M100 104h30M100 240h30" stroke="var(--fg)" stroke-width="7"/>
 <path class="flowdash" d="M102 240h26" stroke="#2f7fe0" stroke-width="3" fill="none"/>
-<text x="114" y="284" text-anchor="middle" class="b">부자 챔버</text>
-<text x="114" y="298" text-anchor="middle" class="m" style="font-size:9.5px">Float Chamber</text>
+<text x="126" y="284" text-anchor="middle" class="b">수직형 부자 챔버</text>
+<text x="126" y="298" text-anchor="middle" class="m" style="font-size:9.5px">Vertical Float Chamber</text>
 <!-- 부자 + 자석 -->
 <g id="lsFloat">
 <rect x="75" y="176" width="20" height="26" rx="5" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
@@ -367,16 +367,17 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <!-- 설정값 점선 -->
 <line id="lsSetLine" x1="40" y1="130" x2="335" y2="130" stroke="#d1493a" stroke-width="1.8" stroke-dasharray="6 5"/>
 <text id="lsSetLab2" x="188" y="124" class="b" style="fill:#d1493a">설정값</text>
-<!-- 진동 포크 (오른쪽 벽, 설정 높이) -->
+<!-- 수평형 부자 (오른쪽 벽, 설정 높이에서 팔이 기울어짐) -->
 <g id="lsFork">
 <rect x="300" y="116" width="34" height="28" rx="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
-<path d="M300 124H264M300 136H264M264 124v12" stroke="var(--fg)" stroke-width="4" fill="none" stroke-linecap="round"/>
-<g id="lsVib" stroke="#e07a1f" stroke-width="2.5" fill="none" stroke-linecap="round">
-<path d="M256 114q-7 16 0 32"/><path d="M246 108q-9 22 0 44"/>
-</g>
-<text x="338" y="96" class="b">진동 포크</text>
-<text x="338" y="110" class="m" style="font-size:9.5px">Tuning Fork</text>
-<line x1="340" y1="114" x2="322" y2="118" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
+<circle id="lsHContact" cx="317" cy="130" r="6" fill="#c9d2dc" stroke="var(--fg)" stroke-width="1.8"/>
+<line id="lsArm" x1="302" y1="130" x2="260" y2="130" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/>
+<ellipse id="lsHFloat" cx="256" cy="130" rx="15" ry="10" fill="#ffd23f" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="300" cy="130" r="5" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<text x="338" y="88" class="b">수평형 부자</text>
+<text x="338" y="102" class="m" style="font-size:9.5px">Horizontal</text>
+<text x="338" y="114" class="m" style="font-size:9.5px">Float</text>
+<line x1="340" y1="118" x2="324" y2="122" stroke="var(--fg)" stroke-width="1.2" marker-end="url(#lsAh)"/>
 </g>
 </svg>
 <div class="ctl"><label>액위 Level <b id="lsLab">40%</b></label>
@@ -387,8 +388,9 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <input id="lsDead" type="range" min="3" max="25" value="10"></div>
 <div class="state" id="lsState"></div>
 <details><summary>자세히 보기</summary>
-<p><b>부자식</b>은 액면을 따라 뜨는 부자 안의 자석이, 설정 높이에 붙은 리드 스위치(Reed Switch)를 끌어당겨 접점을 붙이는 방식이야. 챔버(Chamber) 안에 부자를 넣으면 출렁임이 줄고 점검도 쉬워.</p>
-<p><b>진동 포크식</b>은 포크를 계속 떨게 하다가, 액체에 잠기면 떨림이 둔해지는(Damping) 걸 감지해 접점을 바꿔. 움직이는 부품이 없어서 고장이 적어.</p>
+<p><b>수직형 부자식</b>은 부자가 위아래로만 움직이는 방식이야. 챔버(Chamber) 안 부자 속 자석이 설정 높이에 붙은 리드 스위치(Reed Switch)를 끌어당겨 접점을 붙여. 챔버가 있으면 출렁임이 줄고 점검도 쉬워.</p>
+<p><b>수평형 부자식</b>은 탱크 옆면에 달아. 부자 팔(Float Arm)이 축(Pivot)을 중심으로 기울어지면서, 하우징 안 자석이 리드 스위치나 마이크로스위치(Micro Switch)를 동작시켜. 액위가 설정 높이를 지나면 팔이 위로 들리는 걸 봐.</p>
+<p>그 밖에 진동 포크식(Tuning Fork), 정전용량식(Capacitance)도 있지만, 선박 탱크에서는 부자식이 가장 흔해.</p>
 <p>LS는 LT와 별도로 다는 경우가 많아. LT가 고장 나도 고고레벨(High High) LS가 넘침(Overflow)을 막는 독립 보호 장치 역할을 해.</p>
 <p><b>데드밴드</b>가 없으면 액면이 설정값 근처에서 출렁일 때마다 알람과 펌프가 켜졌다 꺼졌다 반복해(Chattering). 동작점과 복귀점을 벌려서 그걸 막아.</p>
 </details>
@@ -617,8 +619,14 @@ function drawLs(){
   $('lsFork').setAttribute('transform','translate(0 '+(sy-130)+')');
   $('lsSetLine').setAttribute('y1',sy);$('lsSetLine').setAttribute('y2',sy);
   $('lsSetLab2').setAttribute('y',sy-6);
-  /* 포크가 잠기면 떨림이 둔해져 */
-  $('lsVib').setAttribute('opacity',pct>=set?0.12:1);
+  /* 수평형 부자: 액면을 따라 팔이 축을 중심으로 기울어짐 */
+  const dy=clamp(y-sy,-24,24);
+  const fx=300-Math.sqrt(42*42-dy*dy);
+  $('lsArm').setAttribute('x2',fx.toFixed(1));
+  $('lsArm').setAttribute('y2',130+dy);
+  $('lsHFloat').setAttribute('cx',fx.toFixed(1));
+  $('lsHFloat').setAttribute('cy',130+dy);
+  $('lsHContact').setAttribute('fill',lsOn?'#ffd23f':'#c9d2dc');
   $('lsLamp').setAttribute('fill',lsOn?'#d1493a':'#c9d2dc');
   $('lsLab').textContent=pct+'%';
   $('lsSetLab').textContent=set+'%';
