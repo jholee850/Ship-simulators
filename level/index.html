@@ -69,6 +69,11 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .flowdash{stroke-dasharray:8 7;animation:dashmove .65s linear infinite}
 @keyframes dashmove{to{stroke-dashoffset:-26}}
 .basicsLink{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
+.contactBox{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#f4f8ff}
+.contactBox h3{font-size:16px;margin-bottom:6px}
+.contactRow{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;padding:5px 0;border-top:1px dashed var(--line)}
+.contactRow .now{font-weight:800;white-space:nowrap}
+.contactNote{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
 </style></head><body><main>
 <h1>레벨 계열 LT·LS</h1>
 <a class="basicsLink" href="https://jholee850.github.io/Ship-simulators/basics/">신호·4–20mA 기초 먼저 보기 →</a>
@@ -285,11 +290,19 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <div class="ctl"><label>저레벨 Low 설정값 <b id="lsLowLab">20%</b></label>
 <input id="lsLow" type="range" min="5" max="40" value="20"></div>
 <div class="state" id="lsState"></div>
+<div class="contactBox">
+<h3>접점 방식 NO · NC <span style="font-size:12px;color:var(--muted)">부자가 내려간 상태 기준</span></h3>
+<div class="contactRow"><span><b>고레벨 LAH = NO</b> Normally Open<br>부자 아래 = 열림 → 올라오면 닫힘 = 알람</span><span class="now" id="lahContact"></span></div>
+<div class="contactRow"><span><b>저레벨 LAL = NC</b> Normally Closed<br>부자 아래 = 닫힘 = 알람 → 올라가면 열림 = 정상</span><span class="now" id="lalContact"></span></div>
+<p class="contactNote">빈 탱크에서는 저레벨이 이미 알람 상태야. 테스트 장치로 부자를 들어도 놓으면 다시 알람이라, 액위를 올려야 리셋이 확인돼. 고레벨은 반대야.</p>
+</div>
 <details><summary>자세히 보기</summary>
 <p><b>수직형</b>은 탱크 위에서 스템(Stem)을 매달아. 스템 길이가 설정 높이를 정해서, 고레벨용은 짧게, 저레벨용은 바닥 가까이 길게 내려. 액면이 부자에 닿아 부자를 들어 올리면 부자 속 자석이 스템 안 리드 스위치(Reed Switch)를 붙여.</p>
 <p><b>수평형</b>은 탱크 옆면에 달아. 부자 팔(Float Arm)이 축(Pivot)을 중심으로 기울어지면서 하우징 안 자석이 리드 스위치나 마이크로스위치(Micro Switch)를 동작시켜. 고레벨과 저레벨 위치에 각각 하나씩 달아.</p>
 <p>LS는 LT와 별도로 다는 경우가 많아. LT가 고장 나도 고레벨 LS가 넘침(Overflow)을, 저레벨 LS가 펌프 공회전(Dry Running)을 막는 독립 보호 장치 역할을 해.</p>
 <p>알람은 설정값을 5% 되돌아와야 꺼져(데드밴드 Deadband). 액면이 출렁일 때마다 알람이 켜졌다 꺼졌다 반복하는 것(Chattering)을 막기 위해서야.</p>
+<p><b>NO/NC 표기 기준 주의:</b> 위 표는 "부자가 내려간(무액위) 상태" 기준이야. 제조사·도면마다 "정상 수위" 기준으로 적는 경우도 있어서, 같은 접점인데 NO/NC가 반대로 적힐 수 있어. 결선할 때는 이름보다 "알람일 때 접점이 닫히는지 열리는지"를 도면에서 확인해야 해.</p>
+<p><b>단선까지 생각하면:</b> 알람일 때 닫히는 방식은 전선이 끊기면 알람 신호가 안 들어가. 그래서 중요한 알람은 반대로, 정상일 때 닫혀 있다가 알람·단선일 때 열리는 방식(신호가 끊기면 알람)으로 결선하기도 해. 어느 쪽인지는 선박 도면의 알람 철학을 따라가.</p>
 </details>
 </section>
 
@@ -438,6 +451,10 @@ function drawLs(){
     '고레벨 LAH <b>'+(lsHighOn?'ON · 접점 닫힘':'OFF')+'</b> · '+
     '저레벨 LAL <b>'+(lsLowOn?'ON · 접점 닫힘':'OFF')+'</b> · DI';
   $('lsState').className='state '+((lsHighOn||lsLowOn)?'warn':'');
+  $('lahContact').textContent=lsHighOn?'지금 닫힘 ●':'지금 열림 ○';
+  $('lahContact').style.color=lsHighOn?'var(--red)':'var(--muted)';
+  $('lalContact').textContent=lsLowOn?'지금 닫힘 ●':'지금 열림 ○';
+  $('lalContact').style.color=lsLowOn?'var(--red)':'var(--muted)';
 }
 ['lsSlider','lsHigh','lsLow'].forEach(id=>$(id).oninput=drawLs);
 
