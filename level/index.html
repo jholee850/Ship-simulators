@@ -74,6 +74,9 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .contactRow{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;padding:5px 0;border-top:1px dashed var(--line)}
 .contactRow .now{font-weight:800;white-space:nowrap}
 .contactNote{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.keyPoint{background:linear-gradient(180deg,#fff3bf,#ffe58a);border:2px solid #e0a800;border-left:7px solid #e0a800;border-radius:12px;padding:10px 12px;margin:10px 0;box-shadow:0 2px 8px rgba(224,168,0,.25)}
+.keyPoint p{margin:0}
+.keyPoint u{text-decoration:underline;text-decoration-color:#d92d20;text-decoration-thickness:3px;text-underline-offset:3px;font-weight:800}
 </style></head><body><main>
 <h1>레벨 계열 LT·LS</h1>
 <a class="basicsLink" href="https://jholee850.github.io/Ship-simulators/basics/">신호·4–20mA 기초 먼저 보기 →</a>
@@ -302,7 +305,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <p>LS는 LT와 별도로 다는 경우가 많아. LT가 고장 나도 고레벨 LS가 넘침(Overflow)을, 저레벨 LS가 펌프 공회전(Dry Running)을 막는 독립 보호 장치 역할을 해.</p>
 <p>알람은 설정값을 5% 되돌아와야 꺼져(데드밴드 Deadband). 액면이 출렁일 때마다 알람이 켜졌다 꺼졌다 반복하는 것(Chattering)을 막기 위해서야.</p>
 <p><b>NO/NC 표기 기준 주의:</b> 위 표는 "부자가 내려간(무액위) 상태" 기준이야. 제조사·도면마다 "정상 수위" 기준으로 적는 경우도 있어서, 같은 접점인데 NO/NC가 반대로 적힐 수 있어. 결선할 때는 이름보다 "알람일 때 접점이 닫히는지 열리는지"를 도면에서 확인해야 해.</p>
-<p><b>단선까지 생각하면:</b> 알람일 때 닫히는 방식은 전선이 끊기면 알람 신호가 안 들어가. 그래서 중요한 알람은 반대로, 정상일 때 닫혀 있다가 알람·단선일 때 열리는 방식(신호가 끊기면 알람)으로 결선하기도 해. 어느 쪽인지는 선박 도면의 알람 철학을 따라가.</p>
+<div class="keyPoint"><p>⭐✨ <b>단선까지 생각하면:</b> 알람일 때 닫히는 방식은 <u>전선이 끊기면 알람 신호가 안 들어가</u>. 그래서 중요한 알람은 반대로, 정상일 때 닫혀 있다가 알람·단선일 때 열리는 방식(신호가 끊기면 알람)으로 결선하기도 해. <u>어느 쪽인지는 선박 도면의 알람 철학을 따라가</u>.</p></div>
 </details>
 </section>
 
