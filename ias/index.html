@@ -10,13 +10,13 @@ main{max-width:560px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0p
 h1{font-size:21px;margin:0;line-height:1.2}h1 small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:2px}
 h2{font-size:clamp(20px,5.8vw,23px);margin:0 0 2px;line-height:1.25;white-space:nowrap;letter-spacing:-.02em}h2 .full{font-size:.72em;font-weight:800}h2 .en{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-top:2px;white-space:normal;letter-spacing:0}
 .lead{font-size:16px;font-weight:600;line-height:1.5;margin:6px 0 2px}
-.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
-.tabs button{font-size:10.5px;letter-spacing:-.04em;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr .85fr 1.4fr 1fr 1fr .9fr;gap:4px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:11.5px;letter-spacing:-.05em;padding:9px 0;border-radius:9px;white-space:nowrap;overflow:hidden}
 .tabs button.on{background:var(--coil);color:#222;border-color:var(--fg)}
 .page{display:none}.page.on{display:block}
 .card{background:var(--panel);border-radius:14px;padding:12px;margin-top:6px}
 svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:8px}
-svg text{fill:var(--fg);font-size:11px}svg .m{fill:var(--mut)}svg .b{font-weight:800}svg .s{font-size:9.5px}
+svg text{fill:var(--fg);font-size:11px}svg .halo{paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}svg .m{fill:var(--mut)}svg .b{font-weight:800}svg .s{font-size:9.5px}
 button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:8px 8px;cursor:pointer}
 button.on{background:var(--coil);color:#222}
 .btnRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.btnRow button{flex:1;font-size:13px;padding:8px 2px;white-space:nowrap}
@@ -49,7 +49,16 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .fanim{flex:none;width:84px}.fanim svg{background:transparent;border-radius:0}
 .farr{text-align:center;font-size:15px;line-height:1.05;color:var(--mut);font-weight:800}
 .dashmove{stroke-dasharray:7 6;animation:dashmove .8s linear infinite}
+.dashrev{stroke-dasharray:7 6;animation:dashmove .8s linear infinite reverse;opacity:.55}
 @keyframes dashmove{to{stroke-dashoffset:-26}}
+.waitBlink{animation:waitBlink .7s ease-in-out infinite alternate}
+@keyframes waitBlink{from{stroke:var(--pur);stroke-width:2}to{stroke:var(--red);stroke-width:4.5}}
+.waitLab{animation:waitLab .7s ease-in-out infinite alternate}
+@keyframes waitLab{from{opacity:.5}to{opacity:1}}
+.waitLine{animation:waitLine .7s ease-in-out infinite alternate}
+@keyframes waitLine{from{opacity:.12}to{opacity:1}}
+.waitCell{animation:waitCell .7s ease-in-out infinite alternate}
+@keyframes waitCell{from{stroke:var(--pur);stroke-width:1.5}to{stroke:var(--red);stroke-width:3.5}}
 .basicsLink{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
 .keyPoint{background:linear-gradient(180deg,#fff3bf,#ffe58a);border:2px solid #e0a800;border-left:7px solid #e0a800;border-radius:12px;padding:10px 12px;margin:10px 0;color:#1f2937}
 .keyPoint p{margin:0}.keyPoint u{text-decoration:underline;text-decoration-color:#d92d20;text-decoration-thickness:3px;text-underline-offset:3px;font-weight:800}
@@ -60,10 +69,102 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .lamp.on-al{background:#fff3bf;border-color:#e0a800;color:#5c4300}
 .lamp.on-sd{background:#fbe3df;border-color:var(--red);color:#7a1d12}
 .chan{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.hier{border:2px solid var(--pur);border-radius:12px;padding:10px;margin:10px 0;background:var(--panel);text-align:center}
+.hier .top{font-weight:900;font-size:15.5px}
+.hier .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hier .cell{border:1.5px solid var(--line);border-radius:9px;padding:8px 6px;font-size:13px;line-height:1.5;white-space:nowrap}
+.hier .cell b{display:block;font-size:14.5px}
+.hier .cell.proto{border-color:var(--pur);background:#f1eafd}
+.hier .note{margin:8px 0 0;font-size:13.5px}
+.busAnim{background:#f7f3ff;border:1.5px solid var(--pur);border-radius:10px;padding:8px 10px;margin:8px 0}
+.busAnim .master{text-align:center;font-weight:900;font-size:14px;border:2px solid var(--fg);border-radius:8px;background:var(--coil);padding:3px;margin:0 auto;width:62%}
+.busAnim .wire{height:0;border-top:5px dashed var(--pur);margin:10px 4px 4px;position:relative}
+.busAnim .nodes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.busAnim .node{border:2px solid var(--line);border-radius:8px;text-align:center;padding:5px 2px;font-size:12.5px;font-weight:800;background:var(--panel);transition:all .25s}
+.busAnim .node small{display:block;font-weight:700;color:var(--mut);font-size:11px}
+.busAnim .node.call{border-color:var(--org);background:#fff0dd;transform:translateY(-3px)}
+.busAnim .node.reply{border-color:var(--ok);background:#dff3e6;transform:translateY(-3px)}
+.busAnim .node.bcast{border-color:var(--pur);background:#e7dcff;transform:translateY(-3px)}
+.busAnim .stat{text-align:center;font-size:13.5px;font-weight:800;margin-top:7px;min-height:20px;color:var(--pur)}
+.busAnim .master{transition:transform .45s cubic-bezier(.16,1,.3,1),background .3s;position:relative}
+.busAnim .master.calling{transform:scale(1.09);background:#ffb84d}
+.busAnim .bubble{position:absolute;left:50%;top:-30px;transform:translateX(-50%) scale(.6);background:#fff;border:2px solid var(--org);color:#b35c00;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:900;white-space:nowrap;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.busAnim .bubble:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--org)}
+.busAnim .master.calling .bubble{opacity:1;transform:translateX(-50%) scale(1)}
+.busAnim{padding-top:34px}
+.busAnim .nodes{margin-top:16px}
+.busAnim .node{position:relative}
+.busAnim .node:before{content:"";position:absolute;left:50%;top:-17px;height:16px;border-left:3px dashed var(--pur)}
+.busAnim .sig{position:absolute;left:50%;top:-8px;width:11px;height:11px;margin-left:-6px;border-radius:50%;background:var(--ok);opacity:0;pointer-events:none;z-index:2}
+.busAnim .node.reply .sig,.busAnim .node.bcast .sig{animation:sigUp .85s ease-out}
+.busAnim .node.call .sig{background:var(--org);animation:sigDown .85s ease-out}
+@keyframes sigUp{0%{top:-2px;opacity:0}25%{opacity:1}100%{top:-24px;opacity:0}}
+@keyframes sigDown{0%{top:-24px;opacity:0}25%{opacity:1}100%{top:-2px;opacity:0}}
+.busAnim .wpulse{position:absolute;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ok);opacity:0;transition:left .55s ease-out,opacity .3s}
+.busAnim .wire:before{content:"";position:absolute;left:50%;top:-13px;height:13px;border-left:3px dashed var(--pur)}
+#canAnim{padding-top:10px}
+.busAnim .node.reply .sig,.busAnim .node.bcast .sig{animation-duration:.5s}
+.busAnim .node.call .sig{animation-duration:.5s;animation-delay:.5s}
+.animGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.animGrid>div{min-width:0}
+.animGrid .busAnim{margin:0;padding:30px 6px 8px}
+.animGrid h4{margin:0 0 6px;text-align:center;font-size:13.5px;color:var(--pur);white-space:nowrap}
+.animGrid .nodes{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.animGrid .node{font-size:10.5px;padding:4px 0;white-space:nowrap}
+.animGrid .node small{font-size:9px}
+.animGrid .master{width:92%;font-size:12px}
+.animGrid .stat{font-size:11.5px}
+table.cmpT{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+table.cmpT th,table.cmpT td{border:1.5px solid var(--line);padding:7px 6px;vertical-align:top;line-height:1.45;text-align:left}
+table.cmpT th{background:var(--panel);font-size:13.5px}
+.animGrid .busAnim{height:196px}
+.animGrid .master{height:34px;line-height:30px;padding:0}
+.animGrid .node{height:46px}
+.animGrid .stat{height:36px;overflow:hidden}
+table.cmpT{font-size:12.5px}
+table.cmpT td.lab{width:64px;white-space:normal}
+.animGrid .busAnim{height:184px;padding:26px 5px 6px}
+.animGrid .stat{height:20px;font-size:11.5px;white-space:nowrap;margin-top:6px}
+.animGrid .node small{font-size:8.5px;letter-spacing:-.5px}
+table.cmpT{table-layout:fixed;font-size:12px}
+table.cmpT th,table.cmpT td{padding:6px 5px;word-break:keep-all;overflow-wrap:anywhere}
+.animGrid{align-items:start}
+.animGrid h4{height:20px;line-height:20px;margin:0 0 6px}
+.animGrid .busAnim{height:188px;padding:28px 6px 8px;margin:0}
+.animGrid .master{margin:0 auto}
+.animGrid .wire{margin:14px 2px 0}
+table.cmpT td.lab{font-weight:900;color:var(--mut);white-space:nowrap;width:52px;background:#faf8f2}
+.animGrid .busAnim,.animGrid #canAnim{padding-top:34px}
+table.cmpT th.hw{color:var(--blue)}table.cmpT th.cm{color:var(--pur)}
+.busAnim .node.applied{background:#fff3bf;border-color:#d9a400}
+.busAnim .node.applied.bcast,.busAnim .node.applied.reply{background:#ffe066;border-color:#d9a400}
+.busAnim .node.bcast .sig{background:var(--pur)}
+.busAnim .node.applied.bcast .sig,.busAnim .node.applied.reply .sig{background:#e6a800}
+.busAnim .node.listen{border-color:var(--pur);border-style:dashed}
+.busAnim .node.recv{border-color:#d9a400;background:#fff3bf;transform:translateY(-3px)}
+.busAnim .node.recv .sig{background:#e6a800;animation:sigDown .5s ease-out;animation-delay:.5s}
+#canAnim .master.calling{background:#c4aef2}
+#canAnim .bubble{border-color:var(--pur);color:var(--pur)}
+#canAnim .bubble:after{border-top-color:var(--pur)}
+.cmp{display:grid;gap:10px;margin:14px 0}
+.cmpCard{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.cmpCard h3{margin:0 0 6px;font-size:17px}
+.cmpCard .bar{height:0;border-top:3px dashed var(--blue);margin:8px 0}
+.cmpCard .bar.thick{border-top:8px dashed var(--pur)}
+.cmpCard p{margin:4px 0;font-size:14.5px;line-height:1.45}
+.cmpCard b.lab{color:var(--mut);font-size:12.5px}
 .chan span{border:1.5px solid var(--pur);color:var(--pur);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .chan span.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
 .iasView{animation:fadeIn .45s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .bigVal{font-size:32px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin:6px 0 0}
+svg text[fill="#222"]{fill:#222}svg text[fill="#444"]{fill:#444}svg text[fill="#33506b"]{fill:#33506b}
+svg text[fill="var(--blue)"]{fill:var(--blue)}svg text[fill="var(--ok)"]{fill:var(--ok)}svg text[fill="var(--org)"]{fill:var(--org)}
+svg text[fill="var(--pur)"]{fill:var(--pur)}svg text[fill="var(--red)"]{fill:var(--red)}
+.hier .cell.proto{color:#2a1a4a}
+.busAnim .master{color:#222}
+.busAnim .node.call,.busAnim .node.reply,.busAnim .node.bcast,.busAnim .node.applied,.busAnim .node.recv{color:#1d2733}
+.busAnim .node.call small,.busAnim .node.reply small,.busAnim .node.bcast small,.busAnim .node.applied small,.busAnim .node.recv small{color:#44515e}
+table.cmpT td.lab{color:#44515e}
 </style></head><body><main>
 <h1>IAS·하드와이어·통신<small>Integrated Automation System · Hardwired · Communication</small></h1>
 <a class="basicsLink" href="https://jholee850.github.io/Ship-simulators/basics/">신호·4–20mA 기초 먼저 보기 →</a>
@@ -74,18 +175,17 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <button data-page="2">③ 하드와이어</button>
 <button data-page="3">④ 통신</button>
 <button data-page="4">⑤ 알람</button>
-<button data-page="5">⑥ 교정</button>
-<button data-page="6">⑦ 약자</button>
+<button data-page="5">⑥ 약자</button>
 </nav>
 
 <!-- ① 흐름 -->
 <section class="page on card">
 <h2>① 흐름 한눈에<span class="en">현장 신호가 중앙까지 가서, 판단하고, 필요하면 멈추는 순서</span></h2>
 <div class="flow">
-<div class="fstep"><div class="ftext"><div class="t">재고</div><div class="d">PT 압력 · TT 온도를 현장에서 측정</div></div>
+<div class="fstep"><div class="ftext"><div class="t">측정하고</div><div class="d">PT 압력 · TT 온도를 현장에서 측정</div></div>
 <div class="fanim"><svg viewBox="0 0 84 48"><path d="M8 40A24 24 0 0 1 56 40" fill="none" stroke="currentColor" stroke-width="2.5"/><g stroke="#d1493a" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="40" x2="32" y2="22"/><animateTransform attributeName="transform" type="rotate" values="-55 32 40;55 32 40;-55 32 40" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></g><circle cx="32" cy="40" r="4" fill="currentColor"/></svg></div></div>
 <div class="farr">▼</div>
-<div class="fstep hot"><div class="ftext"><div class="t">보내고</div><div class="d">하드와이어 전선, 또는 통신 케이블 한 쌍으로</div></div>
+<div class="fstep"><div class="ftext"><div class="t">보내고</div><div class="d">하드와이어 전선, 또는 통신 케이블 한 쌍으로</div></div>
 <div class="fanim"><svg viewBox="0 0 84 48"><path class="dashmove" d="M6 16h64" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/><path d="M70 9l10 7-10 7Z" fill="#2f7fe0"/><path class="dashmove" d="M78 36H14" stroke="#7b4fd0" stroke-width="4" stroke-linecap="round"/><path d="M14 29L4 36l10 7Z" fill="#7b4fd0"/></svg></div></div>
 <div class="farr">▼</div>
 <div class="fstep"><div class="ftext"><div class="t">판단하고</div><div class="d">IAS 컨트롤러(PLC)가 로직대로 판단해</div></div>
@@ -106,15 +206,14 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 
 <!-- ② IAS 구조 : 싱글라인 다이어그램 -->
 <section class="page card">
-<h2>② IAS = <span class="full">Integrated Automation System</span><span class="en">ECR — Field Panel — Field Equipment 전체 그림 (싱글라인 다이어그램)</span></h2>
-<p class="lead">판단은 PLC가, 화면은 HMI가 맡아요. 세이프티는 따로 하드와이어로 가요.</p>
+<h2>② IAS = <span class="full">Integrated Automation System</span><span class="en">ECR — Field Panel — Field Equipment 전체 개념도</span></h2>
+<p class="lead">판단은 PLC가, 화면은 HMI가 맡아요. 세이프티는 따로 하드와이어로 연결해요.</p>
 <svg id="viewAll" class="iasView" viewBox="0 0 360 572" role="img" aria-label="ECR에서 현장 장비까지의 연결 그림">
 <rect x="4" y="4" width="352" height="80" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="12" y="22" class="b">ECR 기관제어실</text><text x="132" y="22" class="m s">Engine Control Room</text>
 <rect x="4" y="100" width="352" height="190" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="12" y="118" class="b">FIELD PANEL 현장 패널</text><text x="196" y="118" class="m s">I/O 캐비닛 · 정션박스</text>
+<text x="12" y="118" class="b">FIELD PANEL 현장 판넬</text><text x="196" y="118" class="m s">I/O 캐비닛 · 정션박스</text>
 <rect x="4" y="306" width="352" height="262" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="12" y="324" class="b">FIELD EQUIPMENT 현장 장비</text>
 
 <!-- ECR -->
 <rect x="14" y="32" width="196" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
@@ -150,9 +249,9 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 
 <!-- PLC <-> cards -->
 <g class="lnk hw"><path class="dashmove" d="M50 194v-8h40v-10" stroke="var(--blue)" stroke-width="3" fill="none"/></g>
-<g class="lnk hw"><path d="M136 176v18" stroke="var(--org)" stroke-width="3" fill="none"/></g>
-<g class="lnk sf"><path d="M222 176v18" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
-<text x="216" y="189" text-anchor="end" class="s" fill="var(--red)">상태만 알림</text></g>
+<g class="lnk hw"><path class="dashmove" d="M136 176v18" stroke="var(--org)" stroke-width="3" fill="none"/></g>
+<g class="lnk sf"><path class="dashmove" d="M222 176v18" stroke="var(--red)" stroke-width="2.5" fill="none"/>
+<text x="212" y="189" text-anchor="end" class="s halo" fill="var(--red)">상태 표시만</text></g>
 <g class="lnk cm"><path class="dashmove" d="M308 194v-8h-38v-10" stroke="var(--pur)" stroke-width="4" fill="none"/></g>
 
 <!-- field instruments -->
@@ -172,125 +271,210 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <text x="222" y="392" text-anchor="middle" class="b">PS · TS</text>
 <text x="222" y="405" text-anchor="middle" class="s" fill="var(--red)">주기관 셧다운</text></g>
 <g><rect x="268" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<circle cx="308" cy="356" r="8" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
-<path d="M308 364v10M292 386h32M308 374l-14 12h28Z" stroke="var(--fg)" stroke-width="2.5" fill="none"/>
-<text x="308" y="405" text-anchor="middle" class="b s">컨트롤 밸브</text></g>
+<path d="M296 355a12 11 0 0 1 24 0Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/><path d="M308 355V380" stroke="var(--fg)" stroke-width="2.5"/><path d="M293 372v16l15-8Z M323 372v16l-15-8Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="308" y="398" text-anchor="middle" class="b s">출력 기기</text>
+<text x="308" y="410" text-anchor="middle" class="m s">밸브·펌프·솔밸브</text></g>
 
 <!-- instrument lines -->
 <g class="lnk hw"><path class="dashmove" d="M50 338V256" stroke="var(--blue)" stroke-width="3" fill="none"/>
-<text x="58" y="300" class="s b" fill="var(--blue)">AI 4–20mA</text></g>
+<text x="72" y="274" class="s b halo" fill="var(--blue)">AI 4–20mA</text></g>
 <g class="lnk hw"><path class="dashmove" d="M136 338v-42H66V256" stroke="var(--blue)" stroke-width="3" fill="none"/>
-<text x="144" y="300" class="s b" fill="var(--blue)">AI</text></g>
-<g class="lnk sf"><path d="M222 338V256" stroke="var(--red)" stroke-width="4" fill="none"/>
-<text x="230" y="300" class="s b" fill="var(--red)">하드와이어</text></g>
-<g class="lnk hw"><path d="M136 256v26h172v56" stroke="var(--org)" stroke-width="3" fill="none"/>
-<text x="252" y="276" text-anchor="middle" class="s b" fill="var(--org)">AO·DO 명령</text></g>
+</g>
+<g class="lnk sf"><path class="dashmove" d="M222 338V256" stroke="var(--red)" stroke-width="4" fill="none"/>
+<text x="230" y="274" class="s b halo" fill="var(--red)">세이프티 직결</text></g>
+<g class="lnk hw"><path class="dashmove" d="M136 256v26h172v56" stroke="var(--org)" stroke-width="3" fill="none"/>
+<text x="262" y="297" text-anchor="middle" class="s b halo" fill="var(--org)">AO·DO 명령</text></g>
 
+<rect x="8" y="311" width="196" height="17" fill="var(--panel)"/><text x="12" y="324" class="b">FIELD EQUIPMENT 현장 장비</text>
 <!-- package controllers -->
 <text x="12" y="428" class="b">패키지 장비 컨트롤러</text>
-<text x="150" y="428" class="m s">각자 케이블 4가닥이 모여 한 가닥으로</text>
+<text x="176" y="428" class="m s halo">각자 케이블 → 모여서 한 가닥으로</text>
 <g class="lnk cm" fill="none" stroke="var(--pur)">
-<path d="M50 456v-20h302" stroke-width="1.8"/>
-<path d="M136 456v-14h216" stroke-width="1.8"/>
-<path d="M222 456v-8h130" stroke-width="1.8"/>
-<path d="M308 456v-2h44" stroke-width="1.8"/>
-<path class="dashmove" d="M352 436V225h-4" stroke-width="5"/>
+<path class="dashmove" d="M50 456v-20h302" stroke-width="3.5"/><path class="dashrev" d="M50 456v-20h302" stroke="#c4aef2" stroke-width="3.5"/>
+<path class="dashmove" d="M136 456v-14h216" stroke-width="3.5"/><path class="dashrev" d="M136 456v-14h216" stroke="#c4aef2" stroke-width="3.5"/>
+<path class="dashmove" d="M222 456v-8h130" stroke-width="3.5"/><path class="dashrev" d="M222 456v-8h130" stroke="#c4aef2" stroke-width="3.5"/>
+<path class="dashmove" d="M308 456v-2h44" stroke-width="3.5"/><path class="dashrev" d="M308 456v-2h44" stroke="#c4aef2" stroke-width="3.5"/>
+<path class="dashmove" d="M352 436V225h-4" stroke-width="8"/><path class="dashrev" d="M352 436V225h-4" stroke="#c4aef2" stroke-width="8"/>
 <circle cx="352" cy="436" r="4" fill="var(--pur)" stroke="none"/>
 </g>
-<g><rect x="10" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="50" y="484" text-anchor="middle" class="b">발전기</text>
-<text x="50" y="503" text-anchor="middle" class="m s">Generator</text></g>
-<g><rect x="96" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="136" y="484" text-anchor="middle" class="b">주기관</text>
-<text x="136" y="503" text-anchor="middle" class="m s">Main Engine</text></g>
-<g><rect x="182" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="222" y="484" text-anchor="middle" class="b">압축기</text>
-<text x="222" y="503" text-anchor="middle" class="m s">Compressor</text></g>
-<g><rect x="268" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="308" y="484" text-anchor="middle" class="b">보일러</text>
-<text x="308" y="503" text-anchor="middle" class="m s">Boiler</text></g>
+<g><rect x="10" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="20" y="468" width="30" height="22" rx="3"/><rect x="24" y="462" width="9" height="8"/><rect x="36" y="462" width="9" height="8"/><circle cx="66" cy="479" r="13"/></g><path d="M68 469l-7 11h6l-3 9 9-12h-6Z" fill="var(--coil)" stroke="var(--fg)" stroke-width="1.5"/><path d="M18 494h64" stroke="var(--fg)" stroke-width="3"/><text x="50" y="510" text-anchor="middle" class="b s">발전기</text></g>
+<g><rect x="96" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="108" y="472" width="56" height="20" rx="3"/><rect x="112" y="463" width="13" height="10"/><rect x="129" y="463" width="13" height="10"/><rect x="146" y="463" width="13" height="10"/></g><circle cx="120" cy="482" r="7" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-dasharray="3 2"/><circle cx="156" cy="468" r="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/><path d="M106 496h60" stroke="var(--fg)" stroke-width="3"/><text x="136" y="510" text-anchor="middle" class="b s">주기관</text></g>
+<g><rect x="182" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="192" y="478" width="60" height="17" rx="8"/><circle cx="208" cy="470" r="8"/></g><text x="208" y="474" text-anchor="middle" class="b s">M</text><path d="M230 478v-8h14" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M202 495v4M242 495v4" stroke="var(--fg)" stroke-width="3"/><text x="222" y="510" text-anchor="middle" class="b s">압축기</text></g>
+<g><rect x="268" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="291" y="468" width="34" height="28" rx="7"/><rect x="314" y="458" width="8" height="12"/></g><path d="M302 490c-5-6 2-9 1-15 4 4 9 6 7 12-1 5-6 7-8 3Z" fill="var(--org)" stroke="var(--red)" stroke-width="1.5"/><circle cx="318" cy="476" r="4.5" fill="#fff" stroke="var(--fg)" stroke-width="1.5"/><text x="308" y="510" text-anchor="middle" class="b s">보일러</text></g>
 
-<text x="180" y="542" text-anchor="middle" class="m">보라 선 = 여러 장비 값이 게이트웨이에서 한 선으로</text>
+<text x="180" y="542" text-anchor="middle" class="m">보라 굵은 선 = 여러 신호가 한꺼번에 실려 가요</text>
 <text x="180" y="562" text-anchor="middle" class="b" fill="var(--red)">빨간 선 = 세이프티, 통신이 끊겨도 동작해요</text>
 </svg>
 
-<svg id="viewHw" class="iasView" viewBox="0 0 360 548" role="img" aria-label="하드와이어 상세 그림" style="display:none">
-<rect x="4" y="4" width="352" height="122" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="12" y="22" class="b">FIELD PANEL 현장 패널</text>
-<rect x="14" y="30" width="100" height="56" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
-<text x="64" y="54" text-anchor="middle" class="b">AI · DI</text>
-<text x="64" y="72" text-anchor="middle" class="m s">입력 Input</text>
-<rect x="130" y="30" width="100" height="56" rx="8" fill="var(--bg)" stroke="var(--org)" stroke-width="2"/>
-<text x="180" y="54" text-anchor="middle" class="b">AO · DO</text>
-<text x="180" y="72" text-anchor="middle" class="m s">출력 Output</text>
-<rect x="246" y="30" width="100" height="56" rx="8" fill="#fbe3df" stroke="var(--red)" stroke-width="2.5"/>
-<text x="296" y="54" text-anchor="middle" class="b" fill="var(--red)">SAFETY</text>
-<text x="296" y="72" text-anchor="middle" class="s" fill="var(--red)">셧다운 회로</text>
-<rect x="14" y="94" width="332" height="24" rx="6" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
-<text x="180" y="110" text-anchor="middle" class="b s" fill="#222">IAS 컨트롤러 (PLC) — 로직 판단 → 출력 결정</text>
-
-<rect x="14" y="142" width="332" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
-<text x="24" y="162" class="b">정션박스</text>
-<text x="92" y="162" class="m s">Junction Box · 단자대에서 전선 쌍이 모여요</text>
-<g fill="var(--panel)" stroke="var(--fg)" stroke-width="1.5">
-<circle cx="58" cy="182" r="4"/><circle cx="70" cy="182" r="4"/>
-<circle cx="144" cy="182" r="4"/><circle cx="156" cy="182" r="4"/>
-<circle cx="224" cy="182" r="4"/><circle cx="236" cy="182" r="4"/>
-<circle cx="304" cy="182" r="4"/><circle cx="316" cy="182" r="4"/></g>
-
-<rect x="4" y="214" width="352" height="330" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text x="12" y="232" class="b">주기관에 붙은 계기</text>
-<text x="140" y="232" class="m s">Main Engine · 계기는 장비 몸에 달려 있어요</text>
-<!-- engine body -->
-<rect x="36" y="356" width="216" height="128" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.5"/>
-<g fill="none" stroke="var(--fg)" stroke-width="2">
-<rect x="56" y="322" width="34" height="36" rx="4"/><rect x="106" y="322" width="34" height="36" rx="4"/>
-<rect x="156" y="322" width="34" height="36" rx="4"/><rect x="206" y="322" width="34" height="36" rx="4"/></g>
-<circle cx="144" cy="430" r="30" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
-<circle cx="144" cy="430" r="7" fill="var(--fg)"/>
-<path d="M144 430l20-18" stroke="var(--fg)" stroke-width="3"/>
-<text x="144" y="386" text-anchor="middle" class="b">주기관</text>
-<text x="144" y="403" text-anchor="middle" class="m s">Main Engine</text>
-<text x="272" y="392" class="m s">윤활유 라인</text>
-<path d="M252 398h62" stroke="var(--org)" stroke-width="5"/>
-<text x="272" y="436" class="m s">냉각수 배관</text>
-<path d="M252 442h62" stroke="var(--blue)" stroke-width="5"/>
-
-<!-- instruments on engine -->
-<g><circle cx="64" cy="282" r="17" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
-<path d="M64 282l9-9" stroke="var(--red)" stroke-width="2.5"/>
-<path d="M64 299v23" stroke="var(--fg)" stroke-width="3"/>
-<text x="64" y="316" text-anchor="middle" class="b s">PT 윤활유</text></g>
-<g><path d="M150 262v26" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
-<circle cx="150" cy="294" r="7" fill="var(--red)"/>
-<path d="M150 301v21" stroke="var(--fg)" stroke-width="3"/>
-<text x="150" y="316" text-anchor="middle" class="b s">TT 냉각수</text></g>
-<g><rect x="202" y="262" width="56" height="40" rx="7" fill="var(--panel)" stroke="var(--red)" stroke-width="2.5"/>
-<path d="M212 288h13M238 288h11" stroke="var(--fg)" stroke-width="2.5"/>
-<path d="M225 288l12-11" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
-<text x="230" y="316" text-anchor="middle" class="b s" fill="var(--red)">PS·TS 셧다운</text></g>
-<g><circle cx="310" cy="270" r="9" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
-<path d="M310 279v9M292 306h36M310 288l-16 18h32Z" stroke="var(--fg)" stroke-width="2.5" fill="none"/>
-<text x="310" y="322" text-anchor="middle" class="b s">컨트롤 밸브</text></g>
-
-<!-- wire pairs -->
+<svg id="viewHw" class="iasView" viewBox="0 0 360 604" role="img" aria-label="하드와이어 상세 그림" style="display:none">
+<rect x="4" y="4" width="352" height="152" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="12" y="22" class="b">FIELD PANEL 현장 판넬</text>
+<text x="196" y="22" class="m s">신호가 여기로 모여요</text>
+<rect x="50" y="30" width="260" height="46" rx="8" fill="var(--coil)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="180" y="50" text-anchor="middle" class="b" fill="#222">IAS 컨트롤러 (PLC)</text>
+<text x="180" y="67" text-anchor="middle" class="s" fill="#444">입력 판단 → 로직 → 출력 결정</text>
+<rect x="14" y="94" width="100" height="52" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
+<text x="64" y="117" text-anchor="middle" class="b">AI · DI</text>
+<text x="64" y="135" text-anchor="middle" class="m s">입력 Input</text>
+<rect x="130" y="94" width="100" height="52" rx="8" fill="var(--bg)" stroke="var(--org)" stroke-width="2"/>
+<text x="180" y="117" text-anchor="middle" class="b">AO · DO</text>
+<text x="180" y="135" text-anchor="middle" class="m s">출력 Output</text>
+<rect x="246" y="94" width="100" height="52" rx="8" fill="#fbe3df" stroke="var(--red)" stroke-width="2.5"/>
+<text x="296" y="117" text-anchor="middle" class="b" fill="var(--red)">SAFETY</text>
+<text x="296" y="135" text-anchor="middle" class="s" fill="var(--red)">셧다운 회로</text>
 <g fill="none">
-<path d="M58 265V198M70 265V198" stroke="var(--blue)" stroke-width="2"/>
-<path d="M58 174V86M70 174V86" stroke="var(--blue)" stroke-width="2"/>
-<path d="M144 255V198M156 255V198" stroke="var(--blue)" stroke-width="2"/>
-<path d="M144 174v-34H84V86M156 174v-28H96V86" stroke="var(--blue)" stroke-width="2"/>
-<path d="M224 262V198M236 262V198" stroke="var(--red)" stroke-width="2.5"/>
-<path d="M224 174v-38h66V86M236 174v-32h66V86" stroke="var(--red)" stroke-width="2.5"/>
-<path d="M304 261V198M316 261V198" stroke="var(--org)" stroke-width="2"/>
-<path d="M304 174v-40H196V86M316 174v-34H208V86" stroke="var(--org)" stroke-width="2"/>
+<path class="dashmove" d="M64 94V76" stroke="var(--blue)" stroke-width="3"/>
+<path class="dashmove" d="M180 76v18" stroke="var(--org)" stroke-width="3"/>
+<path class="dashmove" d="M296 94V76" stroke="var(--red)" stroke-width="2.5"/>
 </g>
-<text x="40" y="240" class="s b" fill="var(--blue)">AI 쌍</text>
-<text x="126" y="240" class="s b" fill="var(--blue)">AI 쌍</text>
-<text x="202" y="240" class="s b" fill="var(--red)">세이프티 쌍</text>
-<text x="286" y="240" class="s b" fill="var(--org)">AO·DO 쌍</text>
-<text x="180" y="512" text-anchor="middle" class="m">계기마다 전선 한 쌍씩, 정션박스를 거쳐 패널로 가요</text>
-<text x="180" y="532" text-anchor="middle" class="b" fill="var(--red)">셧다운 쌍은 세이프티 회로로 직접 가요</text>
+<text x="290" y="89" text-anchor="end" class="s halo" fill="var(--red)">상태 표시만</text>
+
+<rect x="14" y="168" width="332" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<text x="24" y="188" class="b halo">정션박스</text>
+<text x="86" y="188" class="m s halo">Junction Box · 신호마다 단자 하나</text>
+<g fill="var(--panel)" stroke="var(--fg)" stroke-width="1.5">
+<circle cx="48" cy="208" r="4.5"/><circle cx="112" cy="208" r="4.5"/>
+<circle cx="158" cy="208" r="4.5"/><circle cx="180" cy="208" r="4.5"/><circle cx="202" cy="208" r="4.5"/>
+<circle cx="296" cy="208" r="4.5"/></g>
+
+<rect x="4" y="238" width="352" height="362" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<!-- engine: 6-cylinder 2-stroke side cutaway -->
+<g>
+<path d="M20 512h176" stroke="var(--fg)" stroke-width="6" stroke-linecap="round"/>
+<rect x="14" y="386" width="182" height="112" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.5"/>
+<rect x="23" y="342" width="22" height="22" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M34 342v-6" stroke="var(--fg)" stroke-width="3"/>
+<rect x="24" y="364" width="20" height="40" fill="#bfe3f2" stroke="var(--fg)" stroke-width="2"/>
+<rect x="25" y="382" width="18" height="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M25 386h18" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M34 393V418" stroke="var(--fg)" stroke-width="3.5"/>
+<path d="M23 404v38M45 404v38" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="26" y="418" width="16" height="8" rx="2" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M34 426L28 460" stroke="var(--fg)" stroke-width="3.5"/>
+<circle cx="34" cy="464" r="9" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="28" cy="460" r="3" fill="var(--fg)"/>
+<rect x="49" y="342" width="22" height="22" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M60 342v-6" stroke="var(--fg)" stroke-width="3"/>
+<rect x="50" y="364" width="20" height="40" fill="#cfe8f5" stroke="var(--fg)" stroke-width="2"/>
+<rect x="51" y="374" width="18" height="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M51 378h18" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M60 385V410" stroke="var(--fg)" stroke-width="3.5"/>
+<path d="M49 404v38M71 404v38" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="52" y="410" width="16" height="8" rx="2" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M60 418L65 460" stroke="var(--fg)" stroke-width="3.5"/>
+<circle cx="60" cy="464" r="9" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="65" cy="460" r="3" fill="var(--fg)"/>
+<rect x="75" y="342" width="22" height="22" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M86 342v-6" stroke="var(--fg)" stroke-width="3"/>
+<rect x="76" y="364" width="20" height="40" fill="#ffd9a8" stroke="var(--fg)" stroke-width="2"/>
+<rect x="77" y="388" width="18" height="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M77 392h18" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M86 399V424" stroke="var(--fg)" stroke-width="3.5"/>
+<path d="M75 404v38M97 404v38" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="78" y="424" width="16" height="8" rx="2" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M86 432L82 460" stroke="var(--fg)" stroke-width="3.5"/>
+<circle cx="86" cy="464" r="9" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="82" cy="460" r="3" fill="var(--fg)"/>
+<rect x="101" y="342" width="22" height="22" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M112 342v-6" stroke="var(--fg)" stroke-width="3"/>
+<rect x="102" y="364" width="20" height="40" fill="#ffc4b8" stroke="var(--fg)" stroke-width="2"/>
+<rect x="103" y="384" width="18" height="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M103 388h18" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M112 395V420" stroke="var(--fg)" stroke-width="3.5"/>
+<path d="M101 404v38M123 404v38" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="104" y="420" width="16" height="8" rx="2" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M112 428L118 460" stroke="var(--fg)" stroke-width="3.5"/>
+<circle cx="112" cy="464" r="9" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="118" cy="460" r="3" fill="var(--fg)"/>
+<rect x="127" y="342" width="22" height="22" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M138 342v-6" stroke="var(--fg)" stroke-width="3"/>
+<rect x="128" y="364" width="20" height="40" fill="#d8dde2" stroke="var(--fg)" stroke-width="2"/>
+<rect x="129" y="390" width="18" height="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M129 394h18" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M138 401V426" stroke="var(--fg)" stroke-width="3.5"/>
+<path d="M127 404v38M149 404v38" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="130" y="426" width="16" height="8" rx="2" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M138 434L133 460" stroke="var(--fg)" stroke-width="3.5"/>
+<circle cx="138" cy="464" r="9" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="133" cy="460" r="3" fill="var(--fg)"/>
+<rect x="153" y="342" width="22" height="22" rx="8" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M164 342v-6" stroke="var(--fg)" stroke-width="3"/>
+<rect x="154" y="364" width="20" height="40" fill="#e6d3bd" stroke="var(--fg)" stroke-width="2"/>
+<rect x="155" y="378" width="18" height="11" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M155 382h18" stroke="var(--fg)" stroke-width="1.5"/>
+<path d="M164 389V414" stroke="var(--fg)" stroke-width="3.5"/>
+<path d="M153 404v38M175 404v38" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="156" y="414" width="16" height="8" rx="2" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M164 422L168 460" stroke="var(--fg)" stroke-width="3.5"/>
+<circle cx="164" cy="464" r="9" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="168" cy="460" r="3" fill="var(--fg)"/>
+<path d="M22 464h168" stroke="var(--fg)" stroke-width="4"/>
+<path d="M20 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M46 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M72 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M98 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M124 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M150 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M176 492l4-18h10l4 18Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M14 494h182" stroke="var(--fg)" stroke-width="5"/>
+<ellipse cx="192" cy="464" rx="6" ry="30" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="192" cy="464" r="4" fill="var(--fg)"/>
+<circle cx="187" cy="354" r="13" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="187" cy="354" r="5.5" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<path d="M187 354l4-4M187 354l-5 2M187 354l1 5" stroke="var(--fg)" stroke-width="1.8"/>
+<path d="M196 344v-14h10" fill="none" stroke="var(--fg)" stroke-width="3.5"/>
+<rect x="74" y="398" width="62" height="34" rx="6" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+<text x="105" y="413" text-anchor="middle" class="b">주기관</text>
+<text x="105" y="427" text-anchor="middle" class="m s">Main Engine</text>
+</g>
+<!-- instruments -->
+<g><circle cx="48" cy="296" r="16" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M48 296l8-8" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M48 312v32" stroke="var(--fg)" stroke-width="3"/>
+<rect x="20" y="318" width="56" height="15" fill="var(--panel)"/><text x="48" y="330" text-anchor="middle" class="b s halo">PT 윤활유</text></g>
+<g><path d="M112 278v24" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="112" cy="308" r="7" fill="var(--red)"/>
+<path d="M112 315v29" stroke="var(--fg)" stroke-width="3"/>
+<rect x="84" y="318" width="56" height="15" fill="var(--panel)"/><text x="112" y="330" text-anchor="middle" class="b s halo">TT 냉각수</text></g>
+<g><rect x="148" y="278" width="56" height="38" rx="7" fill="var(--panel)" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M158 302h12M186 302h10" stroke="var(--fg)" stroke-width="2.5"/>
+<path d="M170 302l12-11" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
+<path d="M176 316v28" stroke="var(--fg)" stroke-width="3"/>
+<rect x="140" y="318" width="72" height="15" fill="var(--panel)"/><text x="176" y="330" text-anchor="middle" class="b s halo" fill="var(--red)">PS·TS 셧다운</text></g>
+<!-- output devices -->
+<g><rect x="232" y="266" width="114" height="62" rx="8" fill="var(--bg)" stroke="var(--org)" stroke-width="2"/>
+<path d="M240 287a12 11 0 0 1 24 0Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/><path d="M252 287V310" stroke="var(--fg)" stroke-width="2.5"/><path d="M237 302v16l15-8Z M267 302v16l-15-8Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="306" y="294" text-anchor="middle" class="b s">컨트롤 밸브</text>
+<text x="306" y="312" text-anchor="middle" class="m s">AO 연속 조절</text></g>
+<g><rect x="232" y="340" width="114" height="62" rx="8" fill="var(--bg)" stroke="var(--org)" stroke-width="2"/>
+<circle cx="252" cy="371" r="14" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="252" y="376" text-anchor="middle" class="b s">M</text>
+<text x="306" y="368" text-anchor="middle" class="b s">펌프 모터</text>
+<text x="306" y="386" text-anchor="middle" class="m s">DO 기동·정지</text></g>
+<g><rect x="232" y="414" width="114" height="62" rx="8" fill="var(--bg)" stroke="var(--org)" stroke-width="2"/>
+<rect x="242" y="426" width="20" height="20" fill="var(--coil)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="252" y="441" text-anchor="middle" class="b s" fill="#222">S</text>
+<path d="M252 446v10" stroke="var(--fg)" stroke-width="2.5"/>
+<path d="M237 456v16l15-8Z M267 456v16l-15-8Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="306" y="442" text-anchor="middle" class="b s">솔레노이드</text>
+<text x="306" y="460" text-anchor="middle" class="m s">DO 개폐</text></g>
+<text x="289" y="500" text-anchor="middle" class="m s">알람 램프·혼도 DO 출력이에요</text>
+
+<!-- single line per signal -->
+<g fill="none">
+<path class="dashmove" d="M48 280V146" stroke="var(--blue)" stroke-width="3"/>
+<path class="dashmove" d="M112 271V168H78V146" stroke="var(--blue)" stroke-width="3"/>
+<path class="dashmove" d="M176 278V233h120V146" stroke="var(--red)" stroke-width="3.5"/>
+<path class="dashmove" d="M158 146v80h50v71h24M180 146v86h36v139h16M202 146v92h22v207h8" stroke="var(--org)" stroke-width="2.5"/>
+</g>
+<rect x="8" y="243" width="112" height="17" fill="var(--panel)"/><text x="12" y="256" class="b">주기관에 붙은 계기</text><rect x="222" y="243" width="96" height="17" fill="var(--panel)"/><text x="226" y="256" class="b">출력 기기 예시</text>
+<rect x="33" y="260" width="30" height="15" fill="var(--panel)"/><text x="48" y="272" text-anchor="middle" class="s b halo" fill="var(--blue)">AI선</text>
+<rect x="97" y="260" width="30" height="15" fill="var(--panel)"/><text x="112" y="272" text-anchor="middle" class="s b halo" fill="var(--blue)">AI선</text>
+<rect x="138" y="260" width="76" height="15" fill="var(--panel)"/><text x="176" y="272" text-anchor="middle" class="s b halo" fill="var(--red)">셧다운 접점선</text>
+<text x="180" y="560" text-anchor="middle" class="m">신호 하나에 케이블 하나, 선 하나로 그렸어요</text>
+<text x="180" y="582" text-anchor="middle" class="b" fill="var(--red)">셧다운 접점선만 세이프티 회로로 직접 가요</text>
 </svg>
+
 
 <svg id="viewCm" class="iasView" viewBox="0 0 360 548" role="img" aria-label="통신 상세 그림" style="display:none">
 <rect x="70" y="8" width="220" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
@@ -300,44 +484,36 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <rect x="60" y="74" width="240" height="48" rx="8" fill="var(--coil)" stroke="var(--fg)" stroke-width="2.5"/>
 <text x="180" y="96" text-anchor="middle" class="b" fill="#222">IAS 컨트롤러 (PLC)</text>
 <text x="180" y="113" text-anchor="middle" class="s" fill="#444">받은 값을 채널별로 나눠 로직에 써요</text>
-<path class="dashmove" d="M180 122v34" stroke="var(--pur)" stroke-width="6"/>
-<text x="190" y="144" class="b" fill="var(--pur)">한 선으로</text>
+<path class="dashmove" d="M180 122v34" stroke="var(--pur)" stroke-width="9"/><path class="dashrev" d="M180 122v34" stroke="#c4aef2" stroke-width="9"/>
+<text x="192" y="144" class="b" fill="var(--pur)">여러 신호 한꺼번에</text>
 <rect x="30" y="156" width="300" height="74" rx="10" fill="var(--bg)" stroke="var(--pur)" stroke-width="2.5"/>
 <text x="180" y="184" text-anchor="middle" class="b">통신 게이트웨이 Gateway</text>
 <text x="180" y="203" text-anchor="middle" class="m s">입력 단자 4곳으로 받아서 한 선으로 내보내요</text>
 <g fill="var(--panel)" stroke="var(--pur)" stroke-width="2">
 <circle cx="50" cy="230" r="5"/><circle cx="136" cy="230" r="5"/>
 <circle cx="222" cy="230" r="5"/><circle cx="308" cy="230" r="5"/></g>
-<text x="50" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 1</text>
-<text x="136" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 2</text>
-<text x="222" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 3</text>
-<text x="308" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 4</text>
+<text x="57" y="250" class="s b halo" fill="var(--pur)">입력 1</text>
+<text x="143" y="250" class="s b halo" fill="var(--pur)">입력 2</text>
+<text x="229" y="250" class="s b halo" fill="var(--pur)">입력 3</text>
+<text x="315" y="250" class="s b halo" fill="var(--pur)">입력 4</text>
 
 <g fill="none" stroke="var(--pur)">
-<path class="dashmove" d="M50 404V235" stroke-width="2.5"/>
-<path class="dashmove" d="M136 404V235" stroke-width="2.5"/>
-<path class="dashmove" d="M222 404V235" stroke-width="2.5"/>
-<path class="dashmove" d="M308 404V235" stroke-width="2.5"/></g>
-<text x="58" y="322" class="s b" fill="var(--pur)">Modbus</text>
-<text x="144" y="322" class="s b" fill="var(--pur)">CAN</text>
-<text x="230" y="322" class="s b" fill="var(--pur)">Modbus</text>
-<text x="300" y="322" text-anchor="end" class="s b" fill="var(--pur)">Modbus</text>
-<text x="180" y="282" text-anchor="middle" class="m">장비마다 케이블 한 가닥씩, 규격은 장비마다 다를 수 있어요</text>
+<path class="dashmove" d="M50 404V235" stroke-width="5"/><path class="dashrev" d="M50 404V235" stroke="#c4aef2" stroke-width="5"/>
+<path class="dashmove" d="M136 404V235" stroke-width="5"/><path class="dashrev" d="M136 404V235" stroke="#c4aef2" stroke-width="5"/>
+<path class="dashmove" d="M222 404V235" stroke-width="5"/><path class="dashrev" d="M222 404V235" stroke="#c4aef2" stroke-width="5"/>
+<path class="dashmove" d="M308 404V235" stroke-width="5"/><path class="dashrev" d="M308 404V235" stroke="#c4aef2" stroke-width="5"/></g>
+<rect x="26" y="310" width="48" height="15" fill="var(--panel)"/><text x="50" y="322" text-anchor="middle" class="s b halo" fill="var(--pur)">Modbus</text>
+<rect x="112" y="310" width="48" height="15" fill="var(--panel)"/><text x="136" y="322" text-anchor="middle" class="s b halo" fill="var(--pur)">CAN Bus</text>
+<rect x="198" y="310" width="48" height="15" fill="var(--panel)"/><text x="222" y="322" text-anchor="middle" class="s b halo" fill="var(--pur)">Modbus</text>
+<rect x="284" y="310" width="48" height="15" fill="var(--panel)"/><text x="308" y="322" text-anchor="middle" class="s b halo" fill="var(--pur)">Modbus</text>
+<rect x="28" y="269" width="304" height="17" fill="var(--panel)"/><text x="180" y="282" text-anchor="middle" class="m halo">장비마다 케이블 한 가닥씩, 규격은 장비마다 다를 수 있어요</text>
 
-<g><rect x="10" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="50" y="436" text-anchor="middle" class="b">발전기</text>
-<text x="50" y="456" text-anchor="middle" class="m s">Generator</text></g>
-<g><rect x="96" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="136" y="436" text-anchor="middle" class="b">주기관</text>
-<text x="136" y="456" text-anchor="middle" class="m s">Main Engine</text></g>
-<g><rect x="182" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="222" y="436" text-anchor="middle" class="b">압축기</text>
-<text x="222" y="456" text-anchor="middle" class="m s">Compressor</text></g>
-<g><rect x="268" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text x="308" y="436" text-anchor="middle" class="b">보일러</text>
-<text x="308" y="456" text-anchor="middle" class="m s">Boiler</text></g>
-<text x="180" y="506" text-anchor="middle" class="m">네 가닥이 게이트웨이 입력 단자에 각각 꽂혀요</text>
-<text x="180" y="528" text-anchor="middle" class="b" fill="var(--pur)">게이트웨이에서 PLC까지는 한 가닥이에요</text>
+<g><rect x="10" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="20" y="418" width="30" height="22" rx="3"/><rect x="24" y="412" width="9" height="8"/><rect x="36" y="412" width="9" height="8"/><circle cx="66" cy="429" r="13"/></g><path d="M68 419l-7 11h6l-3 9 9-12h-6Z" fill="var(--coil)" stroke="var(--fg)" stroke-width="1.5"/><path d="M18 444h64" stroke="var(--fg)" stroke-width="3"/><text x="50" y="462" text-anchor="middle" class="b">발전기</text></g>
+<g><rect x="96" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="108" y="422" width="56" height="20" rx="3"/><rect x="112" y="413" width="13" height="10"/><rect x="129" y="413" width="13" height="10"/><rect x="146" y="413" width="13" height="10"/></g><circle cx="120" cy="432" r="7" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-dasharray="3 2"/><circle cx="156" cy="418" r="6" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/><path d="M106 446h60" stroke="var(--fg)" stroke-width="3"/><text x="136" y="462" text-anchor="middle" class="b">주기관</text></g>
+<g><rect x="182" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="192" y="428" width="60" height="17" rx="8"/><circle cx="208" cy="420" r="8"/></g><text x="208" y="424" text-anchor="middle" class="b s">M</text><path d="M230 428v-8h14" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M202 445v4M242 445v4" stroke="var(--fg)" stroke-width="3"/><text x="222" y="462" text-anchor="middle" class="b">압축기</text></g>
+<g><rect x="268" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="291" y="418" width="34" height="28" rx="7"/><rect x="314" y="408" width="8" height="12"/></g><path d="M302 440c-5-6 2-9 1-15 4 4 9 6 7 12-1 5-6 7-8 3Z" fill="var(--org)" stroke="var(--red)" stroke-width="1.5"/><circle cx="318" cy="426" r="4.5" fill="#fff" stroke="var(--fg)" stroke-width="1.5"/><text x="308" y="462" text-anchor="middle" class="b">보일러</text></g>
+<text x="180" y="506" text-anchor="middle" class="m">점선이 오르내려요 — 값을 받고, 명령도 내려보내요</text>
+<text x="180" y="528" text-anchor="middle" class="b" fill="var(--pur)">게이트웨이에서 PLC까지, 굵은 한 가닥에 다 실려요</text>
 </svg>
 <div class="seg" role="group" aria-label="연결 방식 보기">
 <button id="iasAll" class="on">둘 다 보기</button>
@@ -349,9 +525,11 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <span>발전기 전압·주파수</span><span>주기관 회전수</span><span>압축기 토출압력</span><span>보일러 수위</span><span>알람 코드</span><span>… 수십 개</span>
 </div>
 <div class="keyPoint"><p>⭐ <b>중요한 건 하드와이어로:</b> 셧다운 스위치는 통신을 거치지 않고 <u>세이프티 회로에 전선으로 직접</u> 연결돼. <u>통신이 끊기고 화면이 죽어도 셧다운은 동작해야</u> 하니까, 안전에 걸린 신호는 통신에만 맡기지 않아.</p></div>
+<p class="note">왜 어떤 신호는 통신으로, 어떤 신호는 하드와이어로 설계하는지는 <b>④ 통신 탭 끝</b>에서 정리해요.</p>
 <details><summary>자세히 보기</summary>
+<p><b>AMS와 IAS의 차이:</b> AMS = Alarm and Monitoring System = 알람·감시 시스템은 원래 값을 모아 보여주고 이상하면 알람을 울리는 데까지였어. 여기에 제어와 자동화(펌프 기동, 밸브 개도, 설정값 변경)까지 통합하면 개념으로는 IAS야. 다만 요즘 AMS도 제어가 조금씩 들어가 있고, 현장에서는 제어가 포함돼 있어도 통상 AMS라고 부르는 경우가 많아. 이름보다 "감시까지인지, 제어까지인지"를 보는 게 중요해.</p>
 <p><b>IAS와 PLC의 관계:</b> IAS는 시스템 전체 이름이고, PLC = Programmable Logic Controller = 로직을 실행하는 제어 장치는 그 안에서 판단하는 부분이야. HMI 화면은 보여주고 조작을 받을 뿐, 판단은 PLC(컨트롤러)가 해. 실제 선박에서는 컨트롤러가 여러 대로 나뉜 분산 구조도 많아.</p>
-<p><b>로직이 출력을 내는 순서:</b> AI·DI로 값이 들어오면 PLC가 로직(예: 압력 낮음 + 펌프 정지 → 예비 펌프 기동)대로 판단해서 AO·DO로 명령을 내보내. 화면에서 버튼을 눌러도 명령은 PLC를 거쳐 나가.</p>
+<p><b>로직이 출력을 내는 순서:</b> AI·DI로 값이 들어오면 카드에서 내부 버스(Backplane)를 거쳐 PLC로 모이고, PLC가 로직(예: 압력 낮음 + 펌프 정지 → 예비 펌프 기동)대로 판단해서 AO·DO로 명령을 내보내. 출력 예시는 AO로 컨트롤 밸브 개도 조절, DO로 펌프 모터 기동·정지, 솔레노이드 밸브 개폐, 알람 램프·혼이야. 화면에서 버튼을 눌러도 명령은 PLC를 거쳐 나가.</p>
 <p><b>통신은 모아서 한 선으로:</b> 발전기·주기관·압축기·보일러는 각자 컨트롤러를 갖고 있어. 그 값들이 게이트웨이(또는 통신 인터페이스 카드)에 모이고, 게이트웨이에서 PLC까지는 한 선으로 가서 주소·레지스터별로 나뉘어 채널처럼 떠. 장비마다 통신 규격이 다르면 게이트웨이가 번역도 해.</p>
 <p><b>세이프티는 따로:</b> 셧다운 회로는 PLC 로직·통신·HMI와 무관하게 동작하도록 하드와이어 릴레이 회로로 따로 구성하는 게 원칙이야. PLC에는 상태만 알려줘서 화면에 뜨게 해(점선). 그래서 통신 케이블이 끊겨도 기관 보호는 살아 있어.</p>
 </details>
@@ -361,45 +539,58 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <section class="page card">
 <h2>③ 하드와이어 <span class="full">Hardwired</span><span class="en">신호마다 전선 한 쌍이 직접 연결되는 방식</span></h2>
 <p class="lead">2선식 루프에서는 전원과 신호가 같은 두 가닥으로 오가요.</p>
-<svg viewBox="0 0 360 292" role="img" aria-label="2선식 4-20mA 루프 그림">
-<rect x="14" y="70" width="86" height="96" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<circle cx="57" cy="104" r="22" fill="none" stroke="var(--fg)" stroke-width="2"/>
-<text id="hwHeadVal" x="57" y="102" text-anchor="middle" class="b">60.0℃</text>
-<text id="hwHeadMa" x="57" y="118" text-anchor="middle" fill="var(--ok)" class="b s">12.0mA</text>
-<text x="57" y="146" text-anchor="middle" class="b">TT</text>
-<text x="57" y="188" text-anchor="middle" class="m s">현장 트랜스미터</text>
-<path d="M57 166v34M40 214h34M57 200v14" stroke="var(--fg)" stroke-width="2.5"/>
-<text x="57" y="232" text-anchor="middle" class="m s">배관·기관에 설치</text>
+<svg viewBox="0 0 360 348" role="img" aria-label="2선식 4-20mA 루프 그림">
+<!-- PLC / IAS behind AI card -->
+<rect x="118" y="6" width="228" height="46" rx="9" fill="var(--coil)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="232" y="27" text-anchor="middle" class="b" fill="#222">IAS 컨트롤러 (PLC) → HMI 화면</text>
+<text x="232" y="44" text-anchor="middle" class="s" fill="#444">AI 카드 뒤에서 판단하고, 화면에 보여줘요</text>
+<path class="dashmove" d="M294 104V52" stroke="var(--blue)" stroke-width="3.5" fill="none"/>
+<text x="286" y="82" text-anchor="end" class="s b halo" fill="var(--blue)">내부 버스</text>
 
-<rect x="140" y="86" width="62" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
-<text x="171" y="114" text-anchor="middle" class="b">정션박스</text>
-<text x="171" y="132" text-anchor="middle" class="m s">Junction Box</text>
+<!-- TT: round head housing like temperature series -->
+<circle cx="57" cy="128" r="37" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="57" cy="128" r="30" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+<rect x="33" y="108" width="48" height="34" rx="5" fill="#eaf6ee" stroke="var(--fg)" stroke-width="1.5"/>
+<text id="hwHeadVal" x="57" y="124" text-anchor="middle" class="b" fill="#222">60.0℃</text>
+<text id="hwHeadMa" x="57" y="139" text-anchor="middle" fill="var(--ok)" class="b s">12.0mA</text>
+<text x="57" y="158" text-anchor="middle" class="b s">TT</text>
+<path d="M50 165v18M64 165v18M46 183h22" stroke="var(--fg)" stroke-width="2.5"/>
+<path d="M57 183v34" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
+<rect x="10" y="202" width="94" height="30" rx="6" fill="#dceeff" stroke="var(--blue)" stroke-width="1.5"/>
+<path d="M18 217h22M40 211l9 6-9 6M66 217h30M96 211l-9 6 9 6" stroke="var(--blue)" stroke-width="2" fill="none" transform="translate(-14 0)"/>
+<text x="57" y="250" text-anchor="middle" class="m s">써모웰이 배관 속에 꽂혀 있어요</text>
+<text x="57" y="84" text-anchor="middle" class="m s">현장 트랜스미터</text>
 
-<rect x="242" y="56" width="104" height="124" rx="10" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
-<text x="294" y="80" text-anchor="middle" class="b">AI 카드</text>
-<text x="294" y="97" text-anchor="middle" class="m s">Field Panel 안</text>
-<rect x="266" y="108" width="56" height="20" rx="4" fill="none" stroke="var(--fg)" stroke-width="2"/>
-<text x="294" y="122" text-anchor="middle" class="b s">250Ω</text>
-<text id="hwVolt" x="294" y="146" text-anchor="middle" fill="var(--blue)" class="b">3.00V</text>
-<text x="294" y="166" text-anchor="middle" class="m s">전류를 전압으로 읽어</text>
+<rect x="140" y="104" width="62" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<text x="171" y="132" text-anchor="middle" class="b">정션박스</text>
+<text x="171" y="150" text-anchor="middle" class="m s">Junction Box</text>
+
+<rect x="242" y="104" width="104" height="104" rx="10" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
+<text x="294" y="128" text-anchor="middle" class="b">AI 카드</text>
+<text x="294" y="145" text-anchor="middle" class="m s">현장 판넬 안</text>
+<rect x="266" y="154" width="56" height="20" rx="4" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<text x="294" y="168" text-anchor="middle" class="b s">250Ω</text>
+<text id="hwVolt" x="294" y="192" text-anchor="middle" fill="var(--blue)" class="b">3.00V</text>
 
 <g id="hwWires">
-<path class="dashmove" d="M100 96h40M202 96h40" stroke="var(--red)" stroke-width="3" fill="none"/>
-<path d="M100 140h40M202 140h40" stroke="var(--fg)" stroke-width="3" fill="none"/>
-<text x="180" y="36" text-anchor="middle" class="b" fill="var(--red)">두 가닥으로 전원 + 신호가 같이 가요</text>
-<text x="171" y="162" text-anchor="middle" class="m s">− 신호 전류 4–20mA</text>
+<path class="dashmove" d="M94 118h46M202 118h40" stroke="var(--red)" stroke-width="3" fill="none"/>
+<path d="M94 156h46M202 156h40" stroke="var(--fg)" stroke-width="3" fill="none"/>
+<text x="171" y="92" text-anchor="middle" class="b s" fill="var(--red)">두 가닥으로 전원 + 신호가 같이 가요</text>
+<text x="171" y="182" text-anchor="middle" class="m s">− 신호 전류 4–20mA</text>
 </g>
 <g id="hwBreak" style="display:none">
-<path d="M100 96h24M132 96h8M202 96h40" stroke="var(--red)" stroke-width="3" fill="none"/>
-<path d="M124 84l10 24M134 84l-10 24" stroke="var(--red)" stroke-width="3"/>
-<text x="129" y="64" text-anchor="middle" class="b" fill="var(--red)">단선!</text>
-<path d="M100 140h40M202 140h40" stroke="var(--fg)" stroke-width="3" fill="none"/>
+<path d="M94 118h24M126 118h14M202 118h40" stroke="var(--red)" stroke-width="3" fill="none"/>
+<path d="M118 106l10 24M128 106l-10 24" stroke="var(--red)" stroke-width="3"/>
+<text x="123" y="98" text-anchor="middle" class="b" fill="var(--red)">단선!</text>
+<path d="M94 156h46M202 156h40" stroke="var(--fg)" stroke-width="3" fill="none"/>
 </g>
-<path d="M171 150v44" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
-<path d="M156 194h30M162 201h18M168 208h6" stroke="var(--line)" stroke-width="2.5"/>
-<text x="171" y="226" text-anchor="middle" class="m s">Screen 차폐는 한쪽 끝만 어스</text>
-<text x="180" y="262" text-anchor="middle" class="m">신호가 4개면 케이블도 4쌍, AI 채널도 4개</text>
-<text x="180" y="282" text-anchor="middle" class="m">대신 하나가 끊겨도 나머지는 살아 있어</text>
+<path d="M171 168v40" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M156 208h30M162 215h18M168 222h6" stroke="var(--line)" stroke-width="2.5"/>
+<text x="171" y="240" text-anchor="middle" class="m s">Screen 차폐는 한쪽 끝만 어스</text>
+<text x="294" y="232" text-anchor="middle" class="m s">전류를 전압으로 읽어</text>
+<text x="180" y="292" text-anchor="middle" class="m">TT → 정션박스 → AI 카드 → PLC → HMI, 이게 전체 흐름이에요</text>
+<text x="180" y="314" text-anchor="middle" class="m">신호가 4개면 케이블도 4쌍, AI 채널도 4개</text>
+<text x="180" y="334" text-anchor="middle" class="m">대신 하나가 끊겨도 나머지는 살아 있어</text>
 </svg>
 <div class="ctl"><label>냉각수 온도 Temperature <b id="hwTempLab">60℃</b></label>
 <input id="hwTemp" type="range" min="0" max="100" value="60"></div>
@@ -407,61 +598,126 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <div class="state" id="hwState"></div>
 <details><summary>자세히 보기</summary>
 <p><b>루프 전원 (Loop Powered):</b> 트랜스미터는 따로 전원을 받지 않아. AI 카드 쪽 24VDC가 +선으로 가고, 트랜스미터가 측정값에 맞춰 전류를 4–20mA로 조절해서 돌려보내. 전원과 신호가 같은 두 가닥인 이유야.</p>
-<p><b>250Ω 저항:</b> AI 카드는 전류를 직접 못 읽어서, 250Ω 양단 전압(1–5V)으로 바꿔 읽어. 목업 패널에서 멀티미터로 재는 그 전압이 이거야. 4mA×250Ω=1V, 20mA×250Ω=5V.</p>
+<p><b>250Ω 저항:</b> AI 카드는 전류를 직접 못 읽어서, 250Ω 양단 전압(1–5V)으로 바꿔 읽어. 멀티미터로 재면 이 전압이 보여. 4mA×250Ω=1V, 20mA×250Ω=5V.</p>
 <p><b>단선이면 0mA:</b> 4mA가 "측정값 0"이고 0mA는 "선 끊김"이라 구분돼. 이게 0부터 시작하지 않는 이유(라이브 제로 Live Zero)야.</p>
 <p>DI는 접점 한 쌍, DO는 릴레이 접점 한 쌍, AO는 나가는 4–20mA 한 쌍. 전부 신호마다 전선이 붙는 게 하드와이어야.</p>
+<p><b>루프테스트 (Loop Test):</b> 현장에서 넣은 값이 판넬을 거쳐 화면 숫자까지 맞게 오는지 끝까지 확인하는 시험이야. 트랜스미터 범위와 IAS 설정 범위(스케일링 Scaling)가 다르면, mA가 맞아도 화면 숫자가 틀어져.</p>
 </details>
 </section>
 
 <!-- ④ 통신 -->
 <section class="page card">
 <h2>④ 통신규격 <span class="full">Communication</span><span class="en" id="cmEn">RS-485는 전선 규격, Modbus RTU는 대화 규칙</span></h2>
-<p class="lead" id="cmLead">목업 그대로야. 같은 온도를 하드와이어 1개, 통신 2개로 보내요.</p>
+<div class="hier">
+<div class="top">통신 = 값을 주고받는 전체</div>
+<div class="row">
+<div class="cell"><b>전선 규격</b>선과 전기 신호<br>RS-485 · CAN-H/L</div>
+<div class="cell proto"><b>프로토콜 Protocol</b>대화 규칙<br>Modbus · CAN Bus · PROFIBUS</div>
+</div>
+<p class="note">전화선이 있어도 언어가 다르면 대화 불가.<br><b>Modbus·CAN Bus는 프로토콜의 종류</b>야.</p>
+</div>
+<h3 style="margin:16px 0 4px;white-space:nowrap">하드와이어·Modbus·CAN Bus 비교</h3>
+<div class="animGrid">
+<div><h4>Modbus — 불러야 대답</h4>
+<div class="busAnim" id="mbAnim"><div class="master" id="mbMaster"><span class="bubble" id="mbBubble">장비 1 콜링!</span>Master (IAS)</div>
+<div class="wire"><span class="wpulse" id="mbPulse"></span></div>
+<div class="nodes"><div class="node"><span class="sig"></span>장비 1<small>ID 1</small></div><div class="node"><span class="sig"></span>장비 2<small>ID 2</small></div><div class="node"><span class="sig"></span>장비 3<small>ID 3</small></div><div class="node"><span class="sig"></span>장비 4<small>ID 4</small></div></div>
+<div class="stat">Master가 차례로 호출해요</div></div></div>
+<div><h4>CAN Bus — 스스로 방송</h4>
+<div class="busAnim" id="canAnim"><div class="master" id="canMaster"><span class="bubble" id="canBubble">설정값 방송!</span>IAS (듣고 보냄)</div>
+<div class="wire"><span class="wpulse" id="canPulse"></span></div>
+<div class="nodes"><div class="node"><span class="sig"></span>장비 A<small>ID 0x100</small></div><div class="node"><span class="sig"></span>장비 B<small>ID 0x180</small></div><div class="node"><span class="sig"></span>장비 C<small>ID 0x200</small></div><div class="node"><span class="sig"></span>장비 D<small>ID 0x280</small></div></div>
+<div class="stat">각 장비가 스스로 방송해요</div></div></div>
+</div>
+<div style="display:flex;align-items:center;gap:6px;margin:4px 0 0">
+<div style="font-size:12.5px;line-height:1.35;color:var(--mut);white-space:nowrap"><b style="color:var(--pur)">보라</b> = 지금 값<br><b style="color:#b8860b">노랑</b> = 바꾼 설정값</div>
+<button id="setBtn" style="margin-left:auto;font-size:13px;padding:9px 10px;white-space:nowrap">설정값 던지기</button>
+<button id="resetBtn" style="font-size:13px;padding:9px 10px;white-space:nowrap">초기화</button>
+</div>
+<table class="cmpT"><colgroup><col style="width:14%"><col style="width:28.6%"><col style="width:28.7%"><col style="width:28.7%"></colgroup>
+<tr><th></th><th class="hw">하드와이어</th><th class="cm">Modbus RTU</th><th class="cm">CAN Bus</th></tr>
+<tr><td class="lab">방식</td><td>신호마다 케이블 하나, 전류·접점이 곧 값. 주소 없음</td><td>Master가 Slave ID를 차례로 호출(폴링), 묻지 않으면 침묵</td><td>부르는 사람 없이 각자 방송, 메시지 ID 낮은 쪽 우선</td></tr>
+<tr><td class="lab">속도</td><td>즉시</td><td>9,600~115,200 bps, 느린 편. 장비 많으면 한 바퀴 수 초</td><td>보통 250 kbps. Modbus 9,600 대비 약 26배</td></tr>
+<tr><td class="lab">특징</td><td>노이즈에 강함, 0mA로 단선 감지. 신호 수만큼 케이블 증가. 셧다운·알람용</td><td>반이중, 프레임 [ID·기능코드·주소·CRC], 설정 3종 일치 필요. 패키지 모니터링</td><td>중재(Arbitration), 프레임당 8바이트, ACK·Bus-Off. 주기관 제어</td></tr>
+<tr><td class="lab">고장</td><td>끊기면 그 신호만 죽음</td><td>trunk 단선·ID 중복이면 버스 전체 Bad Quality</td><td>종단저항 120Ω 틀어지면 전체 불안정</td></tr>
+</table>
+<h3 style="margin:18px 0 6px">이제 신호로 직접 해보기</h3>
+<p class="lead">개념을 잡았으면, 아래에서 온도를 바꾸고 고장도 내보세요.</p>
 <div class="seg" role="group" aria-label="통신 방식 선택">
 <button id="cmModbus" class="on">Modbus RTU</button>
 <button id="cmCan">CAN Bus</button>
 </div>
-<svg viewBox="0 0 360 318" role="img" aria-label="하드와이어와 통신 비교 그림">
-<rect x="10" y="196" width="340" height="52" rx="10" fill="#dceeff" stroke="var(--blue)" stroke-width="1.5"/>
-<text x="180" y="238" text-anchor="middle" class="m">같은 물통 · 같은 온도 환경</text>
+<p class="lead" id="cmLead" style="font-size:16px;margin:10px 0 2px">아래 그림: 같은 온도를 하드와이어 1개, 통신 2개로 보내요.</p>
+<svg viewBox="0 0 360 438" role="img" aria-label="하드와이어와 통신 비교 그림">
+<g transform="translate(0,42)">
+<rect x="10" y="274" width="340" height="52" rx="10" fill="#dceeff" stroke="var(--blue)" stroke-width="1.5"/>
+<text x="180" y="316" text-anchor="middle" class="m" fill="#33506b">같은 물통 · 같은 온도 환경</text>
 <g stroke="var(--red)" stroke-width="4" stroke-linecap="round">
-<path d="M52 150v52"/><path d="M180 150v52"/><path d="M308 150v52"/></g>
-<circle cx="52" cy="206" r="6" fill="var(--red)"/><circle cx="180" cy="206" r="6" fill="var(--red)"/><circle cx="308" cy="206" r="6" fill="var(--red)"/>
-<text x="52" y="190" text-anchor="middle" class="s b">Pt100 #1</text>
-<text x="180" y="190" text-anchor="middle" class="s b">Pt100 #2</text>
-<text x="308" y="190" text-anchor="middle" class="s b">Pt100 #3</text>
+<path d="M52 228v52"/><path d="M180 228v52"/><path d="M308 228v52"/></g>
+<circle cx="52" cy="284" r="6" fill="var(--red)"/><circle cx="180" cy="284" r="6" fill="var(--red)"/><circle cx="308" cy="284" r="6" fill="var(--red)"/>
+<rect x="25" y="256" width="54" height="15" fill="var(--panel)"/><text x="52" y="268" text-anchor="middle" class="s b halo">Pt100 #1</text>
+<rect x="153" y="256" width="54" height="15" fill="var(--panel)"/><text x="180" y="268" text-anchor="middle" class="s b halo">Pt100 #2</text>
+<rect x="281" y="256" width="54" height="15" fill="var(--panel)"/><text x="308" y="268" text-anchor="middle" class="s b halo">Pt100 #3</text>
 
-<rect x="12" y="96" width="80" height="48" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
-<text x="52" y="116" text-anchor="middle" class="b s">TT 트랜스미터</text>
-<text id="cmHwVal" x="52" y="134" text-anchor="middle" fill="var(--blue)" class="b">60.0℃</text>
-<rect x="140" y="96" width="80" height="48" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text id="cmMod1Name" x="180" y="116" text-anchor="middle" class="b s">Modbus 모듈</text>
-<text id="cmMod1Val" x="180" y="134" text-anchor="middle" fill="var(--pur)" class="b">60.0℃</text>
-<rect x="268" y="96" width="80" height="48" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
-<text id="cmMod2Name" x="308" y="116" text-anchor="middle" class="b s">Modbus 모듈</text>
-<text id="cmMod2Val" x="308" y="134" text-anchor="middle" fill="var(--pur)" class="b">60.0℃</text>
-<text id="cmId1" x="180" y="162" text-anchor="middle" class="b s" fill="var(--pur)">Slave ID 1</text>
-<text id="cmId2" x="308" y="162" text-anchor="middle" class="b s" fill="var(--pur)">Slave ID 2</text>
+<circle cx="52" cy="198" r="27" fill="var(--panel)" stroke="var(--blue)" stroke-width="2.5"/>
+<rect x="34" y="184" width="36" height="22" rx="4" fill="#eaf6ee" stroke="var(--fg)" stroke-width="1.2"/>
+<text id="cmHwVal" x="52" y="199" text-anchor="middle" fill="var(--blue)" class="b s">60.0℃</text>
+<text x="52" y="219" text-anchor="middle" class="b s">TT</text>
+<text x="52" y="243" text-anchor="middle" class="m s halo">TT 트랜스미터</text>
+<rect id="cmMod1Box" x="140" y="174" width="80" height="48" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
+<text id="cmWaitLab" x="134" y="203" text-anchor="end" class="b s waitLab" fill="var(--red)" style="display:none">대기 중…</text>
+<text id="cmMod1Name" x="180" y="194" text-anchor="middle" class="b s">Modbus 모듈</text>
+<text id="cmMod1Val" x="180" y="212" text-anchor="middle" fill="var(--pur)" class="b">60.0℃</text>
+<rect x="268" y="174" width="80" height="48" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
+<text id="cmMod2Name" x="308" y="194" text-anchor="middle" class="b s">Modbus 모듈</text>
+<text id="cmMod2Val" x="308" y="212" text-anchor="middle" fill="var(--pur)" class="b">60.0℃</text>
+<rect x="146" y="228" width="68" height="15" fill="var(--panel)"/><text id="cmId1" x="180" y="240" text-anchor="middle" class="b s halo" fill="var(--pur)">Slave ID 1</text>
+<rect x="274" y="228" width="68" height="15" fill="var(--panel)"/><text id="cmId2" x="308" y="240" text-anchor="middle" class="b s halo" fill="var(--pur)">Slave ID 2</text>
 
-<path class="dashmove" d="M52 96V56" stroke="var(--blue)" stroke-width="3" fill="none"/>
-<text x="44" y="76" text-anchor="end" class="s" fill="var(--blue)">4–20mA</text>
+<path class="dashmove" d="M52 171V136" stroke="var(--blue)" stroke-width="3" fill="none"/>
+<text x="52" y="164" text-anchor="middle" class="s b halo" fill="var(--blue)">4–20mA</text>
 <g id="cmBus">
-<path d="M180 96V72H308V96" stroke="var(--pur)" stroke-width="3" fill="none"/>
-<path id="cmBusUp" class="dashmove" d="M244 72V56" stroke="var(--pur)" stroke-width="5" fill="none"/>
-<text id="cmBusLab" x="244" y="89" text-anchor="middle" class="b s" fill="var(--pur)">RS-485 A/B 한 쌍 공유</text>
+<path d="M180 174V150H308V174" stroke="var(--pur)" stroke-width="5" fill="none"/>
+<path id="cmBusUp" class="dashmove" d="M244 150V136" stroke="var(--pur)" stroke-width="8" fill="none"/><path class="dashrev" d="M244 150V136" stroke="#c4aef2" stroke-width="8" fill="none"/>
+<circle cx="244" cy="150" r="5" fill="var(--pur)"/>
+<text id="cmBusLab" x="244" y="167" text-anchor="middle" class="b s halo" fill="var(--pur)">RS-485 A/B 두 가닥을 같이 씀</text>
+</g>
+<g id="cmWaitPath" style="display:none">
+<path class="waitLine" d="M180 174V150H244V136" stroke="var(--red)" stroke-width="5" fill="none"/>
+<path class="waitLine" d="M244 110V102H208V94" stroke="var(--red)" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
 </g>
 <g id="cmBusBreak" style="display:none">
-<path d="M180 96V72h82M286 72h22V96" stroke="var(--pur)" stroke-width="3" fill="none"/>
-<path d="M262 60l12 24M274 60l-12 24" stroke="var(--red)" stroke-width="3"/>
-<text x="244" y="89" text-anchor="middle" class="b" fill="var(--red)">버스 단선!</text>
-<path class="dashmove" d="M244 72V56" stroke="var(--pur)" stroke-width="5" fill="none"/>
+<path d="M180 174V150H308V174" stroke="var(--pur)" stroke-width="5" fill="none"/>
+<circle cx="244" cy="150" r="5" fill="var(--pur)"/>
+<path d="M244 150V145M244 140V136" stroke="var(--pur)" stroke-width="8"/>
+<path d="M239 138l10 8M249 138l-10 8" stroke="var(--red)" stroke-width="3.5"/>
+<text x="244" y="167" text-anchor="middle" class="b s halo" fill="var(--red)">판넬로 가는 한 가닥 단선!</text>
 </g>
-<rect x="96" y="8" width="168" height="48" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<text x="180" y="29" text-anchor="middle" class="b">IAS 화면 (ECR)</text>
-<text id="cmScreen" x="180" y="47" text-anchor="middle" class="m s">세 값 모두 표시 중</text>
-<text x="180" y="272" text-anchor="middle" class="m" id="cmFoot1">하드와이어는 센서마다 케이블 한 쌍</text>
-<text x="180" y="292" text-anchor="middle" class="m" id="cmFoot2">통신은 한 쌍을 나눠 쓰고 주소로 구분해</text>
-<text x="180" y="312" text-anchor="middle" class="b" id="cmPoll">Master → ID 1 온도 레지스터 요청</text>
+<path class="dashmove" d="M52 110V102H152V94" stroke="var(--blue)" stroke-width="3" fill="none"/>
+<path class="dashmove" d="M244 110V102H208V94" stroke="var(--pur)" stroke-width="3" fill="none"/>
+<rect x="20" y="110" width="64" height="26" rx="6" fill="var(--panel)" stroke="var(--blue)" stroke-width="2"/>
+<text x="52" y="127" text-anchor="middle" class="b s" fill="var(--blue)">AI 카드</text>
+<rect x="208" y="110" width="72" height="26" rx="6" fill="var(--panel)" stroke="var(--pur)" stroke-width="2"/>
+<text id="cmCardName" x="244" y="127" text-anchor="middle" class="b s" fill="var(--pur)">RS-485 카드</text>
+<path class="dashmove" d="M180 64V52" stroke="var(--fg)" stroke-width="3" fill="none"/>
+<rect x="128" y="64" width="104" height="30" rx="7" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
+<text x="180" y="83" text-anchor="middle" class="b" fill="#222">PLC · 판단</text>
+<text x="180" y="350" text-anchor="middle" class="m" id="cmFoot1">하드와이어는 센서마다 케이블 한 쌍</text>
+<text x="180" y="370" text-anchor="middle" class="m" id="cmFoot2">통신은 굵은 한 가닥에 여러 값을 주소로 나눠 실어요</text>
+<text x="180" y="390" text-anchor="middle" class="b" id="cmPoll">Master → ID 1 온도 레지스터 요청</text>
+</g>
+<rect x="70" y="6" width="220" height="88" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<text x="180" y="24" text-anchor="middle" class="b">IAS 화면 (ECR) · HMI</text>
+<rect x="78" y="32" width="62" height="30" rx="5" fill="var(--panel)" stroke="var(--blue)" stroke-width="1.5"/>
+<text x="109" y="43" text-anchor="middle" class="m s">하드와이어</text>
+<text id="cmHmiVal0" x="109" y="57" text-anchor="middle" class="b" fill="var(--blue)">60.0℃</text>
+<rect id="cmHmiCell1" x="149" y="32" width="62" height="30" rx="5" fill="var(--panel)" stroke="var(--pur)" stroke-width="1.5"/>
+<text id="cmHmiLab1" x="180" y="43" text-anchor="middle" class="m s">ID 1</text>
+<text id="cmHmiVal1" x="180" y="57" text-anchor="middle" class="b" fill="var(--pur)">60.0℃</text>
+<rect id="cmHmiCell2" x="220" y="32" width="62" height="30" rx="5" fill="var(--panel)" stroke="var(--pur)" stroke-width="1.5"/>
+<text id="cmHmiLab2" x="251" y="43" text-anchor="middle" class="m s">ID 2</text>
+<text id="cmHmiVal2" x="251" y="57" text-anchor="middle" class="b" fill="var(--pur)">60.0℃</text>
+<text id="cmScreen" x="180" y="80" text-anchor="middle" class="m s">세 값 모두 표시 중</text>
 </svg>
 <div class="ctl"><label>물통 온도 Temperature <b id="cmTempLab">60℃</b></label>
 <input id="cmTemp" type="range" min="0" max="100" value="60"></div>
@@ -469,8 +725,54 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <button id="cmFaultNone" class="on">정상</button>
 <button id="cmFaultBreak">버스 단선</button>
 <button id="cmFaultDup">ID 중복</button>
+<button id="cmFaultOne">장비 1 고장</button>
 </div>
 <div class="state" id="cmState"></div>
+<h3 style="margin:20px 0 4px;white-space:nowrap">그래서 어떻게 설계하나</h3>
+<p class="lead">극단 두 개와 실제 설계를 비교해 보세요.</p>
+<div class="seg" role="group" aria-label="설계 방식 선택">
+<button id="dzHard">전부 하드와이어</button>
+<button id="dzComm">전부 통신</button>
+<button id="dzMix" class="on">실제 설계</button>
+</div>
+<svg viewBox="0 0 360 205" role="img" aria-label="설계 방식 비교 그림">
+<g id="dzHardG" style="display:none">
+<path d="M70 164V38M80 164V38M90 164V38M100 164V38M110 164V38M120 164V38M130 164V38M140 164V38M150 164V38M160 164V38M170 164V38M180 164V38M190 164V38M200 164V38M210 164V38M220 164V38M230 164V38M240 164V38M250 164V38M260 164V38M270 164V38M280 164V38M290 164V38" stroke="var(--blue)" stroke-width="2" fill="none"/>
+<path d="M173 72l14 12M187 72l-14 12" stroke="var(--red)" stroke-width="3.5"/>
+<text x="180" y="108" text-anchor="middle" class="b halo" fill="var(--blue)">케이블 500세트</text>
+<text x="180" y="126" text-anchor="middle" class="m s halo">단자·I/O 채널도 500개</text>
+<text x="180" y="146" text-anchor="middle" class="b s halo" fill="var(--red)">하나 끊겨도 그 신호만 죽음</text>
+</g>
+<g id="dzCommG" style="display:none">
+<path class="dashmove" d="M180 164V38" stroke="var(--pur)" stroke-width="9" fill="none"/>
+<path d="M171 68l18 14M189 68l-18 14" stroke="var(--red)" stroke-width="4"/>
+<text x="180" y="108" text-anchor="middle" class="b halo" fill="var(--pur)">케이블 몇 가닥</text>
+<text x="180" y="126" text-anchor="middle" class="m s halo">설정·진단도 화면에서 편하게</text>
+<text x="180" y="146" text-anchor="middle" class="b s halo" fill="var(--red)">한 가닥 끊기면 그룹 전체 ---</text>
+</g>
+<g id="dzMixG">
+<path class="dashmove" d="M130 164V38" stroke="var(--pur)" stroke-width="9" fill="none"/>
+<path d="M225 164V38M245 164V38M265 164V38" stroke="var(--red)" stroke-width="3" fill="none"/>
+<text x="130" y="100" text-anchor="middle" class="b s halo" fill="var(--pur)">모니터링은 통신</text>
+<text x="245" y="100" text-anchor="middle" class="b s halo" fill="var(--red)">셧다운은</text>
+<text x="245" y="117" text-anchor="middle" class="b s halo" fill="var(--red)">하드와이어</text>
+<text x="180" y="146" text-anchor="middle" class="b s halo">통신이 죽어도 기관 보호는 살아 있음</text>
+</g>
+<rect x="105" y="4" width="150" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<text x="180" y="26" text-anchor="middle" class="b">IAS 화면 (ECR)</text>
+<rect x="55" y="164" width="250" height="32" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<text x="180" y="185" text-anchor="middle" class="b">기관실 장비 · 신호 500개</text>
+</svg>
+<div class="state" id="dzState"></div>
+<table class="cmpT"><colgroup><col style="width:58%"><col style="width:42%"></colgroup>
+<tr><th>판단 기준</th><th>선택</th></tr>
+<tr><td>신호가 많다 · 패키지 장비 모니터링</td><td style="color:var(--pur);font-weight:800">통신</td></tr>
+<tr><td>조금 늦어도 된다 · 설정·진단이 편해야 한다</td><td style="color:var(--pur);font-weight:800">통신</td></tr>
+<tr><td>반드시 동작해야 한다 · 셧다운·화재·조타</td><td style="color:var(--red);font-weight:800">하드와이어</td></tr>
+<tr><td>고장이 다른 신호로 번지면 안 된다</td><td style="color:var(--red);font-weight:800">하드와이어로 분리</td></tr>
+</table>
+<div class="keyPoint"><p>⭐ <b>많이 보고 편하게는 통신, 반드시 동작해야 하는 건 하드와이어.</b> 실제 배는 둘 중 하나가 아니라, 신호의 중요도에 따라 나눠 쓰는 혼합 설계예요.</p></div>
+<p class="lead">그래서 다음 ⑤ 알람·셧다운에서는, 왜 셧다운을 통신과 분리하는지 이어서 봐요.</p>
 <details><summary>자세히 보기</summary>
 <p><b>전선 규격과 대화 규칙은 달라:</b> RS-485는 "A/B 두 선으로 전기 신호를 어떻게 보낼지" 정한 전선 규격(물리 계층)이야. Modbus RTU는 그 선 위에서 "누구에게, 몇 번 칸(레지스터 Register)의 값을 달라"고 말하는 대화 규칙(프로토콜 Protocol)이야. 같은 RS-485 선에 다른 프로토콜도 탈 수 있어.</p>
 <p><b>폴링 (Polling):</b> Modbus에서는 Master(IAS 쪽)가 Slave ID 1, ID 2를 차례로 불러. 부른 쪽만 대답해서 선이 겹치지 않아. 주소가 중복되면 둘 다 대답해서 값이 깨져.</p>
@@ -515,42 +817,13 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 </details>
 </section>
 
-<!-- ⑥ 교정·루프테스트 -->
+<!-- ⑥ 약자 -->
 <section class="page card">
-<h2>⑥ 교정·루프테스트 <span class="full">Calibration &amp; Loop Test</span><span class="en">현장에서 넣은 값이 화면까지 맞게 오는지 확인</span></h2>
-<p class="lead">PT 0–10 bar 기준으로 5점을 찍어 확인해요.</p>
-<svg viewBox="0 0 360 120" role="img" aria-label="루프테스트 흐름 그림">
-<rect x="8" y="34" width="96" height="52" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<text x="56" y="56" text-anchor="middle" class="b">PT 현장</text>
-<text id="calField" x="56" y="75" text-anchor="middle" fill="var(--blue)" class="b">5.0 bar</text>
-<rect x="132" y="34" width="96" height="52" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
-<text x="180" y="56" text-anchor="middle" class="b">AI 카드</text>
-<text id="calMa" x="180" y="75" text-anchor="middle" fill="var(--blue)" class="b">12.0 mA</text>
-<rect x="256" y="34" width="96" height="52" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<text x="304" y="56" text-anchor="middle" class="b">IAS 화면</text>
-<text id="calHmi" x="304" y="75" text-anchor="middle" fill="var(--ok)" class="b">5.0 bar</text>
-<path class="dashmove" d="M104 60h28M228 60h28" stroke="var(--blue)" stroke-width="3" fill="none"/>
-<text x="180" y="24" text-anchor="middle" class="m">현장 → 패널 → 화면, 세 곳 숫자가 맞아야 해</text>
-<text x="180" y="108" text-anchor="middle" class="m">알람 설정값까지 같이 확인하면 루프테스트 완성</text>
-</svg>
-<div class="btnRow" id="calBtns">
-<button data-p="0">0%</button><button data-p="25">25%</button><button data-p="50" class="on">50%</button><button data-p="75">75%</button><button data-p="100">100%</button>
-</div>
-<div class="state" id="calState"></div>
-<details><summary>자세히 보기</summary>
-<p><b>기대 mA:</b> 0% = 4mA, 25% = 8mA, 50% = 12mA, 75% = 16mA, 100% = 20mA. 현장에서 압력을 넣거나 신호를 흉내 내서(Simulate) 이 값이 나오는지 봐.</p>
-<p><b>영점·스팬 (Zero·Span):</b> 0%에서 4mA가 안 나오면 영점, 100%에서 20mA가 안 나오면 스팬을 조정해. LRV = Lower Range Value = 측정 범위 아래값, URV = Upper Range Value = 위값이야.</p>
-<p><b>스케일링 (Scaling):</b> IAS 화면 숫자는 mA를 범위(0–10 bar)로 바꾼 값이야. 트랜스미터 범위와 IAS 설정 범위가 다르면, mA가 맞아도 화면 숫자가 틀어져. 루프테스트에서 세 곳을 같이 보는 이유야.</p>
-<p><b>원인-결과표 (Cause &amp; Effect):</b> 어떤 알람·셧다운이 어떤 밸브·펌프를 어떻게 움직이는지 적은 표야. 루프테스트 때 이 표대로 실제로 동작하는지 확인해.</p>
-</details>
-</section>
-
-<!-- ⑦ 약자 -->
-<section class="page card">
-<h2>⑦ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
+<h2>⑥ 약자 용어 카드<span class="en">약자 = 영문 전체 표기 = 쉬운 뜻</span></h2>
 <p class="lead">이번 편에서 쓰는 약자예요.</p>
 <div class="terms">
 <div><b>IAS</b> = Integrated Automation System <span>= 선박 신호를 모아 감시·제어하는 통합 자동화 시스템</span></div>
+<div><b>AMS</b> = Alarm and Monitoring System <span>= 알람·감시 시스템, 현장에서는 제어 포함해도 통상 이렇게 부름</span></div>
 <div><b>ECR</b> = Engine Control Room <span>= 기관제어실</span></div>
 <div><b>HMI</b> = Human-Machine Interface <span>= 사람이 보고 조작하는 운전 화면</span></div>
 <div><b>I/O</b> = Input / Output <span>= 신호가 들어오고 나가는 카드</span></div>
@@ -558,7 +831,6 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <div><b>UMS</b> = Unattended Machinery Space <span>= 무인 기관실 운전</span></div>
 <div><b>RTU</b> = Remote Terminal Unit <span>= Modbus RTU의 RTU, 현장 단말 방식</span></div>
 <div><b>CAN</b> = Controller Area Network <span>= 메시지 ID로 우선순위를 정하는 통신망</span></div>
-<div><b>LRV · URV</b> = Lower / Upper Range Value <span>= 측정 범위의 아래값·위값</span></div>
 <div><b>L · LL</b> = Low · Low-Low <span>= 저알람 · 저저 셧다운 단계</span></div>
 <div><b>H · HH</b> = High · High-High <span>= 고알람 · 고고 셧다운 단계</span></div>
 </div>
@@ -598,7 +870,7 @@ function iasMode(m){
   $('iasHw').classList.toggle('on',m==='hw');
   $('iasCm').classList.toggle('on',m==='cm');
   $('iasState').textContent=
-    m==='hw'?'주기관에 붙은 계기마다 전선 한 쌍씩, 정션박스를 거쳐 패널로 가요. 셧다운 쌍은 세이프티로 직접 가요.':
+    m==='hw'?'주기관에 붙은 계기마다 전선 한 쌍씩, 정션박스를 거쳐 판넬로 가요. 셧다운 접점선은 세이프티로 직접 가요.':
     m==='cm'?'발전기·주기관·압축기·보일러가 각자 케이블로 게이트웨이 입력 단자에 꽂히고, 거기서 한 선으로 PLC에 가요.':
     '발전기·주기관·압축기·보일러 케이블 4가닥이 모여 한 가닥으로 게이트웨이에 가요.';
 }
@@ -630,70 +902,141 @@ $('hwBreakBtn').onclick=()=>{hwBroken=!hwBroken;
 hwUpdate();
 
 /* ④ 통신 */
-let cmMode='modbus', cmFault='none', pollStep=0;
+let cmMode='modbus', cmFault='none', pollStep=1;
 const pollMsgs={
   modbus:['Master → ID 1 온도 레지스터 요청','ID 1 → 60.0℃ 응답','Master → ID 2 온도 레지스터 요청','ID 2 → 60.0℃ 응답'],
   can:['노드 A → 메시지 ID 0x100 방송','노드 B → 메시지 ID 0x180 방송','급한 메시지(낮은 ID)가 먼저 통과','모든 노드가 듣고 필요한 것만 골라 써']};
-function cmUpdate(){
+function cmFlash(n){const c=$('cmHmiCell'+n);c.setAttribute('stroke','var(--pur)');c.setAttribute('stroke-width','3.5');
+  setTimeout(()=>{c.setAttribute('stroke','var(--pur)');c.setAttribute('stroke-width','1.5');},400);}
+function cmHmiSet(n,always){const t=(+$('cmTemp').value).toFixed(1)+'℃',el=$('cmHmiVal'+n);
+  if(always||el.textContent!==t)cmFlash(n);el.textContent=t;el.setAttribute('fill','var(--pur)');}
+function cmUpdate(instant){
   const t=+$('cmTemp').value;
   $('cmTempLab').textContent=t+'℃';
   $('cmHwVal').textContent=t.toFixed(1)+'℃';
+  $('cmHmiVal0').textContent=t.toFixed(1)+'℃';
   const v1=$('cmMod1Val'),v2=$('cmMod2Val');
+  const waiting=cmFault==='one'&&cmMode==='modbus';
+  $('cmMod1Box').classList.toggle('waitBlink',waiting);
+  $('cmWaitLab').style.display=waiting?'':'none';
+  if(waiting)$('cmWaitLab').textContent='대기 중…';
+  $('cmWaitPath').style.display=waiting?'':'none';
+  $('cmHmiCell1').classList.toggle('waitCell',waiting);
+  $('cmHmiVal1').classList.toggle('waitLab',waiting);
   $('cmBus').style.display=cmFault==='break'?'none':'';
   $('cmBusBreak').style.display=cmFault==='break'?'':'none';
   if(cmFault==='break'){
-    v1.textContent=t.toFixed(1)+'℃';v2.textContent='통신 끊김';
-    v2.setAttribute('fill','var(--red)');
-    $('cmScreen').textContent='하드와이어와 ID 1만 표시 · ID 2는 Bad Quality';
-    $('cmState').innerHTML='<span class="warn">버스 단선 — 끊긴 뒤쪽 장비 값이 한꺼번에 사라져요. 하드와이어 TT는 멀쩡해요.</span>';
+    v1.textContent='통신 끊김';v2.textContent='통신 끊김';
+    v1.setAttribute('fill','var(--red)');v2.setAttribute('fill','var(--red)');
+    $('cmHmiVal1').textContent='---';$('cmHmiVal2').textContent='---';
+    $('cmHmiVal1').setAttribute('fill','var(--red)');$('cmHmiVal2').setAttribute('fill','var(--red)');
+    $('cmScreen').textContent='하드와이어만 표시 · 통신 값 둘 다 Bad Quality';
+    $('cmPoll').textContent='한 가닥이 끊기면 통신 채널이 전부 끊겨요';
+    $('cmState').innerHTML='<span class="warn">버스 단선 — 판넬로 가는 한 가닥(trunk)이 끊기면 그 버스의 채널이 전부 사라져요. 하드와이어 TT는 멀쩡해요.</span>';
   }else if(cmFault==='dup'){
     v1.textContent='값 깨짐';v2.textContent='값 깨짐';
     v1.setAttribute('fill','var(--red)');v2.setAttribute('fill','var(--red)');
+    $('cmHmiVal1').textContent='값 깨짐';$('cmHmiVal2').textContent='값 깨짐';
+    $('cmHmiVal1').setAttribute('fill','var(--red)');$('cmHmiVal2').setAttribute('fill','var(--red)');
     $('cmScreen').textContent='통신 오류 · 값 신뢰 불가';
-    $('cmState').innerHTML='<span class="warn">ID 중복 — 둘 다 동시에 대답해서 응답이 겹쳐 깨져요. 주소는 장비마다 달라야 해요.</span>';
+    $('cmState').innerHTML=cmMode==='modbus'
+      ?'<span class="warn">ID 중복 — 둘 다 동시에 대답해서 응답이 겹쳐 깨져요. 주소는 장비마다 달라야 해요.</span>'
+      :'<span class="warn">메시지 ID 중복 — 같은 ID로 다른 값을 보내면 서로 충돌해 오류가 나요. ID는 메시지마다 하나씩 정해요.</span>';
+    $('cmPoll').textContent=cmMode==='modbus'?'Master가 불러도 응답이 겹쳐 깨져요':'같은 메시지 ID끼리 충돌해요';
+  }else if(cmFault==='one'){
+    v1.textContent=cmMode==='modbus'?'응답 없음':'방송 없음';v2.textContent=t.toFixed(1)+'℃';
+    v1.setAttribute('fill','var(--red)');v2.setAttribute('fill','var(--pur)');
+    $('cmHmiVal1').textContent='---';$('cmHmiVal1').setAttribute('fill','var(--red)');
+    if(instant)cmHmiSet(2);
+    if(cmMode==='modbus'){
+      $('cmScreen').textContent='ID 1 응답 없음 · ID 2 갱신 느림';
+      $('cmState').innerHTML='<span class="warn">장비 1 고장 — Master가 ID 1 응답을 타임아웃까지 기다리는 동안 ID 2도 못 불러서, 멀쩡한 ID 2 값까지 늦게 갱신돼요. 온도를 바꿔보세요.</span>';
+    }else{
+      $('cmScreen').textContent='노드 A 없음 · 노드 B 정상';
+      $('cmState').innerHTML='<span class="warn">노드 A 고장 — A 방송만 사라지고 노드 B는 아무 영향 없이 정상 속도로 방송해요. 온도를 바꿔보세요.</span>';
+    }
   }else{
     v1.textContent=t.toFixed(1)+'℃';v2.textContent=t.toFixed(1)+'℃';
     v1.setAttribute('fill','var(--pur)');v2.setAttribute('fill','var(--pur)');
+    if(instant){cmHmiSet(1);cmHmiSet(2);}
     $('cmScreen').textContent='세 값 모두 표시 중';
     $('cmState').textContent=cmMode==='modbus'
-      ?'같은 온도 '+t+'℃가 세 경로로 IAS에 도착해요. 통신 쪽은 케이블 한 쌍을 나눠 써요.'
-      :'CAN은 부르는 사람이 없이 각자 방송하고, ID로 우선순위가 정해져요.';
+      ?'온도를 바꿔보세요. 하드와이어는 즉시, ID 1·ID 2 칸은 Master가 부른 순서대로 하나씩 갱신돼요.'
+      :'온도를 바꿔보세요. 두 노드가 각자 방송해서 ID 칸 두 개가 거의 동시에 갱신돼요.';
   }
   $('cmFaultNone').classList.toggle('on',cmFault==='none');
   $('cmFaultBreak').classList.toggle('on',cmFault==='break');
   $('cmFaultDup').classList.toggle('on',cmFault==='dup');
+  $('cmFaultOne').classList.toggle('on',cmFault==='one');
 }
 function cmSetMode(m){cmMode=m;pollStep=0;
   $('cmModbus').classList.toggle('on',m==='modbus');
   $('cmCan').classList.toggle('on',m==='can');
   if(m==='modbus'){
     $('cmEn').textContent='RS-485는 전선 규격, Modbus RTU는 대화 규칙';
-    $('cmLead').textContent='목업 그대로야. 같은 온도를 하드와이어 1개, 통신 2개로 보내요.';
+    $('cmLead').textContent='아래 그림: 같은 온도를 하드와이어 1개, 통신 2개로 보내요.';
     $('cmMod1Name').textContent='Modbus 모듈';$('cmMod2Name').textContent='Modbus 모듈';
-    $('cmId1').textContent='Slave ID 1';$('cmId2').textContent='Slave ID 2';
-    $('cmBusLab').textContent='RS-485 A/B 한 쌍 공유';
-    $('cmFaultDup').textContent='ID 중복';
+    $('cmId1').textContent='Slave ID 1';$('cmId2').textContent='Slave ID 2';$('cmHmiLab1').textContent='ID 1';$('cmHmiLab2').textContent='ID 2';
+    $('cmBusLab').textContent='RS-485 A/B 두 가닥을 같이 씀';$('cmCardName').textContent='RS-485 카드';
+    $('cmFaultDup').textContent='ID 중복';$('cmFaultOne').textContent='장비 1 고장';
   }else{
     $('cmEn').textContent='CAN = Controller Area Network · 메시지 ID가 우선순위';
-    $('cmLead').textContent='같은 버스 그림인데 대화 방식이 달라요. 부르는 사람이 없어요.';
+    $('cmLead').textContent='아래 그림: 같은 버스인데 대화 방식이 달라요. 부르는 사람이 없어요.';
     $('cmMod1Name').textContent='CAN 노드 A';$('cmMod2Name').textContent='CAN 노드 B';
-    $('cmId1').textContent='메시지 ID 0x100';$('cmId2').textContent='메시지 ID 0x180';
-    $('cmBusLab').textContent='CAN-H / CAN-L 한 쌍 · 양 끝 120Ω';
-    $('cmFaultDup').textContent='ID 중복';
+    $('cmId1').textContent='메시지 ID 0x100';$('cmId2').textContent='메시지 ID 0x180';$('cmHmiLab1').textContent='노드 A';$('cmHmiLab2').textContent='노드 B';
+    $('cmBusLab').textContent='CAN-H/L 한 쌍 · 양끝 120Ω';$('cmCardName').textContent='CAN 카드';
+    $('cmFaultDup').textContent='ID 중복';$('cmFaultOne').textContent='노드 A 고장';
   }
-  cmUpdate();}
+  $('cmFoot1').textContent='하드와이어는 센서마다 케이블 한 쌍';
+  $('cmFoot2').textContent=m==='modbus'?'통신은 굵은 한 가닥에 여러 값을 주소로 나눠 실어요':'통신은 CAN-H/L 두 가닥을 같이 쓰고 메시지 ID로 구분해';
+  $('cmPoll').textContent=pollMsgs[m][0];pollStep=1;
+  cmUpdate(true);}
 $('cmModbus').onclick=()=>cmSetMode('modbus');
 $('cmCan').onclick=()=>cmSetMode('can');
-$('cmTemp').oninput=cmUpdate;
-$('cmFaultNone').onclick=()=>{cmFault='none';cmUpdate();};
-$('cmFaultBreak').onclick=()=>{cmFault='break';cmUpdate();};
-$('cmFaultDup').onclick=()=>{cmFault='dup';cmUpdate();};
-setInterval(()=>{ if(cur!==3||cmFault!=='none')return;
-  const msgs=pollMsgs[cmMode];
-  let s=msgs[pollStep%msgs.length];
+$('cmTemp').oninput=()=>cmUpdate(false);
+$('cmFaultNone').onclick=()=>{cmFault='none';pollStep=0;cmUpdate(true);};
+$('cmFaultBreak').onclick=()=>{cmFault='break';cmUpdate(true);};
+$('cmFaultDup').onclick=()=>{cmFault='dup';cmUpdate(true);};
+$('cmFaultOne').onclick=()=>{cmFault='one';pollStep=0;cmUpdate(true);};
+const oneMsgs={
+  modbus:['Master → ID 1 온도 레지스터 요청','ID 1 응답 없음… 타임아웃 대기 중','아직 대기 중… ID 2도 못 부름','Master → ID 2 온도 레지스터 요청','ID 2 → 60.0℃ 응답 (늦게 도착)'],
+  can:['노드 B → 메시지 ID 0x180 방송','노드 A 방송 없음 · B는 정상 속도']};
+setInterval(()=>{ if(cur!==3||cmFault==='break'||cmFault==='dup')return;
+  if(cmFault==='one'){
+    const msgs=oneMsgs[cmMode],k=pollStep%msgs.length;
+    let s=msgs[k];
+    if(s.includes('응답'))s=s.replace('60.0',(+$('cmTemp').value).toFixed(1));
+    $('cmPoll').textContent=s;
+    if(cmMode==='modbus'){if(k===4)cmHmiSet(2,true);
+      $('cmWaitLab').textContent=k===0?'요청 보냄':(k===1||k===2)?'대기 중…':'응답 없음';
+    }else cmHmiSet(2,true);
+    pollStep++;return;
+  }
+  const msgs=pollMsgs[cmMode],k=pollStep%msgs.length;
+  let s=msgs[k];
   if(cmMode==='modbus'&&s.includes('응답'))s=s.replace('60.0',(+$('cmTemp').value).toFixed(1));
-  $('cmPoll').textContent=s;pollStep++;},1400);
-cmUpdate();
+  $('cmPoll').textContent=s;
+  if(cmMode==='modbus'){if(k===1)cmHmiSet(1,true);if(k===3)cmHmiSet(2,true);}
+  else{cmHmiSet(1,true);cmHmiSet(2,true);}
+  pollStep++;},1400);
+cmUpdate(true);
+/* 설계 방식 토글 */
+(function(){
+  var texts={
+    hard:'전부 하드와이어면 신호 500개에 케이블 500세트, 단자와 I/O 채널도 500개가 필요해요. 케이블 트레이가 가득 차고 무게·공사·고장 지점이 늘어나요. 대신 하나 끊겨도 그 신호만 죽어요.',
+    comm:'전부 통신이면 케이블 몇 가닥으로 끝나고 설정·진단도 편해요. 대신 버스 한 가닥, 게이트웨이, 통신 카드 중 하나만 죽어도 그 그룹 신호가 통째로 사라져요. 공통 원인 고장(Common Cause Failure)이에요.',
+    mix:'실제 설계는 혼합이에요. 패키지 장비 모니터링처럼 신호가 많은 건 통신으로 모아 받고, 셧다운·안전 신호는 하드와이어로 따로 빼요. 통신이 죽어도 기관 보호는 살아 있어요.'};
+  var btns={hard:'dzHard',comm:'dzComm',mix:'dzMix'};
+  function set(m){
+    for(var k in btns){
+      document.getElementById(btns[k]).classList.toggle('on',k===m);
+      document.getElementById(btns[k]+'G').style.display=k===m?'':'none';
+    }
+    document.getElementById('dzState').textContent=texts[m];
+  }
+  for(var k in btns)(function(k){document.getElementById(btns[k]).onclick=function(){set(k);};})(k);
+  set('mix');
+})();
 
 /* ⑤ 알람·셧다운 */
 let alMode='press';
@@ -755,14 +1098,70 @@ $('alTemp').onclick=()=>alSetMode('temp');
 $('alVal').oninput=alUpdate;
 alSetMode('press');
 
-/* ⑥ 교정 */
-document.querySelectorAll('#calBtns button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#calBtns button').forEach(x=>x.classList.toggle('on',x===b));
-  const p=+b.dataset.p, ma=4+16*p/100, bar=10*p/100;
-  $('calField').textContent=bar.toFixed(1)+' bar';
-  $('calMa').textContent=ma.toFixed(1)+' mA';
-  $('calHmi').textContent=bar.toFixed(1)+' bar';
-  $('calState').textContent=p+'% 지점 — 현장 '+bar.toFixed(1)+' bar, 기대 전류 '+ma.toFixed(1)+'mA, 화면 '+bar.toFixed(1)+' bar면 합격이에요.';
-});
-document.querySelector('#calBtns button[data-p="50"]').click();
+/* comparison card animations */
+(function(){
+  var mb=document.querySelectorAll('#mbAnim .node'),mbStat=document.querySelector('#mbAnim .stat');
+  var mbMaster=document.getElementById('mbMaster'),mbBubble=document.getElementById('mbBubble');
+  var mbPulse=document.getElementById('mbPulse'),canPulse=document.getElementById('canPulse');
+  var centers=[12.5,37.5,62.5,87.5];
+  function pulse(el,from,to,color,delay){setTimeout(function(){el.style.transition='none';el.style.left=from+'%';el.style.background=color;el.style.opacity='1';requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='left .55s ease-out,opacity .3s .35s';el.style.left=to+'%';el.style.opacity='0';});});},delay||0);}
+  var letters=['A','B','C','D'];
+  var can=document.querySelectorAll('#canAnim .node'),canStat=document.querySelector('#canAnim .stat');
+  var canMaster=document.getElementById('canMaster'),setBtn=document.getElementById('setBtn'),resetBtn=document.getElementById('resetBtn');
+  if(!mb.length)return;
+  var step=0,applied=[false,false,false,false],nextT=0,writeStep=-1;
+  var AMBER='#e6a800';
+  function base(n,idx){n.className='node'+(applied[idx]?' applied':'');}
+  setBtn.onclick=function(){
+    if(writeStep>=0||nextT>=4)return;
+    writeStep=0;
+  };
+  resetBtn.onclick=function(){
+    applied=[false,false,false,false];nextT=0;writeStep=-1;setBtn.disabled=false;
+    mbMaster.classList.remove('calling');canMaster.classList.remove('calling');
+    mb.forEach(base);can.forEach(base);
+    mbStat.textContent='Master가 차례로 호출해요';canStat.textContent='각 장비가 스스로 방송해요';
+  };
+  setInterval(function(){
+    if(writeStep>=0){
+      var t=nextT;
+      if(writeStep===0){
+        mb.forEach(base);can.forEach(function(n,idx){base(n,idx);if(!applied[idx])n.className+=' listen';});
+        mb[t].className='node call';can[t].className='node recv';
+        mbMaster.classList.add('calling');mbBubble.textContent='장비 '+(t+1)+' 설정값!';
+        canMaster.classList.add('calling');
+        pulse(mbPulse,50,centers[t],AMBER,0);
+        pulse(canPulse,4,96,AMBER,0);
+        mbStat.textContent='장비 '+(t+1)+'에 설정값 쓰기 중…';
+        canStat.textContent='설정값 방송 → '+letters[t]+'만 받음';
+        writeStep=1;
+      }else{
+        applied[t]=true;
+        mb.forEach(base);can.forEach(base);
+        mb[t].className='node applied reply';can[t].className='node applied bcast';
+        mbMaster.classList.remove('calling');canMaster.classList.remove('calling');
+        pulse(mbPulse,centers[t],50,AMBER,400);
+        pulse(canPulse,centers[t],50,AMBER,400);
+        mbStat.textContent='장비 '+(t+1)+' 적용 ✓ 노랑 응답';
+        canStat.textContent='장비 '+letters[t]+' 적용 ✓ 노랑 방송';
+        nextT++;writeStep=-1;
+        if(nextT>=4)setBtn.disabled=true;
+      }
+      return;
+    }
+    var i=Math.floor(step/2)%4,reply=step%2===1;
+    mb.forEach(base);
+    mb[i].className='node'+(applied[i]?' applied':'')+' '+(reply?'reply':'call');
+    mbMaster.classList.toggle('calling',!reply);
+    if(!reply)mbBubble.textContent='장비 '+(i+1)+' 콜링!';
+    pulse(mbPulse,reply?centers[i]:50,reply?50:centers[i],reply?(applied[i]?AMBER:'var(--ok)'):'var(--org)',reply?400:0);
+    mbStat.textContent=reply?('장비 '+(i+1)+' 송신 중 ↑ 응답 ✓'):('Master가 장비 '+(i+1)+' 호출 중…');
+    var j=step%4;
+    can.forEach(base);
+    can[j].className='node'+(applied[j]?' applied':'')+' bcast';
+    pulse(canPulse,centers[j],50,applied[j]?AMBER:'var(--pur)',400);
+    canStat.textContent='장비 '+letters[j]+' 방송 → 접수 ✓';
+    step++;
+  },1200);
+})();
 </script></body></html>
