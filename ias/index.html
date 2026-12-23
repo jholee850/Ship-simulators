@@ -62,6 +62,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 .chan{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .chan span{border:1.5px solid var(--pur);color:var(--pur);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .chan span.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.iasView{animation:fadeIn .45s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .bigVal{font-size:32px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin:6px 0 0}
 </style></head><body><main>
 <h1>IAS·하드와이어·통신<small>Integrated Automation System · Hardwired · Communication</small></h1>
@@ -107,7 +108,7 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <section class="page card">
 <h2>② IAS = <span class="full">Integrated Automation System</span><span class="en">ECR — Field Panel — Field Equipment 전체 그림 (싱글라인 다이어그램)</span></h2>
 <p class="lead">판단은 PLC가, 화면은 HMI가 맡아요. 세이프티는 따로 하드와이어로 가요.</p>
-<svg id="iasSvg" viewBox="0 0 360 572" role="img" aria-label="ECR에서 현장 장비까지의 연결 그림">
+<svg id="viewAll" class="iasView" viewBox="0 0 360 572" role="img" aria-label="ECR에서 현장 장비까지의 연결 그림">
 <rect x="4" y="4" width="352" height="80" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="12" y="22" class="b">ECR 기관제어실</text><text x="132" y="22" class="m s">Engine Control Room</text>
 <rect x="4" y="100" width="352" height="190" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -159,17 +160,17 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <circle cx="50" cy="362" r="13" fill="none" stroke="var(--fg)" stroke-width="2"/>
 <path d="M50 362l8-8" stroke="var(--red)" stroke-width="2.5"/>
 <text x="50" y="392" text-anchor="middle" class="b">PT</text>
-<text x="50" y="405" text-anchor="middle" class="m s">윤활유 압력</text></g>
+<text x="50" y="405" text-anchor="middle" class="m s">주기관 윤활유</text></g>
 <g><rect x="96" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
 <path d="M136 348v18" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
 <circle cx="136" cy="370" r="6" fill="var(--red)"/>
 <text x="136" y="392" text-anchor="middle" class="b">TT</text>
-<text x="136" y="405" text-anchor="middle" class="m s">냉각수 온도</text></g>
+<text x="136" y="405" text-anchor="middle" class="m s">주기관 냉각수</text></g>
 <g><rect x="182" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>
 <path d="M202 368h16M234 368h12" stroke="var(--fg)" stroke-width="2.5"/>
 <path d="M218 368l14-12" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
 <text x="222" y="392" text-anchor="middle" class="b">PS · TS</text>
-<text x="222" y="405" text-anchor="middle" class="s" fill="var(--red)">셧다운 스위치</text></g>
+<text x="222" y="405" text-anchor="middle" class="s" fill="var(--red)">주기관 셧다운</text></g>
 <g><rect x="268" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
 <circle cx="308" cy="356" r="8" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
 <path d="M308 364v10M292 386h32M308 374l-14 12h28Z" stroke="var(--fg)" stroke-width="2.5" fill="none"/>
@@ -186,14 +187,15 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 <text x="252" y="276" text-anchor="middle" class="s b" fill="var(--org)">AO·DO 명령</text></g>
 
 <!-- package controllers -->
-<text x="12" y="432" class="b">패키지 장비 컨트롤러</text>
-<text x="150" y="432" class="m s">각자 케이블로 게이트웨이에 모여요</text>
-<g class="lnk cm">
-<path d="M50 456v-12M136 456v-12M222 456v-12M308 456v-12" stroke="var(--pur)" stroke-width="3"/>
-<path d="M50 444h302" stroke="var(--pur)" stroke-width="3"/>
-<path class="dashmove" d="M352 444V225h-4" stroke="var(--pur)" stroke-width="5" fill="none"/>
-<circle cx="50" cy="444" r="3.5" fill="var(--pur)"/><circle cx="136" cy="444" r="3.5" fill="var(--pur)"/>
-<circle cx="222" cy="444" r="3.5" fill="var(--pur)"/><circle cx="308" cy="444" r="3.5" fill="var(--pur)"/>
+<text x="12" y="428" class="b">패키지 장비 컨트롤러</text>
+<text x="150" y="428" class="m s">각자 케이블 4가닥이 모여 한 가닥으로</text>
+<g class="lnk cm" fill="none" stroke="var(--pur)">
+<path d="M50 456v-20h302" stroke-width="1.8"/>
+<path d="M136 456v-14h216" stroke-width="1.8"/>
+<path d="M222 456v-8h130" stroke-width="1.8"/>
+<path d="M308 456v-2h44" stroke-width="1.8"/>
+<path class="dashmove" d="M352 436V225h-4" stroke-width="5"/>
+<circle cx="352" cy="436" r="4" fill="var(--pur)" stroke="none"/>
 </g>
 <g><rect x="10" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
 <text x="50" y="484" text-anchor="middle" class="b">발전기</text>
@@ -210,6 +212,132 @@ details p{font-size:14.5px;line-height:1.65;margin:8px 0}
 
 <text x="180" y="542" text-anchor="middle" class="m">보라 선 = 여러 장비 값이 게이트웨이에서 한 선으로</text>
 <text x="180" y="562" text-anchor="middle" class="b" fill="var(--red)">빨간 선 = 세이프티, 통신이 끊겨도 동작해요</text>
+</svg>
+
+<svg id="viewHw" class="iasView" viewBox="0 0 360 548" role="img" aria-label="하드와이어 상세 그림" style="display:none">
+<rect x="4" y="4" width="352" height="122" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="12" y="22" class="b">FIELD PANEL 현장 패널</text>
+<rect x="14" y="30" width="100" height="56" rx="8" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
+<text x="64" y="54" text-anchor="middle" class="b">AI · DI</text>
+<text x="64" y="72" text-anchor="middle" class="m s">입력 Input</text>
+<rect x="130" y="30" width="100" height="56" rx="8" fill="var(--bg)" stroke="var(--org)" stroke-width="2"/>
+<text x="180" y="54" text-anchor="middle" class="b">AO · DO</text>
+<text x="180" y="72" text-anchor="middle" class="m s">출력 Output</text>
+<rect x="246" y="30" width="100" height="56" rx="8" fill="#fbe3df" stroke="var(--red)" stroke-width="2.5"/>
+<text x="296" y="54" text-anchor="middle" class="b" fill="var(--red)">SAFETY</text>
+<text x="296" y="72" text-anchor="middle" class="s" fill="var(--red)">셧다운 회로</text>
+<rect x="14" y="94" width="332" height="24" rx="6" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
+<text x="180" y="110" text-anchor="middle" class="b s" fill="#222">IAS 컨트롤러 (PLC) — 로직 판단 → 출력 결정</text>
+
+<rect x="14" y="142" width="332" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+<text x="24" y="162" class="b">정션박스</text>
+<text x="92" y="162" class="m s">Junction Box · 단자대에서 전선 쌍이 모여요</text>
+<g fill="var(--panel)" stroke="var(--fg)" stroke-width="1.5">
+<circle cx="58" cy="182" r="4"/><circle cx="70" cy="182" r="4"/>
+<circle cx="144" cy="182" r="4"/><circle cx="156" cy="182" r="4"/>
+<circle cx="224" cy="182" r="4"/><circle cx="236" cy="182" r="4"/>
+<circle cx="304" cy="182" r="4"/><circle cx="316" cy="182" r="4"/></g>
+
+<rect x="4" y="214" width="352" height="330" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="12" y="232" class="b">주기관에 붙은 계기</text>
+<text x="140" y="232" class="m s">Main Engine · 계기는 장비 몸에 달려 있어요</text>
+<!-- engine body -->
+<rect x="36" y="356" width="216" height="128" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.5"/>
+<g fill="none" stroke="var(--fg)" stroke-width="2">
+<rect x="56" y="322" width="34" height="36" rx="4"/><rect x="106" y="322" width="34" height="36" rx="4"/>
+<rect x="156" y="322" width="34" height="36" rx="4"/><rect x="206" y="322" width="34" height="36" rx="4"/></g>
+<circle cx="144" cy="430" r="30" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
+<circle cx="144" cy="430" r="7" fill="var(--fg)"/>
+<path d="M144 430l20-18" stroke="var(--fg)" stroke-width="3"/>
+<text x="144" y="386" text-anchor="middle" class="b">주기관</text>
+<text x="144" y="403" text-anchor="middle" class="m s">Main Engine</text>
+<text x="272" y="392" class="m s">윤활유 라인</text>
+<path d="M252 398h62" stroke="var(--org)" stroke-width="5"/>
+<text x="272" y="436" class="m s">냉각수 배관</text>
+<path d="M252 442h62" stroke="var(--blue)" stroke-width="5"/>
+
+<!-- instruments on engine -->
+<g><circle cx="64" cy="282" r="17" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M64 282l9-9" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M64 299v23" stroke="var(--fg)" stroke-width="3"/>
+<text x="64" y="316" text-anchor="middle" class="b s">PT 윤활유</text></g>
+<g><path d="M150 262v26" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="150" cy="294" r="7" fill="var(--red)"/>
+<path d="M150 301v21" stroke="var(--fg)" stroke-width="3"/>
+<text x="150" y="316" text-anchor="middle" class="b s">TT 냉각수</text></g>
+<g><rect x="202" y="262" width="56" height="40" rx="7" fill="var(--panel)" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M212 288h13M238 288h11" stroke="var(--fg)" stroke-width="2.5"/>
+<path d="M225 288l12-11" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
+<text x="230" y="316" text-anchor="middle" class="b s" fill="var(--red)">PS·TS 셧다운</text></g>
+<g><circle cx="310" cy="270" r="9" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M310 279v9M292 306h36M310 288l-16 18h32Z" stroke="var(--fg)" stroke-width="2.5" fill="none"/>
+<text x="310" y="322" text-anchor="middle" class="b s">컨트롤 밸브</text></g>
+
+<!-- wire pairs -->
+<g fill="none">
+<path d="M58 265V198M70 265V198" stroke="var(--blue)" stroke-width="2"/>
+<path d="M58 174V86M70 174V86" stroke="var(--blue)" stroke-width="2"/>
+<path d="M144 255V198M156 255V198" stroke="var(--blue)" stroke-width="2"/>
+<path d="M144 174v-34H84V86M156 174v-28H96V86" stroke="var(--blue)" stroke-width="2"/>
+<path d="M224 262V198M236 262V198" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M224 174v-38h66V86M236 174v-32h66V86" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M304 261V198M316 261V198" stroke="var(--org)" stroke-width="2"/>
+<path d="M304 174v-40H196V86M316 174v-34H208V86" stroke="var(--org)" stroke-width="2"/>
+</g>
+<text x="40" y="240" class="s b" fill="var(--blue)">AI 쌍</text>
+<text x="126" y="240" class="s b" fill="var(--blue)">AI 쌍</text>
+<text x="202" y="240" class="s b" fill="var(--red)">세이프티 쌍</text>
+<text x="286" y="240" class="s b" fill="var(--org)">AO·DO 쌍</text>
+<text x="180" y="512" text-anchor="middle" class="m">계기마다 전선 한 쌍씩, 정션박스를 거쳐 패널로 가요</text>
+<text x="180" y="532" text-anchor="middle" class="b" fill="var(--red)">셧다운 쌍은 세이프티 회로로 직접 가요</text>
+</svg>
+
+<svg id="viewCm" class="iasView" viewBox="0 0 360 548" role="img" aria-label="통신 상세 그림" style="display:none">
+<rect x="70" y="8" width="220" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<text x="180" y="35" text-anchor="middle" class="b">HMI 운전 화면 (ECR)</text>
+<path d="M180 52v22" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="188" y="68" class="m s">네트워크</text>
+<rect x="60" y="74" width="240" height="48" rx="8" fill="var(--coil)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="180" y="96" text-anchor="middle" class="b" fill="#222">IAS 컨트롤러 (PLC)</text>
+<text x="180" y="113" text-anchor="middle" class="s" fill="#444">받은 값을 채널별로 나눠 로직에 써요</text>
+<path class="dashmove" d="M180 122v34" stroke="var(--pur)" stroke-width="6"/>
+<text x="190" y="144" class="b" fill="var(--pur)">한 선으로</text>
+<rect x="30" y="156" width="300" height="74" rx="10" fill="var(--bg)" stroke="var(--pur)" stroke-width="2.5"/>
+<text x="180" y="184" text-anchor="middle" class="b">통신 게이트웨이 Gateway</text>
+<text x="180" y="203" text-anchor="middle" class="m s">입력 단자 4곳으로 받아서 한 선으로 내보내요</text>
+<g fill="var(--panel)" stroke="var(--pur)" stroke-width="2">
+<circle cx="50" cy="230" r="5"/><circle cx="136" cy="230" r="5"/>
+<circle cx="222" cy="230" r="5"/><circle cx="308" cy="230" r="5"/></g>
+<text x="50" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 1</text>
+<text x="136" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 2</text>
+<text x="222" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 3</text>
+<text x="308" y="250" text-anchor="middle" class="s b" fill="var(--pur)">입력 4</text>
+
+<g fill="none" stroke="var(--pur)">
+<path class="dashmove" d="M50 404V235" stroke-width="2.5"/>
+<path class="dashmove" d="M136 404V235" stroke-width="2.5"/>
+<path class="dashmove" d="M222 404V235" stroke-width="2.5"/>
+<path class="dashmove" d="M308 404V235" stroke-width="2.5"/></g>
+<text x="58" y="322" class="s b" fill="var(--pur)">Modbus</text>
+<text x="144" y="322" class="s b" fill="var(--pur)">CAN</text>
+<text x="230" y="322" class="s b" fill="var(--pur)">Modbus</text>
+<text x="300" y="322" text-anchor="end" class="s b" fill="var(--pur)">Modbus</text>
+<text x="180" y="282" text-anchor="middle" class="m">장비마다 케이블 한 가닥씩, 규격은 장비마다 다를 수 있어요</text>
+
+<g><rect x="10" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
+<text x="50" y="436" text-anchor="middle" class="b">발전기</text>
+<text x="50" y="456" text-anchor="middle" class="m s">Generator</text></g>
+<g><rect x="96" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
+<text x="136" y="436" text-anchor="middle" class="b">주기관</text>
+<text x="136" y="456" text-anchor="middle" class="m s">Main Engine</text></g>
+<g><rect x="182" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
+<text x="222" y="436" text-anchor="middle" class="b">압축기</text>
+<text x="222" y="456" text-anchor="middle" class="m s">Compressor</text></g>
+<g><rect x="268" y="404" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/>
+<text x="308" y="436" text-anchor="middle" class="b">보일러</text>
+<text x="308" y="456" text-anchor="middle" class="m s">Boiler</text></g>
+<text x="180" y="506" text-anchor="middle" class="m">네 가닥이 게이트웨이 입력 단자에 각각 꽂혀요</text>
+<text x="180" y="528" text-anchor="middle" class="b" fill="var(--pur)">게이트웨이에서 PLC까지는 한 가닥이에요</text>
 </svg>
 <div class="seg" role="group" aria-label="연결 방식 보기">
 <button id="iasAll" class="on">둘 다 보기</button>
@@ -462,17 +590,17 @@ $('nextBtn').onclick=()=>showPage(cur+1);
 
 /* ② IAS 하이라이트 */
 function iasMode(m){
-  document.querySelectorAll('#iasSvg .lnk').forEach(g=>{
-    if(g.classList.contains('sf')){g.style.opacity=1;return;}
-    const isHw=g.classList.contains('hw');
-    g.style.opacity=(m==='all'||(m==='hw')===isHw)?1:.1;});
+  $('viewAll').style.display=m==='all'?'':'none';
+  $('viewHw').style.display=m==='hw'?'':'none';
+  $('viewCm').style.display=m==='cm'?'':'none';
+  $('iasChan').style.display=m==='hw'?'none':'';
   $('iasAll').classList.toggle('on',m==='all');
   $('iasHw').classList.toggle('on',m==='hw');
   $('iasCm').classList.toggle('on',m==='cm');
   $('iasState').textContent=
-    m==='hw'?'PT·TT·밸브는 신호마다 전선 한 쌍씩, 셧다운 스위치는 빨간 선으로 세이프티에 직접 가요.':
-    m==='cm'?'발전기·주기관·압축기·보일러 값이 게이트웨이에 모여 한 선으로 PLC에 가요. 그래도 빨간 세이프티 선은 살아 있어요.':
-    '발전기·주기관·압축기·보일러 값이 게이트웨이에 모여 한 선으로 PLC에 가요.';
+    m==='hw'?'주기관에 붙은 계기마다 전선 한 쌍씩, 정션박스를 거쳐 패널로 가요. 셧다운 쌍은 세이프티로 직접 가요.':
+    m==='cm'?'발전기·주기관·압축기·보일러가 각자 케이블로 게이트웨이 입력 단자에 꽂히고, 거기서 한 선으로 PLC에 가요.':
+    '발전기·주기관·압축기·보일러 케이블 4가닥이 모여 한 가닥으로 게이트웨이에 가요.';
 }
 $('iasAll').onclick=()=>iasMode('all');
 $('iasHw').onclick=()=>iasMode('hw');
