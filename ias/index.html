@@ -157,7 +157,7 @@ table.cmpT th.hw{color:var(--blue)}table.cmpT th.cm{color:var(--pur)}
 .chan span.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
 .iasView{animation:fadeIn .45s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .bigVal{font-size:32px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;margin:6px 0 0}
-svg text[fill="#222"]{fill:#222}svg text[fill="#444"]{fill:#444}svg text[fill="#33506b"]{fill:#33506b}
+svg text[fill="#fff"]{fill:#fff}svg text[fill="#222"]{fill:#222}svg text[fill="#444"]{fill:#444}svg text[fill="#33506b"]{fill:#33506b}
 svg text[fill="var(--blue)"]{fill:var(--blue)}svg text[fill="var(--ok)"]{fill:var(--ok)}svg text[fill="var(--org)"]{fill:var(--org)}
 svg text[fill="var(--pur)"]{fill:var(--pur)}svg text[fill="var(--red)"]{fill:var(--red)}
 .hier .cell.proto{color:#2a1a4a}
@@ -165,6 +165,58 @@ svg text[fill="var(--pur)"]{fill:var(--pur)}svg text[fill="var(--red)"]{fill:var
 .busAnim .node.call,.busAnim .node.reply,.busAnim .node.bcast,.busAnim .node.applied,.busAnim .node.recv{color:#1d2733}
 .busAnim .node.call small,.busAnim .node.reply small,.busAnim .node.bcast small,.busAnim .node.applied small,.busAnim .node.recv small{color:#44515e}
 table.cmpT td.lab{color:#44515e}
+.alPanel{border:2px solid var(--fg);border-radius:12px;margin-top:10px;overflow:hidden;background:var(--panel)}
+.alHead{display:flex;justify-content:space-between;padding:6px 10px;font-size:12.5px;font-weight:800;color:var(--mut);border-bottom:1.5px solid var(--line)}
+.alBanner{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:900;padding:8px 10px;line-height:1.35}
+.alBanner.ok{background:#dff3e6;color:#14532d}
+.alBanner.al{background:#ffe066;color:#5c4300;animation:alBlink 1.2s ease-in-out infinite}
+.alBanner.trip{background:#d1493a;color:#fff;animation:alFlicker .45s steps(2,start) infinite}
+.alBanner.latched{background:#fbe3df;color:#7a1d12;animation:alBlink 1.2s ease-in-out infinite}
+.alBanner.acked{animation:none}
+@keyframes alBlink{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+@keyframes alFlicker{0%{background:#d1493a}50%{background:#7a1d12}}
+.alRow{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;font-size:12.5px;font-weight:800;border-top:1.5px solid var(--line)}
+.alRow .st{white-space:nowrap}
+.alPanel .btnRow{margin:0;padding:0 10px 10px}
+.hmi{border:3px solid #2b3440;border-radius:10px;margin-top:10px;overflow:hidden;background:#e8ebee;color:#222;font-size:12.5px}
+.hmiTop{display:flex;align-items:center;gap:10px;background:#f7f8f9;padding:6px 10px;border-bottom:1.5px solid #c9ced4;font-weight:700;color:#555}
+.hmiTop .os{background:#7ec3e8;color:#123;padding:1px 6px;border-radius:3px;font-weight:900}
+.alPill{cursor:pointer;background:#c9ced4;color:#fff;border-radius:5px;padding:3px 14px;font-weight:900}
+.alPill.on{background:#d1493a;animation:alFlicker .6s steps(2,start) infinite}
+.alPill.acked{background:#d1493a;animation:none}
+.hmiTop .clk{margin-left:auto;font-weight:800;color:#333}
+.hmiBody{display:flex;min-height:318px}
+.hmiNav{width:74px;flex:none;background:#f2f3f5;border-right:1.5px solid #c9ced4;padding:8px 0;font-size:11px;color:#555}
+.hmiNav div{padding:5px 8px;border-left:4px solid transparent}
+.hmiNav div.act{border-left-color:#d1493a;font-weight:900;color:#222;background:#fff}
+.hmiMain{flex:1;position:relative;padding:12px}
+.mimic{border:1.5px solid #b9bfc7;background:#f7f8f9;border-radius:6px;padding:10px;text-align:center;width:118px}
+.mimic .eng{width:44px;height:44px;border-radius:50%;background:#58b368;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin:4px auto;font-size:15px}
+.mimic .eng.trip{background:#d1493a}
+.mimic .eng.al{background:#e0a800}
+.mimic b{font-size:16px}
+.pop{position:absolute;right:8px;bottom:8px;width:196px;background:#fff;border:1.5px solid #9aa2ab;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);overflow:hidden}
+.pop.hide{display:none}
+.popT{background:#dfe3e8;padding:6px 9px;font-weight:900;font-size:12.5px;display:flex;justify-content:space-between}
+.popT.trip{background:#d1493a;color:#fff;animation:alFlicker .6s steps(2,start) infinite}
+.popT.acked{animation:none}
+.pop ul{list-style:none;margin:0;padding:8px 10px;line-height:1.9;color:#666}
+.pop li.hit{color:#b02a1e;font-weight:900}
+.pop .btns{display:flex;gap:8px;justify-content:flex-end;padding:0 10px 10px}
+.pop button{border:1.5px solid #9aa2ab;background:#f2f3f5;border-radius:5px;padding:5px 16px;font-weight:800;font-size:12.5px;color:#222}
+#alBig{font-size:26px;margin:2px 0}
+.hmiBody{min-height:208px}
+.pop{width:182px}
+.pop ul{line-height:1.65;padding:6px 10px}
+.mimic .eng{width:38px;height:38px;font-size:13px}
+.mimic{padding:7px}
+.hmiNav div{padding:4px 8px}
+.ioGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.ioGrid div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.45}
+.ioGrid b{font-size:16px}
+.ioGrid .en2{color:var(--mut);font-size:11.5px;font-weight:700}
+.fstep .d{white-space:nowrap;font-size:14.5px}
+.hier .note{background:transparent;border:none;padding:0;color:var(--fg)}
 </style></head><body><main>
 <h1>IAS·하드와이어·통신<small>Integrated Automation System · Hardwired · Communication</small></h1>
 <a class="basicsLink" href="https://jholee850.github.io/Ship-simulators/basics/">신호·4–20mA 기초 먼저 보기 →</a>
@@ -185,17 +237,17 @@ table.cmpT td.lab{color:#44515e}
 <div class="fstep"><div class="ftext"><div class="t">측정하고</div><div class="d">PT 압력 · TT 온도를 현장에서 측정</div></div>
 <div class="fanim"><svg viewBox="0 0 84 48"><path d="M8 40A24 24 0 0 1 56 40" fill="none" stroke="currentColor" stroke-width="2.5"/><g stroke="#d1493a" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="40" x2="32" y2="22"/><animateTransform attributeName="transform" type="rotate" values="-55 32 40;55 32 40;-55 32 40" keyTimes="0;.5;1" dur="3.2s" repeatCount="indefinite"/></g><circle cx="32" cy="40" r="4" fill="currentColor"/></svg></div></div>
 <div class="farr">▼</div>
-<div class="fstep"><div class="ftext"><div class="t">보내고</div><div class="d">하드와이어 전선, 또는 통신 케이블 한 쌍으로</div></div>
+<div class="fstep"><div class="ftext"><div class="t">보내고</div><div class="d">하드와이어 전선, 또는 통신 케이블로</div></div>
 <div class="fanim"><svg viewBox="0 0 84 48"><path class="dashmove" d="M6 16h64" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/><path d="M70 9l10 7-10 7Z" fill="#2f7fe0"/><path class="dashmove" d="M78 36H14" stroke="#7b4fd0" stroke-width="4" stroke-linecap="round"/><path d="M14 29L4 36l10 7Z" fill="#7b4fd0"/></svg></div></div>
 <div class="farr">▼</div>
 <div class="fstep"><div class="ftext"><div class="t">판단하고</div><div class="d">IAS 컨트롤러(PLC)가 로직대로 판단해</div></div>
-<div class="fanim"><svg viewBox="0 0 84 48"><rect x="22" y="8" width="40" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 24h24M42 14v20" stroke="#e07a1f" stroke-width="3"/></svg></div></div>
+<div class="fanim"><svg viewBox="0 0 84 48"><path d="M30 10V4M30 38v6" stroke="currentColor" stroke-width="2.5"/><path d="M42 10V4M42 38v6" stroke="currentColor" stroke-width="2.5"/><path d="M54 10V4M54 38v6" stroke="currentColor" stroke-width="2.5"/><path d="M24 16h-6M60 16h6" stroke="currentColor" stroke-width="2.5"/><path d="M24 24h-6M60 24h6" stroke="currentColor" stroke-width="2.5"/><path d="M24 32h-6M60 32h6" stroke="currentColor" stroke-width="2.5"/><rect x="24" y="10" width="36" height="28" rx="4" fill="#ffd23f" stroke="currentColor" stroke-width="2.5"/><text x="42" y="29" text-anchor="middle" font-size="13" font-weight="900" fill="#222">PLC</text></svg></div></div>
 <div class="farr">▼</div>
-<div class="fstep"><div class="ftext"><div class="t">알리고</div><div class="d">ECR 화면·알람으로 사람이 조치할 시간을 줘</div></div>
+<div class="fstep"><div class="ftext"><div class="t">알리고</div><div class="d">ECR 화면·알람으로 조치할 시간을 줘</div></div>
 <div class="fanim"><svg viewBox="0 0 84 48"><rect x="10" y="8" width="46" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 30l10-12 8 7 12-13" fill="none" stroke="#2e9e5b" stroke-width="3"/><circle cx="70" cy="23" r="9" fill="#8d99a6" stroke="currentColor" stroke-width="2"><animate attributeName="fill" values="#8d99a6;#ffd23f;#8d99a6" keyTimes="0;.5;1" dur="1.6s" repeatCount="indefinite"/></circle></svg></div></div>
 <div class="farr">▼</div>
-<div class="fstep"><div class="ftext"><div class="t">멈춘다</div><div class="d">한계를 넘으면 슬로다운·셧다운으로 기계를 보호</div></div>
-<div class="fanim"><svg viewBox="0 0 84 48"><circle cx="42" cy="24" r="17" fill="none" stroke="#d1493a" stroke-width="4"/><path d="M32 14v20M52 14v20" stroke="#d1493a" stroke-width="5" stroke-linecap="round"/></svg></div></div>
+<div class="fstep"><div class="ftext"><div class="t">멈춘다</div><div class="d">한계 넘으면 슬로다운·셧다운으로 보호</div></div>
+<div class="fanim"><svg viewBox="0 0 84 48"><path d="M26 6 46 40H6Z" fill="#d1493a"/><rect x="23.8" y="19" width="4.4" height="11" rx="2.2" fill="#fff"/><circle cx="26" cy="34.5" r="2.6" fill="#fff"/><rect x="50" y="14" width="32" height="20" rx="4" fill="#d1493a"><animate attributeName="opacity" values="1;.35;1" dur="1s" repeatCount="indefinite"/></rect><text x="66" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">TRIP</text></svg></div></div>
 </div>
 <details><summary>자세히 보기</summary>
 <p><b>왜 중앙에서 보나:</b> 기관실 곳곳에 흩어진 수백 개 신호를 한 사람이 한 화면에서 보기 위해서야. UMS = Unattended Machinery Space = 무인 기관실 운전에서는 밤에 기관실에 사람이 없어도 알람이 선실·브릿지까지 가야 해.</p>
@@ -208,6 +260,11 @@ table.cmpT td.lab{color:#44515e}
 <section class="page card">
 <h2>② IAS = <span class="full">Integrated Automation System</span><span class="en">ECR — Field Panel — Field Equipment 전체 개념도</span></h2>
 <p class="lead">판단은 PLC가, 화면은 HMI가 맡아요. 세이프티는 따로 하드와이어로 연결해요.</p>
+<div class="seg" role="group" aria-label="연결 방식 보기">
+<button id="iasAll" class="on">둘 다 보기</button>
+<button id="iasHw">하드와이어만</button>
+<button id="iasCm">통신만</button>
+</div>
 <svg id="viewAll" class="iasView" viewBox="0 0 360 572" role="img" aria-label="ECR에서 현장 장비까지의 연결 그림">
 <rect x="4" y="4" width="352" height="80" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="12" y="22" class="b">ECR 기관제어실</text><text x="132" y="22" class="m s">Engine Control Room</text>
@@ -251,7 +308,7 @@ table.cmpT td.lab{color:#44515e}
 <g class="lnk hw"><path class="dashmove" d="M50 194v-8h40v-10" stroke="var(--blue)" stroke-width="3" fill="none"/></g>
 <g class="lnk hw"><path class="dashmove" d="M136 176v18" stroke="var(--org)" stroke-width="3" fill="none"/></g>
 <g class="lnk sf"><path class="dashmove" d="M222 176v18" stroke="var(--red)" stroke-width="2.5" fill="none"/>
-<text x="212" y="189" text-anchor="end" class="s halo" fill="var(--red)">상태 표시만</text></g>
+<text x="260" y="189" text-anchor="end" class="s halo" fill="var(--red)">PLC엔 상태만</text></g>
 <g class="lnk cm"><path class="dashmove" d="M308 194v-8h-38v-10" stroke="var(--pur)" stroke-width="4" fill="none"/></g>
 
 <!-- field instruments -->
@@ -271,9 +328,9 @@ table.cmpT td.lab{color:#44515e}
 <text x="222" y="392" text-anchor="middle" class="b">PS · TS</text>
 <text x="222" y="405" text-anchor="middle" class="s" fill="var(--red)">주기관 셧다운</text></g>
 <g><rect x="268" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<path d="M296 355a12 11 0 0 1 24 0Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/><path d="M308 355V380" stroke="var(--fg)" stroke-width="2.5"/><path d="M293 372v16l15-8Z M323 372v16l-15-8Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
-<text x="308" y="398" text-anchor="middle" class="b s">출력 기기</text>
-<text x="308" y="410" text-anchor="middle" class="m s">밸브·펌프·솔밸브</text></g>
+<path d="M297 350a11 10 0 0 1 22 0Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/><path d="M308 350V372" stroke="var(--fg)" stroke-width="2.5"/><path d="M294 364v16l14-8Z M322 364v16l-14-8Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
+<text x="308" y="392" text-anchor="middle" class="b">출력 기기</text>
+<text x="308" y="405" text-anchor="middle" class="m s">밸브·펌프·솔밸브</text></g>
 
 <!-- instrument lines -->
 <g class="lnk hw"><path class="dashmove" d="M50 338V256" stroke="var(--blue)" stroke-width="3" fill="none"/>
@@ -302,7 +359,6 @@ table.cmpT td.lab{color:#44515e}
 <g><rect x="182" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="192" y="478" width="60" height="17" rx="8"/><circle cx="208" cy="470" r="8"/></g><text x="208" y="474" text-anchor="middle" class="b s">M</text><path d="M230 478v-8h14" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M202 495v4M242 495v4" stroke="var(--fg)" stroke-width="3"/><text x="222" y="510" text-anchor="middle" class="b s">압축기</text></g>
 <g><rect x="268" y="456" width="80" height="64" rx="8" fill="var(--bg)" stroke="var(--pur)" stroke-width="2"/><g stroke="var(--fg)" stroke-width="2" fill="var(--panel)"><rect x="291" y="468" width="34" height="28" rx="7"/><rect x="314" y="458" width="8" height="12"/></g><path d="M302 490c-5-6 2-9 1-15 4 4 9 6 7 12-1 5-6 7-8 3Z" fill="var(--org)" stroke="var(--red)" stroke-width="1.5"/><circle cx="318" cy="476" r="4.5" fill="#fff" stroke="var(--fg)" stroke-width="1.5"/><text x="308" y="510" text-anchor="middle" class="b s">보일러</text></g>
 
-<text x="180" y="542" text-anchor="middle" class="m">보라 굵은 선 = 여러 신호가 한꺼번에 실려 가요</text>
 <text x="180" y="562" text-anchor="middle" class="b" fill="var(--red)">빨간 선 = 세이프티, 통신이 끊겨도 동작해요</text>
 </svg>
 
@@ -327,7 +383,7 @@ table.cmpT td.lab{color:#44515e}
 <path class="dashmove" d="M180 76v18" stroke="var(--org)" stroke-width="3"/>
 <path class="dashmove" d="M296 94V76" stroke="var(--red)" stroke-width="2.5"/>
 </g>
-<text x="290" y="89" text-anchor="end" class="s halo" fill="var(--red)">상태 표시만</text>
+<text x="290" y="89" text-anchor="end" class="s halo" fill="var(--red)">PLC엔 상태만</text>
 
 <rect x="14" y="168" width="332" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
 <text x="24" y="188" class="b halo">정션박스</text>
@@ -515,11 +571,6 @@ table.cmpT td.lab{color:#44515e}
 <text x="180" y="506" text-anchor="middle" class="m">점선이 오르내려요 — 값을 받고, 명령도 내려보내요</text>
 <text x="180" y="528" text-anchor="middle" class="b" fill="var(--pur)">게이트웨이에서 PLC까지, 굵은 한 가닥에 다 실려요</text>
 </svg>
-<div class="seg" role="group" aria-label="연결 방식 보기">
-<button id="iasAll" class="on">둘 다 보기</button>
-<button id="iasHw">하드와이어만</button>
-<button id="iasCm">통신만</button>
-</div>
 <div class="state" id="iasState">발전기·주기관·압축기·보일러 값이 게이트웨이에 모여 한 선으로 PLC에 가요.</div>
 <div class="chan" id="iasChan">
 <span>발전기 전압·주파수</span><span>주기관 회전수</span><span>압축기 토출압력</span><span>보일러 수위</span><span>알람 코드</span><span>… 수십 개</span>
@@ -537,15 +588,15 @@ table.cmpT td.lab{color:#44515e}
 
 <!-- ③ 하드와이어 -->
 <section class="page card">
-<h2>③ 하드와이어 <span class="full">Hardwired</span><span class="en">신호마다 전선 한 쌍이 직접 연결되는 방식</span></h2>
+<h2>③ 하드와이어 <span class="full">Hardwired</span><span class="en">신호마다 전선이 직접 연결되는 방식</span></h2>
 <p class="lead">2선식 루프에서는 전원과 신호가 같은 두 가닥으로 오가요.</p>
 <svg viewBox="0 0 360 348" role="img" aria-label="2선식 4-20mA 루프 그림">
 <!-- PLC / IAS behind AI card -->
 <rect x="118" y="6" width="228" height="46" rx="9" fill="var(--coil)" stroke="var(--fg)" stroke-width="2.5"/>
-<text x="232" y="27" text-anchor="middle" class="b" fill="#222">IAS 컨트롤러 (PLC) → HMI 화면</text>
-<text x="232" y="44" text-anchor="middle" class="s" fill="#444">AI 카드 뒤에서 판단하고, 화면에 보여줘요</text>
-<path class="dashmove" d="M294 104V52" stroke="var(--blue)" stroke-width="3.5" fill="none"/>
-<text x="286" y="82" text-anchor="end" class="s b halo" fill="var(--blue)">내부 버스</text>
+<text x="232" y="27" text-anchor="middle" class="b" fill="#222">dPSC 컨트롤러 (PLC) → HMI 화면</text>
+<text x="232" y="44" text-anchor="middle" class="s" fill="#444">모듈 값을 CAN Bus로 받아 판단해요</text>
+<path class="dashmove" d="M294 104V52" stroke="var(--pur)" stroke-width="6" fill="none"/>
+<text x="286" y="82" text-anchor="end" class="s b halo" fill="var(--pur)">CAN Bus</text>
 
 <!-- TT: round head housing like temperature series -->
 <circle cx="57" cy="128" r="37" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
@@ -557,7 +608,7 @@ table.cmpT td.lab{color:#44515e}
 <path d="M50 165v18M64 165v18M46 183h22" stroke="var(--fg)" stroke-width="2.5"/>
 <path d="M57 183v34" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
 <rect x="10" y="202" width="94" height="30" rx="6" fill="#dceeff" stroke="var(--blue)" stroke-width="1.5"/>
-<path d="M18 217h22M40 211l9 6-9 6M66 217h30M96 211l-9 6 9 6" stroke="var(--blue)" stroke-width="2" fill="none" transform="translate(-14 0)"/>
+<path d="M16 217h24M34 211l9 6-9 6M62 217h24M80 211l9 6-9 6" stroke="var(--blue)" stroke-width="2.5" fill="none"/>
 <text x="57" y="250" text-anchor="middle" class="m s">써모웰이 배관 속에 꽂혀 있어요</text>
 <text x="57" y="84" text-anchor="middle" class="m s">현장 트랜스미터</text>
 
@@ -565,12 +616,16 @@ table.cmpT td.lab{color:#44515e}
 <text x="171" y="132" text-anchor="middle" class="b">정션박스</text>
 <text x="171" y="150" text-anchor="middle" class="m s">Junction Box</text>
 
-<rect x="242" y="104" width="104" height="104" rx="10" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>
-<text x="294" y="128" text-anchor="middle" class="b">AI 카드</text>
-<text x="294" y="145" text-anchor="middle" class="m s">현장 판넬 안</text>
-<rect x="266" y="154" width="56" height="20" rx="4" fill="none" stroke="var(--fg)" stroke-width="2"/>
-<text x="294" y="168" text-anchor="middle" class="b s">250Ω</text>
-<text id="hwVolt" x="294" y="192" text-anchor="middle" fill="var(--blue)" class="b">3.00V</text>
+<rect x="242" y="104" width="104" height="104" rx="6" fill="#e9dfc8" stroke="#8a7a52" stroke-width="2"/>
+<rect x="242" y="104" width="104" height="26" fill="#222"/>
+<text x="250" y="122" class="b" fill="#fff">RAi-16</text>
+<circle cx="336" cy="117" r="4" fill="#58b368"/>
+<text x="250" y="144" class="s b" fill="#222">16 ANALOG INPUT</text>
+<text x="250" y="158" class="s" fill="#444">AI 모듈 · 현장 판넬 안</text>
+<rect x="250" y="163" width="46" height="18" rx="4" fill="none" stroke="#222" stroke-width="2"/>
+<text x="273" y="176" text-anchor="middle" class="b s" fill="#222">250Ω</text>
+<text id="hwVolt" x="330" y="176" text-anchor="end" fill="var(--blue)" class="b s">3.00V</text>
+<rect x="250" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="262" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="274" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="286" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="298" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="310" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="322" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/><rect x="334" y="188" width="10" height="14" fill="#2e9e5b" stroke="#14532d"/>
 
 <g id="hwWires">
 <path class="dashmove" d="M94 118h46M202 118h40" stroke="var(--red)" stroke-width="3" fill="none"/>
@@ -588,7 +643,7 @@ table.cmpT td.lab{color:#44515e}
 <path d="M156 208h30M162 215h18M168 222h6" stroke="var(--line)" stroke-width="2.5"/>
 <text x="171" y="240" text-anchor="middle" class="m s">Screen 차폐는 한쪽 끝만 어스</text>
 <text x="294" y="232" text-anchor="middle" class="m s">전류를 전압으로 읽어</text>
-<text x="180" y="292" text-anchor="middle" class="m">TT → 정션박스 → AI 카드 → PLC → HMI, 이게 전체 흐름이에요</text>
+<text x="180" y="292" text-anchor="middle" class="m">TT → 정션박스 → RAi-16 모듈 → CAN Bus → dPSC → HMI</text>
 <text x="180" y="314" text-anchor="middle" class="m">신호가 4개면 케이블도 4쌍, AI 채널도 4개</text>
 <text x="180" y="334" text-anchor="middle" class="m">대신 하나가 끊겨도 나머지는 살아 있어</text>
 </svg>
@@ -596,12 +651,20 @@ table.cmpT td.lab{color:#44515e}
 <input id="hwTemp" type="range" min="0" max="100" value="60"></div>
 <div class="btnRow"><button id="hwBreakBtn">전선 단선시켜 보기</button></div>
 <div class="state" id="hwState"></div>
+<h3 style="margin:14px 0 2px;white-space:nowrap">I/O <span style="font-size:13px;color:var(--mut)">= Input / Output = 들어오고 나가는 신호</span></h3>
+<div class="ioGrid">
+<div><b>AI</b> <span class="en2">Analog Input</span><br>아날로그 입력 · 4–20mA</div>
+<div><b>DI</b> <span class="en2">Digital Input</span><br>디지털 입력 · 접점 상태</div>
+<div><b>AO</b> <span class="en2">Analog Output</span><br>아날로그 출력 · 밸브 개도</div>
+<div><b>DO</b> <span class="en2">Digital Output</span><br>디지털 출력 · 기동·정지</div>
+</div>
+<p class="note">채널 하나하나 현장부터 화면까지 끝까지 확인하는 검사를 현장에서는 <b>I/O 검사 (I/O Test)</b>라고 불러요. 실제 콩스버그 모듈 이름은 <b>RAi-16 · RDi-32 · RDo-16 · RAo-8</b>이고, 모듈과 컨트롤러 사이는 CAN Bus로 연결돼요. 하드와이어 신호도 판넬 안에서는 통신으로 모이는 거예요.</p>
 <details><summary>자세히 보기</summary>
-<p><b>루프 전원 (Loop Powered):</b> 트랜스미터는 따로 전원을 받지 않아. AI 카드 쪽 24VDC가 +선으로 가고, 트랜스미터가 측정값에 맞춰 전류를 4–20mA로 조절해서 돌려보내. 전원과 신호가 같은 두 가닥인 이유야.</p>
-<p><b>250Ω 저항:</b> AI 카드는 전류를 직접 못 읽어서, 250Ω 양단 전압(1–5V)으로 바꿔 읽어. 멀티미터로 재면 이 전압이 보여. 4mA×250Ω=1V, 20mA×250Ω=5V.</p>
+<p><b>루프 전원 (Loop Powered):</b> 트랜스미터는 따로 전원을 받지 않아. AI 모듈 쪽 24VDC가 +선으로 가고, 트랜스미터가 측정값에 맞춰 전류를 4–20mA로 조절해서 돌려보내. 전원과 신호가 같은 두 가닥인 이유야.</p>
+<p><b>250Ω 저항:</b> AI 모듈은 전류를 직접 못 읽어서, 250Ω 양단 전압(1–5V)으로 바꿔 읽어. 멀티미터로 재면 이 전압이 보여. 4mA×250Ω=1V, 20mA×250Ω=5V.</p>
 <p><b>단선이면 0mA:</b> 4mA가 "측정값 0"이고 0mA는 "선 끊김"이라 구분돼. 이게 0부터 시작하지 않는 이유(라이브 제로 Live Zero)야.</p>
 <p>DI는 접점 한 쌍, DO는 릴레이 접점 한 쌍, AO는 나가는 4–20mA 한 쌍. 전부 신호마다 전선이 붙는 게 하드와이어야.</p>
-<p><b>루프테스트 (Loop Test):</b> 현장에서 넣은 값이 판넬을 거쳐 화면 숫자까지 맞게 오는지 끝까지 확인하는 시험이야. 트랜스미터 범위와 IAS 설정 범위(스케일링 Scaling)가 다르면, mA가 맞아도 화면 숫자가 틀어져.</p>
+<p><b>루프테스트 (Loop Test) = I/O 검사:</b> 현장에서 넣은 값이 판넬을 거쳐 화면 숫자까지 맞게 오는지 끝까지 확인하는 시험이야. 트랜스미터 범위와 IAS 설정 범위(스케일링 Scaling)가 다르면, mA가 맞아도 화면 숫자가 틀어져.</p>
 </details>
 </section>
 
@@ -696,13 +759,13 @@ table.cmpT td.lab{color:#44515e}
 <path class="dashmove" d="M52 110V102H152V94" stroke="var(--blue)" stroke-width="3" fill="none"/>
 <path class="dashmove" d="M244 110V102H208V94" stroke="var(--pur)" stroke-width="3" fill="none"/>
 <rect x="20" y="110" width="64" height="26" rx="6" fill="var(--panel)" stroke="var(--blue)" stroke-width="2"/>
-<text x="52" y="127" text-anchor="middle" class="b s" fill="var(--blue)">AI 카드</text>
+<text x="52" y="127" text-anchor="middle" class="b s" fill="var(--blue)">RAi-16</text>
 <rect x="208" y="110" width="72" height="26" rx="6" fill="var(--panel)" stroke="var(--pur)" stroke-width="2"/>
 <text id="cmCardName" x="244" y="127" text-anchor="middle" class="b s" fill="var(--pur)">RS-485 카드</text>
 <path class="dashmove" d="M180 64V52" stroke="var(--fg)" stroke-width="3" fill="none"/>
 <rect x="128" y="64" width="104" height="30" rx="7" fill="var(--coil)" stroke="var(--fg)" stroke-width="2"/>
 <text x="180" y="83" text-anchor="middle" class="b" fill="#222">PLC · 판단</text>
-<text x="180" y="350" text-anchor="middle" class="m" id="cmFoot1">하드와이어는 센서마다 케이블 한 쌍</text>
+<text x="180" y="350" text-anchor="middle" class="m" id="cmFoot1">하드와이어는 센서마다 케이블 하나씩</text>
 <text x="180" y="370" text-anchor="middle" class="m" id="cmFoot2">통신은 굵은 한 가닥에 여러 값을 주소로 나눠 실어요</text>
 <text x="180" y="390" text-anchor="middle" class="b" id="cmPoll">Master → ID 1 온도 레지스터 요청</text>
 </g>
@@ -758,7 +821,7 @@ table.cmpT td.lab{color:#44515e}
 <text x="245" y="117" text-anchor="middle" class="b s halo" fill="var(--red)">하드와이어</text>
 <text x="180" y="146" text-anchor="middle" class="b s halo">통신이 죽어도 기관 보호는 살아 있음</text>
 </g>
-<rect x="105" y="4" width="150" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<rect x="70" y="4" width="220" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
 <text x="180" y="26" text-anchor="middle" class="b">IAS 화면 (ECR)</text>
 <rect x="55" y="164" width="250" height="32" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
 <text x="180" y="185" text-anchor="middle" class="b">기관실 장비 · 신호 500개</text>
@@ -802,15 +865,25 @@ table.cmpT td.lab{color:#44515e}
 </svg>
 <div class="ctl"><label><span id="alCtlName">윤활유 압력 LO Pressure</span> <b id="alValLab">4.0 bar</b></label>
 <input id="alVal" type="range" min="0" max="60" value="40"></div>
-<div class="lamps">
-<div class="lamp" id="lampOk">정상<small>Normal</small></div>
-<div class="lamp" id="lampAl">알람<small id="lampAlSub">L · Low Alarm</small></div>
-<div class="lamp" id="lampSd">셧다운<small id="lampSdSub">LL · Shutdown</small></div>
+<div class="hmi">
+<div class="hmiTop"><span class="os">OS</span><span>Command control</span><span class="alPill" id="alPill">⚠ Alarm</span><span class="clk" id="alClock">--:--:--</span></div>
+<div class="hmiBody">
+<div class="hmiNav"><div>Home</div><div id="navAl">Active alarms</div><div class="act">ME overview</div><div>GE overview</div><div>Trend</div></div>
+<div class="hmiMain">
+<div class="mimic"><div>주기관 Main Engine</div><div class="eng" id="alEng">ME</div><b id="alMimicVal">4.0 bar</b><div id="alMimicName">윤활유 압력</div></div>
+<div class="pop hide" id="alPop">
+<div class="popT" id="alPopT"><span id="alPopTitle">Fault alarm</span><span>✕</span></div>
+<ul id="alPopList"></ul>
+<div class="btns"><button id="alAck">Ack.</button><button id="alReset">Reset</button></div>
+</div>
+</div>
+</div>
 </div>
 <div class="state" id="alState"></div>
 <details><summary>자세히 보기</summary>
 <p><b>왜 단계가 나뉘나:</b> 알람(L·H)은 "지금 조치하면 살릴 수 있다"는 신호라 사람에게 시간을 줘. 셧다운(LL·HH)은 "더 가면 기계가 망가진다"는 선이라, 사람이 없어도 자동으로 슬로다운·정지시켜.</p>
 <p><b>시간 지연 (Time Delay):</b> 파도나 부하 변동으로 값이 순간 튀었다 돌아오는 것까지 셧다운하면 안 돼서, 설정값을 일정 시간 넘을 때만 동작하게 해.</p>
+<p><b>확인 ACK와 리셋 RESET:</b> ACK = Acknowledge = 알람을 봤다는 확인이야. 깜빡임만 멈추고 알람은 남아 있어. 트립은 래치(Latch)라서 값이 회복돼도 저절로 안 풀리고, 원인을 확인한 뒤 RESET을 눌러야 풀려. 아직 트립 구간이면 리셋도 안 먹어.</p>
 <p><b>데드밴드 (Deadband):</b> 알람이 켜진 값보다 조금 더 회복돼야 꺼져. 경계에서 켜졌다 꺼졌다 반복하는 채터링(Chattering)을 막아.</p>
 <div class="keyPoint"><p>⭐ <b>셧다운 센서는 따로 있어:</b> 감시용 PT·TT와 별도로 스위치(PS·TS)가 <u>통신을 거치지 않고 하드와이어로</u> 안전 회로에 직접 연결돼. <u>IAS 화면이 죽어도 셧다운은 동작해야</u> 하거든. 화면에 값이 보인다고 보호까지 되는 게 아니야.</p></div>
 <p>알람을 끄거나 우회(Inhibit·Bypass)한 채로 두면 보호가 사라져. 우회는 기록하고, 끝나면 반드시 되돌리는 게 원칙이야.</p>
@@ -826,7 +899,7 @@ table.cmpT td.lab{color:#44515e}
 <div><b>AMS</b> = Alarm and Monitoring System <span>= 알람·감시 시스템, 현장에서는 제어 포함해도 통상 이렇게 부름</span></div>
 <div><b>ECR</b> = Engine Control Room <span>= 기관제어실</span></div>
 <div><b>HMI</b> = Human-Machine Interface <span>= 사람이 보고 조작하는 운전 화면</span></div>
-<div><b>I/O</b> = Input / Output <span>= 신호가 들어오고 나가는 카드</span></div>
+<div><b>I/O</b> = Input / Output <span>= 신호가 들어오고 나가는 모듈</span></div>
 <div><b>PLC</b> = Programmable Logic Controller <span>= 로직을 실행해 판단하고 출력을 내는 제어 장치</span></div>
 <div><b>UMS</b> = Unattended Machinery Space <span>= 무인 기관실 운전</span></div>
 <div><b>RTU</b> = Remote Terminal Unit <span>= Modbus RTU의 RTU, 현장 단말 방식</span></div>
@@ -842,7 +915,7 @@ table.cmpT td.lab{color:#44515e}
 </main>
 <div class="pager"><div class="pagerIn">
 <button id="prevBtn">◀ 이전</button>
-<span class="pos" id="pagePos">1 / 7</span>
+<span class="pos" id="pagePos">1 / 6</span>
 <button id="nextBtn">다음 ▶</button>
 </div></div>
 
@@ -870,7 +943,7 @@ function iasMode(m){
   $('iasHw').classList.toggle('on',m==='hw');
   $('iasCm').classList.toggle('on',m==='cm');
   $('iasState').textContent=
-    m==='hw'?'주기관에 붙은 계기마다 전선 한 쌍씩, 정션박스를 거쳐 판넬로 가요. 셧다운 접점선은 세이프티로 직접 가요.':
+    m==='hw'?'주기관에 붙은 계기마다 전선 하나씩, 정션박스를 거쳐 판넬로 가요. 셧다운 접점선은 세이프티로 직접 가요.':
     m==='cm'?'발전기·주기관·압축기·보일러가 각자 케이블로 게이트웨이 입력 단자에 꽂히고, 거기서 한 선으로 PLC에 가요.':
     '발전기·주기관·압축기·보일러 케이블 4가닥이 모여 한 가닥으로 게이트웨이에 가요.';
 }
@@ -987,7 +1060,7 @@ function cmSetMode(m){cmMode=m;pollStep=0;
     $('cmBusLab').textContent='CAN-H/L 한 쌍 · 양끝 120Ω';$('cmCardName').textContent='CAN 카드';
     $('cmFaultDup').textContent='ID 중복';$('cmFaultOne').textContent='노드 A 고장';
   }
-  $('cmFoot1').textContent='하드와이어는 센서마다 케이블 한 쌍';
+  $('cmFoot1').textContent='하드와이어는 센서마다 케이블 하나씩';
   $('cmFoot2').textContent=m==='modbus'?'통신은 굵은 한 가닥에 여러 값을 주소로 나눠 실어요':'통신은 CAN-H/L 두 가닥을 같이 쓰고 메시지 ID로 구분해';
   $('cmPoll').textContent=pollMsgs[m][0];pollStep=1;
   cmUpdate(true);}
@@ -1039,7 +1112,7 @@ cmUpdate(true);
 })();
 
 /* ⑤ 알람·셧다운 */
-let alMode='press';
+let alMode='press',alStage=0,alAcked=false,alLatched=false,alPopClosed=false;
 function alUpdate(){
   const raw=+$('alVal').value;
   let stage;
@@ -1062,11 +1135,45 @@ function alUpdate(){
       :stage===1?'<span class="warn">H 고온 알람 — 냉각수 펌프·쿨러·밸브를 확인해요.</span>'
       :'<span class="good">정상 운전 — 온도가 안정적이에요.</span>';
   }
-  $('lampOk').className='lamp'+(stage===0?' on-ok':'');
-  $('lampAl').className='lamp'+(stage===1?' on-al':'');
-  $('lampSd').className='lamp'+(stage===2?' on-sd':'');
+  if(stage>alStage){alAcked=false;alPopClosed=false;}
+  if(stage===0&&!alLatched)alPopClosed=false;
+  if(stage===2&&!alLatched){alLatched=true;alAcked=false;
+    $('alClock').textContent=new Date().toTimeString().slice(0,8);}
+  if(stage===1&&alStage===0)$('alClock').textContent=new Date().toTimeString().slice(0,8);
+  alStage=stage;
+  const press=alMode==='press';
+  const tag=press?(stage===2||alLatched?'PSLL-102':'PAL-101'):(stage===2||alLatched?'TASHH-202':'TAH-201');
+  const name=press?'윤활유 압력':'냉각수 온도';
+  const val=press?(raw/10).toFixed(1)+' bar':(40+raw)+' ℃';
+  $('alMimicVal').textContent=val;
+  $('alMimicName').textContent=name;
+  $('alEng').className='eng'+(alLatched||stage===2?' trip':stage===1?' al':'');
+  const active=alLatched||stage>0;
+  $('alPill').className='alPill'+(active?(alAcked?' acked':' on'):'');
+  $('navAl').className=active?'act':'';
+  const pop=$('alPop');
+  pop.className='pop'+(active&&!alPopClosed?'':' hide');
+  if(active){
+    const trip=alLatched||stage===2;
+    $('alPopT').className='popT'+(trip?' trip':'')+(alAcked?' acked':'');
+    $('alPopTitle').textContent=tag+' '+(trip?'TRIP':'Alarm');
+    const items=press?['펌프 고장 Pump failure','필터 막힘 Filter clogged',(trip?'윤활유 압력 저저 LL':'윤활유 압력 저하 L')]
+                     :['펌프 고장 Pump failure','쿨러 오염 Cooler fouling',(trip?'냉각수 온도 고고 HH':'냉각수 온도 상승 H')];
+    $('alPopList').innerHTML=items.map((t,i)=>'<li class="'+(i===2?'hit':'')+'">'+(i===2?'🅰 ':'☐ ')+t+'</li>').join('')
+      +'<li style="color:#333;font-weight:800">'+name+' '+val+' · '+(alLatched&&stage<2?'값 회복 · Reset 대기':alAcked?'ACK · 확인됨':'UNACK · 미확인')+'</li>';
+  }
 }
-function alSetMode(m){alMode=m;
+$('alPill').onclick=()=>{if(alPopClosed){alPopClosed=false;alUpdate();}};
+$('alAck').onclick=()=>{alAcked=true;alUpdate();};
+$('alReset').onclick=()=>{
+  if(alLatched&&alStage<2){alLatched=false;alAcked=false;alUpdate();
+    $('alState').innerHTML='<span class="good">리셋 완료 — 트립 래치가 풀렸어요. 원인 확인 후 재기동해요.</span>';}
+  else if(alLatched){
+    $('alState').innerHTML='<span class="warn">아직 트립 구간이라 리셋이 안 돼요. 먼저 값을 회복시켜야 해요.</span>';}
+  else if(alStage===1){alAcked=true;alPopClosed=true;alUpdate();
+    $('alState').innerHTML='<span class="warn">알람 창은 닫았어요. 위에 Alarm 표시가 남아 있는 동안은 알람이 아직 살아 있어요.</span>';}
+};
+function alSetMode(m){alMode=m;alStage=0;alAcked=false;alLatched=false;alPopClosed=false;
   $('alPress').classList.toggle('on',m==='press');
   $('alTemp').classList.toggle('on',m==='temp');
   if(m==='press'){
@@ -1079,7 +1186,6 @@ function alSetMode(m){alMode=m;
     $('alLab1').setAttribute('x',44);$('alLab1').textContent='LL 1.2';
     $('alLab2').setAttribute('x',95);$('alLab2').textContent='L 1.8';
     $('alLab3').setAttribute('x',231);$('alLab3').textContent='정상 운전';
-    $('lampAlSub').textContent='L · Low Alarm';$('lampSdSub').textContent='LL · Shutdown';
   }else{
     $('alLead').textContent='냉각수 온도가 오르면 반대 방향으로 같은 단계가 있어요.';
     $('alCtlName').textContent='자켓 냉각수 온도 JW Temperature';
@@ -1090,7 +1196,6 @@ function alSetMode(m){alMode=m;
     $('alLab3').setAttribute('x',141);$('alLab3').textContent='정상 운전';
     $('alLab2').setAttribute('x',285);$('alLab2').textContent='H 88℃';
     $('alLab1').setAttribute('x',331);$('alLab1').textContent='HH 95℃';
-    $('lampAlSub').textContent='H · High Alarm';$('lampSdSub').textContent='HH · Shutdown';
   }
   alUpdate();}
 $('alPress').onclick=()=>alSetMode('press');
