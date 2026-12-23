@@ -312,21 +312,21 @@ table.cmpT td.lab{color:#44515e}
 <g class="lnk cm"><path class="dashmove" d="M308 194v-8h-38v-10" stroke="var(--pur)" stroke-width="4" fill="none"/></g>
 
 <!-- field instruments -->
-<g><rect x="10" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<circle cx="50" cy="362" r="13" fill="none" stroke="var(--fg)" stroke-width="2"/>
-<path d="M50 362l8-8" stroke="var(--red)" stroke-width="2.5"/>
-<text x="50" y="392" text-anchor="middle" class="b">PT</text>
-<text x="50" y="405" text-anchor="middle" class="m s">주기관 윤활유</text></g>
-<g><rect x="96" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
-<path d="M136 348v18" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
-<circle cx="136" cy="370" r="6" fill="var(--red)"/>
-<text x="136" y="392" text-anchor="middle" class="b">TT</text>
-<text x="136" y="405" text-anchor="middle" class="m s">주기관 냉각수</text></g>
-<g><rect x="182" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>
-<path d="M202 368h16M234 368h12" stroke="var(--fg)" stroke-width="2.5"/>
-<path d="M218 368l14-12" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
-<text x="222" y="392" text-anchor="middle" class="b">PS · TS</text>
-<text x="222" y="405" text-anchor="middle" class="s" fill="var(--red)">주기관 셧다운</text></g>
+<g><ellipse cx="50" cy="374" rx="40" ry="36" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<circle cx="50" cy="358" r="12" fill="none" stroke="var(--fg)" stroke-width="2"/>
+<path d="M50 358l8-8" stroke="var(--red)" stroke-width="2.5"/>
+<text x="50" y="386" text-anchor="middle" class="b">PT</text>
+<text x="50" y="400" text-anchor="middle" class="m s">주기관 윤활유</text></g>
+<g><ellipse cx="136" cy="374" rx="40" ry="36" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<path d="M136 346v16" stroke="var(--red)" stroke-width="4" stroke-linecap="round"/>
+<circle cx="136" cy="366" r="6" fill="var(--red)"/>
+<text x="136" y="386" text-anchor="middle" class="b">TT</text>
+<text x="136" y="400" text-anchor="middle" class="m s">주기관 냉각수</text></g>
+<g><ellipse cx="222" cy="374" rx="40" ry="36" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>
+<path d="M202 362h16M234 362h12" stroke="var(--fg)" stroke-width="2.5"/>
+<path d="M218 362l14-12" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/>
+<text x="222" y="386" text-anchor="middle" class="b">PS · TS</text>
+<text x="222" y="400" text-anchor="middle" class="s" fill="var(--red)">주기관 셧다운</text></g>
 <g><rect x="268" y="338" width="80" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
 <path d="M297 350a11 10 0 0 1 22 0Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/><path d="M308 350V372" stroke="var(--fg)" stroke-width="2.5"/><path d="M294 364v16l14-8Z M322 364v16l-14-8Z" fill="var(--panel)" stroke="var(--fg)" stroke-width="2.5"/>
 <text x="308" y="392" text-anchor="middle" class="b">출력 기기</text>
@@ -904,8 +904,8 @@ table.cmpT td.lab{color:#44515e}
 <div><b>UMS</b> = Unattended Machinery Space <span>= 무인 기관실 운전</span></div>
 <div><b>RTU</b> = Remote Terminal Unit <span>= Modbus RTU의 RTU, 현장 단말 방식</span></div>
 <div><b>CAN</b> = Controller Area Network <span>= 메시지 ID로 우선순위를 정하는 통신망</span></div>
-<div><b>L · LL</b> = Low · Low-Low <span>= 저알람 · 저저 셧다운 단계</span></div>
-<div><b>H · HH</b> = High · High-High <span>= 고알람 · 고고 셧다운 단계</span></div>
+<div><b>L · LL</b> = Low · Low-Low <span>= 저알람 · 셧다운 단계</span></div>
+<div><b>H · HH</b> = High · High-High <span>= 고알람 · 셧다운 단계</span></div>
 </div>
 <details><summary>자세히 보기</summary>
 <p>DI·DO·AI·AO와 4–20mA 기본은 공통기초 편에 있어. 이번 편은 그 신호들이 어디를 거쳐 중앙까지 가는지, 전선 방식과 통신 방식이 어떻게 다른지가 주제야.</p>
@@ -1157,8 +1157,8 @@ function alUpdate(){
     const trip=alLatched||stage===2;
     $('alPopT').className='popT'+(trip?' trip':'')+(alAcked?' acked':'');
     $('alPopTitle').textContent=tag+' '+(trip?'TRIP':'Alarm');
-    const items=press?['펌프 고장 Pump failure','필터 막힘 Filter clogged',(trip?'윤활유 압력 저저 LL':'윤활유 압력 저하 L')]
-                     :['펌프 고장 Pump failure','쿨러 오염 Cooler fouling',(trip?'냉각수 온도 고고 HH':'냉각수 온도 상승 H')];
+    const items=press?['펌프 고장 Pump failure','필터 막힘 Filter clogged',(trip?'윤활유 압력 LL':'윤활유 압력 저하 L')]
+                     :['펌프 고장 Pump failure','쿨러 오염 Cooler fouling',(trip?'냉각수 온도 HH':'냉각수 온도 상승 H')];
     $('alPopList').innerHTML=items.map((t,i)=>'<li class="'+(i===2?'hit':'')+'">'+(i===2?'🅰 ':'☐ ')+t+'</li>').join('')
       +'<li style="color:#333;font-weight:800">'+name+' '+val+' · '+(alLatched&&stage<2?'값 회복 · Reset 대기':alAcked?'ACK · 확인됨':'UNACK · 미확인')+'</li>';
   }
