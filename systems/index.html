@@ -1,31 +1,145 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ship Systems</title>
-<style>
-:root{color-scheme:light dark}
-body{font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;margin:0;padding:20px 16px 40px;background:#f4f1ea;color:#1d2733}
-@media(prefers-color-scheme:dark){body{background:#14181d;color:#eef2f5}}
-h1{font-size:30px;margin:0 0 4px}
-.sub{opacity:.7;margin:0 0 20px}
-.grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:760px;margin:0 auto}
-@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
-a.card{display:block;text-decoration:none;color:inherit;background:#fff;border:2px solid #1d2733;border-radius:14px;padding:16px 18px}
-@media(prefers-color-scheme:dark){a.card{background:#1e242c;border-color:#8aa5b1}}
-a.card b{font-size:21px;display:block;margin-bottom:4px}
-a.card span{opacity:.75;font-size:15px}
-.wrap{max-width:760px;margin:0 auto}
-</style></head><body><div class="wrap">
-<h1>Ship Systems</h1>
-<p class="sub">Ship Systems · 목적 → 위치 → P&amp;ID 순서로 봅니다</p>
-<div class="grid">
-<a class="card" href="cooling.html"><b>Cooling System</b><span>Central Cooling · HT → LT → 바다로 열을 버립니다</span></a>
-<a class="card" href="lube-oil.html"><b>Lube Oil System</b><span>Lube Oil · 섬프 → 펌프 → 쿨러 → 필터 → 베어링</span></a>
-<a class="card" href="fuel-oil.html"><b>Fuel Oil System</b><span>Fuel Oil · 청정 라인과 공급 라인, 점도 제어</span></a>
-<a class="card" href="compressed-air.html"><b>Compressed Air System</b><span>Compressed Air · 30kg 시동, 7kg 컨트롤, 10 bar 워킹</span></a>
-<a class="card" href="fresh-water.html"><b>Fresh Water System</b><span>Fresh Water · 조수기와 하이드로포어</span></a>
-<a class="card" href="steam-boiler.html"><b>Steam Boiler System</b><span>Steam Boiler · 급수와 수위 트립</span></a>
-<a class="card" href="bilge.html"><b>Bilge System</b><span>Bilge · OWS와 15ppm 배출 기준</span></a>
-<a class="card" href="ballast.html"><b>Ballast System</b><span>Ballast · BWTS 소독과 중화</span></a>
-<a class="card" href="fire.html"><b>Fire System</b><span>Fire · 파이어 메인와 비상 펌프</span></a>
-</div></div></body></html>
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ship Systems</title><style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    background:#0e1622; color:#eaf2fb;
+    min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding: calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+    word-break: keep-all;
+  }
+  header { text-align:center; margin: 10px 0 22px; }
+  h1 { font-size:28px; font-weight:800; line-height:1.25; letter-spacing:-.5px; }
+  .sub { margin-top:6px; font-size:13px; color:#8fb3d9; letter-spacing:.4px; }
+  .desc { margin-top:12px; font-size:15px; color:#b9cfe4; line-height:1.5; }
+  main { display:flex; flex-direction:column; gap:14px; flex:1; justify-content:center; max-width:520px; width:100%; margin:0 auto; }
+  .card {
+    display:block; text-decoration:none; color:inherit;
+    background:linear-gradient(160deg,#1a2c44,#132238);
+    border:1px solid #2b4a73; border-radius:18px;
+    padding:20px 20px 18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .card:active { transform:scale(.985); }
+  .card .tag { font-size:12px; font-weight:700; color:#5ec8e6; letter-spacing:1.5px; }
+  .card .title { margin-top:6px; font-size:23px; font-weight:800; line-height:1.3; }
+  .card .title .abbr { color:#ffd166; white-space:nowrap; }
+  .card .eng { margin-top:3px; font-size:12.5px; color:#8fb3d9; }
+  .card .what { margin-top:9px; font-size:14.5px; color:#c7d9ec; line-height:1.5; }
+  .card .go { margin-top:12px; font-size:15px; font-weight:700; color:#5ec8e6; }
+  .card.disabled {
+    background:#131e2e; border-color:#22344d; box-shadow:none;
+    opacity:.55; pointer-events:none;
+  }
+  .card.disabled .tag { color:#7d93ad; }
+  .card.disabled .title .abbr { color:#a8bccd; }
+  .card.disabled .go { color:#7d93ad; }
+  .card { display:flex; gap:14px; align-items:flex-start; }
+  .cardIcon { flex:0 0 46px; width:46px; height:46px; border-radius:13px;
+    background:rgba(94,200,230,.12); border:1px solid rgba(94,200,230,.35);
+    display:flex; align-items:center; justify-content:center; color:#5ec8e6; }
+  .cardIcon svg { width:26px; height:26px; }
+  .cardBody { flex:1; min-width:0; }
+  footer { text-align:center; margin-top:22px; font-size:12.5px; color:#6d87a3; line-height:1.6; }
+</style></head><body>
+<header><h1>Ship Systems</h1>
+<div class="sub">선박 시스템 교육</div>
+<p class="desc">목적 → 위치 → P&amp;ID 순서로<br>시스템 전체 흐름을 보는 교육 자료</p></header>
+<!-- Icons: Lucide (ISC License), via better-icons / Iconify -->
+<main>
+  <a class="card" href="cooling.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">COOLING</div>
+    <div class="title">Cooling System</div>
+    <div class="eng">Central Cooling · HT · LT</div>
+    <p class="what">기관 열을 HT에서 LT로, 센트럴 쿨러에서 바다로 버립니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="lube-oil.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11z"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">LUBE OIL</div>
+    <div class="title">Lube Oil System</div>
+    <div class="eng">LO · PSL · PSLL</div>
+    <p class="what">섬프에서 펌프·쿨러·필터를 거쳐 베어링으로 보냅니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="fuel-oil.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9l4 3v6a2 2 0 0 0 4 0V9l-3-3M8 7h4v4H8z"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">FUEL OIL</div>
+    <div class="title">Fuel Oil System</div>
+    <div class="eng">FO · Viscosity Control</div>
+    <p class="what">청정 라인과 공급 라인, 점도를 맞춰 기관으로 보냅니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="compressed-air.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h13a3 3 0 1 1-3 3M4 16h6a2.5 2.5 0 1 1-2.5 2.5"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">COMPRESSED AIR</div>
+    <div class="title">Compressed Air System</div>
+    <div class="eng">30kg · 7kg · 10 bar</div>
+    <p class="what">시동 공기를 저장하고 컨트롤·워킹 공기로 감압합니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="fresh-water.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3s5 5.5 5 9a5 5 0 1 1-10 0c0-3.5 5-9 5-9zM17 8s4 4.5 4 7.5a4 4 0 1 1-8 0c0-3 4-7.5 4-7.5z"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">FRESH WATER</div>
+    <div class="title">Fresh Water System</div>
+    <div class="eng">FWG · Hydrophore</div>
+    <p class="what">조수기로 만들고 하이드로포어로 공급합니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="steam-boiler.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18.3 12 3.5 3.5 0 0 1 17.5 18zM8 21h.01M12 21h.01M16 21h.01"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">STEAM BOILER</div>
+    <div class="title">Steam Boiler System</div>
+    <div class="eng">Feed Water · Level Trip</div>
+    <p class="what">급수를 넣고 스팀을 만들어 소비처로 보냅니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="bilge.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8q2.5 2 5 0t5 0t5 0t5 0M2 14q2.5 2 5 0t5 0t5 0t5 0M2 20q2.5 2 5 0t5 0t5 0t5 0"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">BILGE</div>
+    <div class="title">Bilge System</div>
+    <div class="eng">OWS · 15ppm</div>
+    <p class="what">빌지수를 유수분리해 15ppm 이하로 배출합니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="ballast.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l1.5 5h13L20 15M12 15V4M8 8h8M6 15h12"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">BALLAST</div>
+    <div class="title">Ballast System</div>
+    <div class="eng">BWTS · TRO</div>
+    <p class="what">바닷물을 넣고 빼서 자세를 맞추고, 소독·중화합니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+  <a class="card" href="fire.html">
+    <span class="cardIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.9 7-6.8 0-3-1.9-5.4-3.5-7.2C14 6.4 13 4.6 13 2c-3 2-5 4.6-5 7.5 0 1 .2 1.9.6 2.7C7.7 11.4 7 10.2 7 8.5 5.8 10 5 11.9 5 14c0 4.6 3.1 8 7 8z"/></svg></span>
+    <span class="cardBody">
+    <div class="tag">FIRE</div>
+    <div class="title">Fire System</div>
+    <div class="eng">Fire Main · Emergency Pump</div>
+    <p class="what">파이어 메인에 압력을 유지해 하이드런트로 보냅니다</p>
+    <div class="go">열어보기 →</div>
+    </span>
+  </a>
+</main>
+<footer>시스템을 골라 열어보세요</footer>
+</body></html>
