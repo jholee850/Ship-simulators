@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lube Oil System</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:10px 8px 40px}
+h1{font-size:21px;margin:0}h1 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+.lead{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.5}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:12px;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
+.bigchain{font-size:clamp(21px,6.2vw,30px);font-weight:800;line-height:1.35;margin:8px 0 2px}
+.bigchain .hl{background:var(--coil);color:#222;padding:0 6px;border-radius:6px}
+.pidwrap{background:#f7f5ef;border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:#1d2733;font-size:12px;font-weight:700}
+svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
+.pipe{fill:none;stroke:#33424f;stroke-width:3.2;stroke-linejoin:round}
+.flow{fill:none;stroke:var(--blue);stroke-width:6;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.flow.on{opacity:1;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
+.tag{cursor:pointer}.tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
+.tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
+.ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
+button.on{background:var(--coil);color:#222}
+.verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
+.verdict.bad{border-color:var(--red);background:#fdeceb;color:#7a1d14}
+@media(prefers-color-scheme:dark){.verdict.bad{background:#3a1d1a;color:#ffb4a8}}
+.note{font-size:13px;color:var(--mut);font-weight:600;margin-top:8px;line-height:1.55}
+.step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:none}
+.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;text-align:center;line-height:26px;font-size:14px}
+.step b{font-size:16px}.step p{margin:1px 0 0;font-size:14px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+th{border-top:none;font-size:12px;color:var(--mut)}
+details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;cursor:pointer}
+a{color:var(--blue);font-weight:700}
+@media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
+.tabs button{font-size:14px;padding:11px 0}
+.simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+</style></head>
+<body><main>
+<h1>Lube Oil System</h1>
+<nav class="tabs" id="tabs">
+  <button data-p="p1" class="on">① 목적</button>
+  <button data-p="p2">② 위치</button>
+  <button data-p="p3">③ P&amp;ID</button>
+  <button data-p="p4">④ 압력 보호</button>
+  <button data-p="p5">⑤ 약자</button>
+</nav>
+<style>.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:11px}
+@media(min-width:900px){.tabs button{font-size:14px}}
+.vlv{cursor:pointer}.vlv text{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:#f7f5ef;stroke-width:3px;stroke-linejoin:round}</style>
+<section class="page on" id="p1"><div class="card">
+  <p class="lead">섬프에서 밀어 베어링을 식히고 윤활한 뒤, 중력으로 돌아옵니다.</p>
+  <div class="bigchain" style="font-size:clamp(14px,4.4vw,29px);white-space:nowrap">섬프 → 펌프 → 쿨러 → 필터 → <span class="hl">베어링</span></div>
+  <p class="note"><b>LO</b> = Lubricating Oil = 윤활유. 베어링 사이에서 마찰을 줄이고 열을 가져갑니다.<br>
+  청정기는 옆 라인에서 계속 돌며 기름을 깨끗하게 유지합니다.</p>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 220" role="img" aria-label="윤활유 서비스 라인">
+    <path d="M40 160 L440 160 L440 92 L40 92 Z" fill="none" stroke="#33424f" stroke-width="3"/>
+    <path class="flow on" d="M40 160 L440 160 L440 92 L40 92 Z" style="stroke:#d99a16;stroke-width:6"/>
+    <rect x="24" y="140" width="70" height="44" fill="#f9dfae" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M28 168 q8 -6 16 0 q8 6 16 0 q8 -6 16 0" fill="none" stroke="#d99a16" stroke-width="3"/>
+    <text x="59" y="132" text-anchor="middle" font-size="12">섬프 탱크</text>
+    <circle cx="140" cy="160" r="22" class="sym"/><polygon points="131,149 131,171 151,160" fill="#2e9e5b"/>
+    <text x="140" y="202" text-anchor="middle" font-size="11">LO 펌프</text>
+    <rect x="196" y="134" width="62" height="52" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M208 134 L215 186 M224 134 L231 186 M240 134 L247 186" stroke="#2f7fe0" stroke-width="2.4"/>
+    <text x="227" y="126" text-anchor="middle" font-size="11">LO 쿨러</text>
+    <rect x="288" y="132" width="44" height="56" rx="10" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M296 144 L324 144 M296 160 L324 160 M296 176 L324 176" stroke="#8d99a6" stroke-width="2.4"/>
+    <text x="310" y="124" text-anchor="middle" font-size="11">전량 필터</text>
+    <rect x="376" y="66" width="80" height="52" fill="#f6c9a8" stroke="#1d2733" stroke-width="2.2"/>
+    <circle cx="398" cy="92" r="12" fill="#fff" stroke="#1d2733" stroke-width="2"/><circle cx="398" cy="92" r="4" fill="#1d2733"/>
+    <circle cx="434" cy="92" r="12" fill="#fff" stroke="#1d2733" stroke-width="2"/><circle cx="434" cy="92" r="4" fill="#1d2733"/>
+    <text x="416" y="58" text-anchor="middle" font-size="12">기관 베어링</text>
+    <text x="240" y="84" text-anchor="middle" font-size="11">중력으로 섬프 복귀</text>
+    <text x="310" y="212" text-anchor="middle" font-size="12">기관 입구 약 45°C · 출구 약 55~60°C</text>
+  </svg></div>
+  <label style="display:block;margin-top:8px;font-weight:700">필터 막힘 정도 <span id="clogVal">10%</span>
+    <input type="range" id="clogSlider" min="0" max="100" value="10" style="width:100%"></label>
+  <p class="note" id="clogTxt"></p>
+  <details><summary>자세히 보기</summary>
+    <p>서비스 라인과 별도로 청정기(Purifier)가 히터로 데운 기름을 원심분리해 섬프로 돌려보냅니다. 슬러지는 슬러지 탱크로 갑니다.</p>
+    <p>압력은 필터 뒤, 기관 입구에서 잽니다. 제한 요소 뒤에서 재야 실제 베어링 압력을 알 수 있기 때문입니다.</p>
+  </details>
+</div></section><section class="page" id="p2"><div class="card">
+  <p class="lead">섬프는 기관 아래 이중저, 펌프·쿨러·필터·청정기는 기관실입니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="윤활유 장비 선박 내 위치">
+    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+<rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
+<rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
+<path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
+<text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
+<g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
+<line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
+<text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
+    <rect x="64" y="164" width="110" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="119" y="182" text-anchor="middle">기관실</text>
+    <circle cx="88" cy="208" r="13" class="sym"/><polygon points="82,201 82,215 95,208" fill="#1d2733"/>
+    <text x="88" y="240" text-anchor="middle" font-size="9.5">펌프</text>
+    <rect x="112" y="194" width="30" height="30" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <path d="M118 194 L123 224 M128 194 L133 224" stroke="#2f7fe0" stroke-width="2"/>
+    <text x="127" y="240" text-anchor="middle" font-size="9.5">쿨러</text>
+    <rect x="150" y="192" width="18" height="34" rx="6" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <text x="159" y="240" text-anchor="middle" font-size="9.5">필터</text>
+    <rect x="196" y="196" width="52" height="42" fill="#f6c9a8" stroke="#1d2733" stroke-width="2"/>
+    <circle cx="214" cy="217" r="9" fill="#fff" stroke="#1d2733" stroke-width="2"/><circle cx="234" cy="217" r="9" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <text x="222" y="190" text-anchor="middle" font-size="10.5">주기관 베어링</text>
+    <rect x="196" y="238" width="52" height="22" fill="#f9dfae" stroke="#1d2733" stroke-width="2"/>
+    <text x="222" y="276" text-anchor="middle" font-size="11">섬프 탱크 (이중저)</text>
+    <path d="M222 238 L222 222" stroke="#d99a16" stroke-width="3"/>
+    <rect x="290" y="196" width="40" height="42" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <ellipse cx="310" cy="210" rx="13" ry="7" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <path d="M310 217 L310 232" stroke="#1d2733" stroke-width="2.4"/>
+    <text x="310" y="254" text-anchor="middle" font-size="10.5">청정기</text>
+    <path d="M248 248 L290 228" stroke="#d99a16" stroke-width="3" fill="none"/>
+    <text x="392" y="214" text-anchor="middle" font-size="11">스토리지 탱크에서</text>
+    <text x="392" y="232" text-anchor="middle" font-size="11">보충합니다</text>
+  </svg></div>
+  <p class="note">베어링에서 나온 기름은 펌프 없이 중력으로 섬프에 떨어집니다. 그래서 섬프는 기관 바로 아래에 있습니다.</p>
+</div></section><section class="page" id="p3">
+  <div class="card"><p class="lead">스위치로 라인업하고, 펌프를 돌려 보세요.</p>
+  <p class="note">순서: ① 쿨러·필터·기관 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다.</p></div>
+  <div class="simGrid">
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 380" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="tripA" style="flex:1">1번 고장</button>
+        <button id="tripB" style="flex:1">2번 고장</button>
+        <button id="resetBtn" style="flex:1">펌프 리셋</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <details><summary>자세히 보기</summary><p>메인 LO 펌프는 각 100% 용량 2대입니다. 운전 펌프 압력이 떨어지면 스탠바이 펌프가 자동으로 기동합니다. 베어링은 기름이 끊기면 몇 초 만에 상하기 때문입니다.</p><p>필터가 막히면 필터 앞 압력은 정상인데 뒤(기관 입구) 압력만 떨어집니다. 압력이 떨어지면 차압부터 확인하세요.</p></details>
+    </div>
+  </div>
+</section><section class="page" id="p4"><div class="card">
+  <p class="lead">압력이 떨어지면 알람, 감속, 정지 순서로 기관을 지킵니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 250" role="img" aria-label="윤활유 압력 저 3단계">
+    <rect x="10" y="40" width="140" height="110" rx="12" fill="#fff3d6" stroke="#d99a16" stroke-width="2.4"/>
+    <text x="80" y="74" text-anchor="middle" font-size="17" font-weight="700">1단계 PSL</text>
+    <text x="80" y="100" text-anchor="middle" font-size="12">압력 저 알람</text>
+    <text x="80" y="122" text-anchor="middle" font-size="12">스탠바이 펌프</text>
+    <text x="80" y="140" text-anchor="middle" font-size="12">자동 기동 + 감속</text>
+    <rect x="170" y="40" width="140" height="110" rx="12" fill="#fde3d6" stroke="#e07a1f" stroke-width="2.4"/>
+    <text x="240" y="74" text-anchor="middle" font-size="17" font-weight="700">2단계 PSLL</text>
+    <text x="240" y="100" text-anchor="middle" font-size="12">압력 더 저하</text>
+    <text x="240" y="122" text-anchor="middle" font-size="12">기관 자동 정지</text>
+    <text x="240" y="140" text-anchor="middle" font-size="12">(Shutdown)</text>
+    <rect x="330" y="40" width="140" height="110" rx="12" fill="#fdecea" stroke="#d1493a" stroke-width="2.4"/>
+    <text x="400" y="74" text-anchor="middle" font-size="17" font-weight="700">보호 목적</text>
+    <text x="400" y="100" text-anchor="middle" font-size="12">베어링 손상 전에</text>
+    <text x="400" y="122" text-anchor="middle" font-size="12">기관을 멈춥니다</text>
+    <g fill="#33424f"><polygon points="152,86 166,95 152,104"/><polygon points="312,86 326,95 312,104"/></g>
+    <text x="240" y="186" text-anchor="middle" font-size="14" font-weight="700">알람 → 감속 → 정지, 이 3단계가 뼈대입니다</text>
+    <text x="240" y="216" text-anchor="middle" font-size="12">설정값은 기관·메이커마다 다릅니다</text>
+  </svg></div>
+  <table>
+    <tr><th>감시 항목</th><th>의미</th></tr>
+    <tr><td><b>PDT</b> 필터 차압 고</td><td>필터가 막히고 있다는 신호입니다</td></tr>
+    <tr><td><b>TAH</b> 입구 온도 고</td><td>쿨러 성능 저하를 의심합니다</td></tr>
+    <tr><td><b>LAL</b> 섬프 저수위</td><td>누설이나 소모를 확인합니다</td></tr>
+    <tr><td><b>오일 미스트</b> 고</td><td>크랭크케이스 폭발 전조를 감시합니다</td></tr>
+  </table>
+  <details><summary>자세히 보기</summary>
+    <p>PSL = Pressure Switch Low = 압력 저 스위치, PSLL은 그보다 더 낮은 2단계입니다. 스탠바이 펌프가 기동해도 압력이 회복되지 않으면 필터 막힘 같은 원인을 차압으로 확인합니다.</p>
+  </details>
+</div></section><section class="page" id="p5"><div class="card">
+  <p class="lead">이 시스템에서 새로 나온 약자</p>
+  <table>
+    <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
+    <tr><td><b>LO</b></td><td>Lubricating Oil</td><td>윤활유</td></tr>
+    <tr><td><b>PSL</b></td><td>Pressure Switch Low</td><td>압력 저 스위치, 알람과 스탠바이 기동</td></tr>
+    <tr><td><b>PSLL</b></td><td>Pressure Switch Low Low</td><td>압력 2단계 저하, 기관 자동 정지</td></tr>
+    <tr><td><b>PDT</b></td><td>Pressure Differential Transmitter</td><td>차압 전송기, 필터 막힘 감시</td></tr>
+    <tr><td><b>TAH</b></td><td>Temperature Alarm High</td><td>온도 고 알람</td></tr>
+    <tr><td><b>LAL</b></td><td>Level Alarm Low</td><td>수위 저 알람</td></tr>
+    <tr><td><b>LT</b></td><td>Low Temperature</td><td>저온 청수, LO 쿨러를 식히는 물</td></tr>
+    <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
+  </table>
+</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
+$('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
+
+let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+function arrow(x,y,deg){return `<polygon points="0,-7 13,0 0,7" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
+function valve(id,x,y,label,dx,dy){
+  const open=V[id],c=open?'#2e9e5b':'#d1493a';
+  return `<g class="vlv" data-v="${id}">
+    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label} ${open?'열림':'닫힘'}</text></g>`;
+}
+function pumpSym(x,y,on,fault){
+  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
+    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
+    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
+    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
+    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+}
+function bindPid(){
+  pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.sw;
+    if(id==='pumpA'||id==='pumpB'){
+      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
+        $('verdict').classList.add('bad');
+        $('verdict').textContent='고장 상태입니다. 펌프 리셋을 눌러야 다시 기동할 수 있습니다.';return;}
+      const turningOn=id==='pumpA'?!pumpA:!pumpB;
+      if(turningOn&&!V.suction){notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
+      if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
+    } else V[id]=!V[id];
+    notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+}
+function switches(vsw){
+  const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
+    <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
+    <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
+    <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
+  let g=`<text x="8" y="24" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
+  const w=104,gap=8,x0=(480-(vsw.length*w+(vsw.length-1)*gap))/2;
+  vsw.forEach(([id,label,on],k)=>{g+=sw(id,x0+k*(w+gap),32,w,label,on);});
+  g+=sw('pumpA',24,120,80,'펌프 A',pumpA)+sw('pumpB',24,168,80,'펌프 B',pumpB);
+  return g;
+}
+const pid=$('pid');
+function trip(which){
+  if(which==='A'&&pumpA){pumpA=false;faultA=true;
+    if(!pumpB&&!faultB){pumpB=true;notice='펌프 A 고장 — 스탠바이 스타트로 펌프 B가 자동 기동했습니다.';}
+    else notice='펌프 A 고장 — 운전이 끊겼습니다.';}
+  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
+    if(!pumpA&&!faultA){pumpA=true;notice='펌프 B 고장 — 스탠바이 스타트로 펌프 A가 자동 기동했습니다.';}
+    else notice='펌프 B 고장 — 운전이 끊겼습니다.';}
+  else notice='운전 중인 펌프가 없습니다. 먼저 펌프를 기동하세요.';
+  draw();}
+$('tripA').addEventListener('click',()=>trip('A'));
+$('tripB').addEventListener('click',()=>trip('B'));
+$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
+
+const V={suction:false,cooler:false,filter:false,engine:false};
+function draw(){
+  const running=pumpA||pumpB;
+  const supplying=running&&V.suction&&V.cooler&&V.filter&&V.engine;
+  const partial=running&&V.suction&&(!V.cooler||!V.filter||!V.engine);
+  let g='';
+  /* 서비스 라인: 섬프 -> 펌프 -> 쿨러 -> 필터 -> 기관 -> 중력 복귀 */
+  const svc='M86 316 L150 316 L150 168 M172 168 L232 168 L232 220 M296 220 L360 220 L360 276 L86 276 L86 316';
+  g+=`<path class="pipe" d="${svc}"/><path class="flow ${supplying?'on':''}" d="${svc}" style="stroke:#d99a16"/>`;
+  g+=`<path class="pipe" d="M150 120 L150 168 M150 168 L172 168"/>`;
+  if(supplying)g+=arrow(200,168,0)+arrow(328,220,0)+arrow(240,276,180);
+  /* 섬프 */
+  g+=`<rect x="40" y="316" width="92" height="42" fill="#f9dfae" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M46 340 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 q8 6 16 0" fill="none" stroke="#d99a16" stroke-width="3"/>
+      <text x="86" y="376" text-anchor="middle" font-size="11">섬프 탱크 (이중저)</text>`;
+  /* 쿨러 */
+  g+=`<rect x="196" y="196" width="72" height="52" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M208 196 L216 248 M224 196 L232 248 M240 196 L248 248 M256 196 L264 248" stroke="#2f7fe0" stroke-width="2.4"/>
+      <text x="232" y="264" text-anchor="middle" font-size="12">LO 쿨러 (LT 냉각)</text>`;
+  /* 필터 */
+  g+=`<rect x="296" y="192" width="48" height="60" rx="12" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M306 208 L334 208 M306 224 L334 224 M306 240 L334 240" stroke="#8d99a6" stroke-width="2.6"/>
+      <text x="320" y="268" text-anchor="middle" font-size="12">전량 필터</text>`;
+  /* 기관 베어링 */
+  g+=`<rect x="360" y="196" width="86" height="56" fill="#f6c9a8" stroke="#1d2733" stroke-width="2.2"/>
+      <circle cx="386" cy="224" r="13" fill="#fff" stroke="#1d2733" stroke-width="2"/><circle cx="386" cy="224" r="4" fill="#1d2733"/>
+      <circle cx="422" cy="224" r="13" fill="#fff" stroke="#1d2733" stroke-width="2"/><circle cx="422" cy="224" r="4" fill="#1d2733"/>
+      <text x="403" y="188" text-anchor="middle" font-size="12">기관 베어링</text>
+      <text x="403" y="270" text-anchor="middle" font-size="10">입구 약 45°C</text>`;
+  /* 청정기 옆 라인 */
+  g+=`<path d="M132 337 L404 337 L404 300" fill="none" stroke="#8d99a6" stroke-width="2.6" stroke-dasharray="6 5"/>
+      <rect x="380" y="292" width="48" height="34" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+      <ellipse cx="404" cy="304" rx="13" ry="6" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+      <text x="404" y="376" text-anchor="middle" font-size="11">청정기 (상시 순환)</text>`;
+  g+=pumpSym(150,120,pumpA,faultA)+pumpSym(150,168,pumpB,faultB);
+  g+=valve('suction',110,316,'흡입 밸브',92,-26);
+  g+=`<rect x="98" y="278" width="24" height="14" fill="${V.suction?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
+      <text x="82" y="272" text-anchor="middle" font-size="9.5">리미트 스위치</text>`;
+  g+=valve('cooler',232,168,'쿨러 밸브',0,-20);
+  g+=valve('filter',320,168,'필터 밸브',0,-20);
+  g+=valve('engine',360,220,'기관 밸브',-6,70);
+  const v=$('verdict');v.classList.toggle('bad',partial||!!notice);
+  v.textContent=notice?notice:!running?'라인업부터 하세요. 흡입·쿨러·필터·기관 밸브를 열고 펌프를 기동하세요.'
+    :partial?'펌프는 도는데 베어링 공급이 완성되지 않았습니다. 닫힌 밸브를 확인하세요 — 압력이 떨어집니다.'
+    :'공급 중. 쿨러와 필터를 거쳐 베어링으로 가고, 중력으로 섬프에 돌아옵니다.';
+  g+=switches([['suction','흡입',V.suction],['cooler','쿨러',V.cooler],['filter','필터',V.filter],['engine','기관',V.engine]]);
+  pid.innerHTML=g;bindPid();
+}
+draw();
+const clog=$('clogSlider');
+function clogDraw(){const v=+clog.value;$('clogVal').textContent=v+'%';
+  $('clogTxt').textContent=v<40?'필터가 깨끗합니다. 기관 입구 압력이 정상입니다.'
+    :v<75?'필터가 막히고 있습니다. 차압(PDT)이 올라가고 기관 입구 압력이 떨어집니다.'
+    :'심하게 막혔습니다. PSL 알람과 스탠바이 펌프 기동, 감속 단계입니다. 필터를 확인하세요.';}
+clog.addEventListener('input',clogDraw);clogDraw();
+
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body></html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuel Oil System</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:10px 8px 40px}
+h1{font-size:21px;margin:0}h1 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+.lead{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.5}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:12px;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
+.bigchain{font-size:clamp(21px,6.2vw,30px);font-weight:800;line-height:1.35;margin:8px 0 2px}
+.bigchain .hl{background:var(--coil);color:#222;padding:0 6px;border-radius:6px}
+.pidwrap{background:#f7f5ef;border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:#1d2733;font-size:12px;font-weight:700}
+svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
+.pipe{fill:none;stroke:#33424f;stroke-width:3.2;stroke-linejoin:round}
+.flow{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.flow.on{opacity:1;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
+.tag{cursor:pointer}.tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
+.tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
+.ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
+button.on{background:var(--coil);color:#222}
+.verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
+.verdict.bad{border-color:var(--red);background:#fdeceb;color:#7a1d14}
+@media(prefers-color-scheme:dark){.verdict.bad{background:#3a1d1a;color:#ffb4a8}}
+.note{font-size:13px;color:var(--mut);font-weight:600;margin-top:8px;line-height:1.55}
+.step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:none}
+.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;text-align:center;line-height:26px;font-size:14px}
+.step b{font-size:16px}.step p{margin:1px 0 0;font-size:14px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+th{border-top:none;font-size:12px;color:var(--mut)}
+details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;cursor:pointer}
+a{color:var(--blue);font-weight:700}
+@media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
+.tabs button{font-size:14px;padding:11px 0}
+.simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+</style></head>
+<body><main>
+<h1>Fuel Oil System</h1>
+<nav class="tabs" id="tabs">
+  <button data-p="p1" class="on">① 목적</button>
+  <button data-p="p2">② 위치</button>
+  <button data-p="p3">③ P&amp;ID</button>
+  <button data-p="p4">④ 점도 제어</button>
+  <button data-p="p5">⑤ 약자</button>
+</nav>
+<style>.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:11px}
+@media(min-width:900px){.tabs button{font-size:14px}}
+.vlv{cursor:pointer}.vlv text{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:#f7f5ef;stroke-width:3px;stroke-linejoin:round}</style>
+
+
+<section class="page on" id="p1"><div class="card">
+  <p class="lead">벙커 기름을 깨끗하게 만들고, 점도를 맞춰 기관에 보냅니다.</p>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">청정: 저장 → 세틀링 → 청정기 → <span class="hl">서비스 탱크</span></div>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">공급: 서비스 탱크 → 펌프 → 히터 → <span class="hl">기관</span></div>
+  <p class="note"><b>FO</b> = Fuel Oil = 연료유. 설계 목적은 두 가지입니다. 첫째, 물과 슬러지를 빼서 깨끗한 기름만 기관에 보내는 것입니다. 둘째, 히터로 데워 점도(끈적한 정도)를 맞춰 분사가 잘 되게 하는 것입니다. 남은 기름은 리턴 라인으로 돌아옵니다.</p>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 210" role="img" aria-label="연료유 두 라인 흐름"><style>.flow{stroke-width:6}</style>
+    <rect x="4" y="6" width="472" height="92" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="28" font-size="16" font-weight="700">청정 라인 — 깨끗하게 만들기</text>
+    <path class="pipe" d="M30 66 L450 66"/><path class="flow on" d="M30 66 L450 66"/>
+    <text x="52" y="56" text-anchor="middle" font-size="11">저장 탱크</text>
+    <rect x="140" y="44" width="86" height="44" fill="#f3e2c7" stroke="#1d2733" stroke-width="2"/>
+    <text x="183" y="70" text-anchor="middle" font-size="11">세틀링 탱크</text>
+    <ellipse cx="300" cy="66" rx="26" ry="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="300" y="70" text-anchor="middle" font-size="11">청정기</text>
+    <rect x="380" y="42" width="76" height="48" fill="#f3e2c7" stroke="#1d2733" stroke-width="2"/>
+    <text x="418" y="70" text-anchor="middle" font-size="11">서비스 탱크</text>
+    <rect x="4" y="106" width="472" height="96" rx="10" fill="none" stroke="#c9a34a" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="128" font-size="16" font-weight="700">공급 라인 — 점도 맞춰 기관으로</text>
+    <path class="pipe" d="M30 168 L450 168"/><path class="flow on" d="M30 168 L450 168"/>
+    <text x="66" y="158" text-anchor="middle" font-size="11">서비스 탱크</text>
+    <circle cx="170" cy="168" r="18" class="sym"/><polygon points="163,157 163,179 179,168" fill="#1d2733"/>
+    <text x="170" y="200" text-anchor="middle" font-size="11">공급 펌프</text>
+    <rect x="226" y="148" width="76" height="40" rx="20" fill="#fdecea" stroke="#1d2733" stroke-width="2"/>
+    <text x="264" y="173" text-anchor="middle" font-size="11">히터</text>
+    <rect x="388" y="144" width="72" height="48" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="424" y="173" text-anchor="middle" font-size="11">주기관</text>
+    <g fill="#1d6fb8"><polygon points="340,160 356,168 340,176"/><polygon points="340,58 356,66 340,74"/></g>
+  </svg></div>
+  <p class="note">온도 흐름: 저장 40~50°C → 세틀링 50~70°C → 청정기 입구 95~99°C → 서비스 탱크 75~85°C → 기관 입구 118~130°C입니다. 뒤로 갈수록 뜨겁게 데웁니다.</p>
+  <details><summary>자세히 보기</summary>
+    <p>서비스 탱크는 연료 종류마다 2개, 각각 8시간 분량을 두는 것이 규칙입니다(SOLAS = International Convention for the Safety of Life at Sea = 해상인명안전협약). 한쪽을 쓰면서 다른 쪽을 채울 수 있게 하기 위해서입니다.</p>
+    <p>공급 펌프(약 4~5 bar)가 가스를 눌러 주고, 순환 펌프(약 7~10 bar)가 기관까지 압력을 유지합니다. 기관 입구는 7~8 bar 정도가 대표값입니다.</p>
+  </details>
+</div></section>
+
+<section class="page" id="p2"><div class="card">
+  <p class="lead">저장 탱크는 이중저, 세틀링·서비스 탱크와 청정기는 기관실 상부입니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="연료유 장비 선박 내 위치">
+    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+<rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
+<rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
+<path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
+<text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
+<g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
+<line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
+<text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
+    <rect x="64" y="164" width="120" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="124" y="182" text-anchor="middle">기관실</text>
+    <circle cx="96" cy="212" r="13" class="sym"/><polygon points="90,205 90,219 102,212" fill="#1d2733"/>
+    <text x="96" y="234" text-anchor="middle" font-size="9.5">공급 펌프</text>
+    <rect x="126" y="196" width="44" height="30" rx="14" fill="#fdecea" stroke="#1d2733" stroke-width="2"/>
+    <text x="148" y="215" text-anchor="middle" font-size="10">히터</text>
+    <rect x="196" y="168" width="52" height="40" fill="#f3e2c7" stroke="#1d2733" stroke-width="2"/>
+    <text x="222" y="185" text-anchor="middle" font-size="10">세틀링</text>
+    <text x="222" y="198" text-anchor="middle" font-size="10">탱크</text>
+    <ellipse cx="282" cy="188" rx="20" ry="20" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="282" y="192" text-anchor="middle" font-size="10">청정기</text>
+    <rect x="318" y="168" width="52" height="40" fill="#f3e2c7" stroke="#1d2733" stroke-width="2"/>
+    <text x="344" y="185" text-anchor="middle" font-size="10">서비스</text>
+    <text x="344" y="198" text-anchor="middle" font-size="10">탱크</text>
+    <g font-size="10.5" text-anchor="middle">
+      <rect x="196" y="234" width="80" height="26" fill="#e8d5b5" stroke="#1d2733"/><text x="236" y="251">저장 탱크</text>
+      <rect x="282" y="234" width="80" height="26" fill="#e8d5b5" stroke="#1d2733"/><text x="322" y="251">저장 탱크</text>
+    </g>
+    <text x="279" y="282" text-anchor="middle" font-size="11">이중저 저장 탱크</text>
+    <path d="M236 234 L222 208 M344 208 L170 208 L170 196" fill="none" stroke="#8a5a1d" stroke-width="2.6"/>
+  </svg></div>
+  <p class="note">서비스 탱크를 기관보다 높게 두면 펌프가 멈춰도 중력으로 기름이 내려갑니다. 탱크 출구에는 비상 때 멀리서 닫는 <b>QCV</b> = Quick Closing Valve = 비상 차단 밸브가 달려 있습니다.</p>
+</div></section>
+
+<section class="page" id="p3">
+  <div class="card"><p class="lead">스위치로 라인업하고, 펌프를 돌려 보세요.</p>
+  <p class="note">순서: ① 기관 공급 밸브 열기 ② QCV(흡입) 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다.</p></div>
+  <div class="simGrid">
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="연료유 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="tripA" style="flex:1">1번 고장</button>
+        <button id="tripB" style="flex:1">2번 고장</button>
+        <button id="resetBtn" style="flex:1">펌프 리셋</button>
+      </div>
+      <div class="verdict" id="verdict">라인업부터 하세요. QCV와 기관 공급 밸브를 열고 펌프를 기동하세요.</div>
+      <details><summary>자세히 보기</summary>
+        <p>실무에서는 공급 펌프와 순환 펌프가 각각 2대씩 있고, 압력이 떨어지면 스탠바이가 자동 기동합니다. 리턴 기름은 믹싱 탱크로 돌아와 다시 순환합니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p4"><div class="card">
+  <p class="lead">데우는 이유는 온도가 아니라 점도를 맞추기 위해서입니다.</p>
+  <p class="note">점도는 기름이 끈적한 정도입니다. 너무 끈적하면 분사가 안 되고, 너무 묽으면 새고 마모됩니다. 기관 입구 점도는 약 <b>12 cSt</b>로 맞추는 것이 대표값입니다(cSt = centistokes = 점도 단위).</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 300" role="img" aria-label="점도 제어 흐름"><style>.flow{stroke-width:6}</style>
+    <path class="pipe" d="M30 120 L450 120"/><path class="flow on" d="M30 120 L450 120"/>
+    <rect x="120" y="96" width="92" height="48" rx="24" fill="#fdecea" stroke="#1d2733" stroke-width="2"/>
+    <text x="166" y="116" text-anchor="middle" font-size="11">히터</text>
+    <text x="166" y="132" text-anchor="middle" font-size="10">스팀으로 가열</text>
+    <rect x="268" y="96" width="76" height="48" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+    <text x="306" y="116" text-anchor="middle" font-size="11">점도 센서</text>
+    <text x="306" y="132" text-anchor="middle" font-size="10">Viscometer</text>
+    <rect x="392" y="92" width="72" height="56" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="428" y="124" text-anchor="middle" font-size="11">기관</text>
+    <text x="52" y="110" text-anchor="middle" font-size="11">서비스 탱크</text>
+    <circle cx="166" cy="52" r="26" class="sym"/>
+    <text x="166" y="48" text-anchor="middle" font-size="10">점도</text>
+    <text x="166" y="62" text-anchor="middle" font-size="10">컨트롤러</text>
+    <path d="M306 96 L306 52 L192 52" fill="none" stroke="#33424f" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M166 78 L166 96" stroke="#33424f" stroke-width="2" stroke-dasharray="5 4"/>
+    <polygon points="150,52 166,46 166,58" fill="#33424f"/>
+    <text x="252" y="42" text-anchor="middle" font-size="10.5">점도 신호</text>
+    <text x="196" y="90" font-size="10.5">스팀 밸브 조절</text>
+    <g font-size="12" text-anchor="middle">
+      <rect x="30" y="196" width="130" height="44" rx="8" fill="#fdecea" stroke="#d1493a" stroke-width="2"/>
+      <text x="95" y="216">점도 높음</text><text x="95" y="234" font-size="10.5">분사 불량 · 연기</text>
+      <rect x="175" y="196" width="130" height="44" rx="8" fill="#e6f4ea" stroke="#2e9e5b" stroke-width="2"/>
+      <text x="240" y="216">약 12 cSt</text><text x="240" y="234" font-size="10.5">정상 분사</text>
+      <rect x="320" y="196" width="130" height="44" rx="8" fill="#fff3d6" stroke="#d99a16" stroke-width="2"/>
+      <text x="385" y="216">점도 낮음</text><text x="385" y="234" font-size="10.5">누설 · 마모</text>
+    </g>
+    <text x="240" y="278" text-anchor="middle" font-size="12.5" font-weight="700">연료가 바뀌어도 점도만 맞추면 됩니다</text>
+  </svg></div>
+  <table>
+    <tr><th>구분</th><th>내용</th></tr>
+    <tr><td><b>정상 범위</b></td><td>기관 입구 점도 10~15 cSt, 허용 2~20 cSt입니다</td></tr>
+    <tr><td><b>연료 전환</b></td><td>온도 변화는 1분에 2°C 이내로 천천히 바꿉니다</td></tr>
+    <tr><td><b>실물 예시</b></td><td>Alfa Laval FCM = Fuel Conditioning Module = 연료 조정 모듈</td></tr>
+  </table>
+  <details><summary>자세히 보기</summary>
+    <p>점도 센서가 기관 입구 점도를 재고, 컨트롤러가 히터 스팀 밸브를 여닫아 점도를 일정하게 유지합니다. 연료 종류가 바뀌면 필요한 온도는 달라지지만, 맞출 점도는 같습니다.</p>
+  </details>
+</div></section>
+
+<section class="page" id="p5"><div class="card">
+  <p class="lead">이 시스템에서 새로 나온 약자</p>
+  <table>
+    <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
+    <tr><td><b>FO</b></td><td>Fuel Oil</td><td>연료유</td></tr>
+    <tr><td><b>QCV</b></td><td>Quick Closing Valve</td><td>비상 차단 밸브, 멀리서 한 번에 닫습니다</td></tr>
+    <tr><td><b>FCM</b></td><td>Fuel Conditioning Module</td><td>연료 조정 모듈, 점도 제어 장치</td></tr>
+    <tr><td><b>cSt</b></td><td>centistokes</td><td>점도 단위</td></tr>
+    <tr><td><b>M/E</b></td><td>Main Engine</td><td>주기관</td></tr>
+    <tr><td><b>SOLAS</b></td><td>International Convention for the Safety of Life at Sea</td><td>해상인명안전협약</td></tr>
+    <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
+  </table>
+</div></section>
+</main>
+<script>
+
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
+$('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
+function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
+const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
+  <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
+  <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
+  <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
+function pumpSym(x,y,on,fault){
+  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
+    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
+    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
+    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
+    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+}
+
+let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+let level=72;
+const V={qcv:false,eng:false,ret:true};
+function valve(id,x,y,label,dx,dy){
+  const open=V[id],c=open?'#2e9e5b':'#d1493a';
+  return `<g class="vlv" data-v="${id}">
+    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${open?' 열림':' 닫힘'}</text></g>`;
+}
+const pid=$('pid');
+function draw(){
+  const running=pumpA||pumpB;
+  const feeding=running&&V.qcv&&V.eng;
+  const deadhead=running&&!feeding;
+  let g='';
+  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
+  g+=sw('qcv',90,40,104,'QCV 흡입',V.qcv)+sw('eng',206,40,104,'기관 공급',V.eng)+sw('ret',322,40,104,'리턴',V.ret);
+  /* 배관: 서비스탱크 -> 펌프 -> 히터 -> 필터 -> 기관, 리턴 */
+  g+=`<path class="pipe" d="M70 250 L140 250 L140 190 M140 150 L140 190"/>`;
+  g+=`<path class="pipe" d="M162 150 L230 150 L230 190 M162 230 L230 230 L230 190 L268 190"/>`;
+  g+=`<path class="pipe" d="M332 190 L356 190 M392 190 L404 190"/>`;
+  g+=`<path class="pipe" d="M430 236 L430 300 L70 300 L70 322"/>`;
+  if(feeding){
+    g+=`<path class="flow on" style="stroke-width:6" d="M70 250 L140 250 L140 150 L230 150 L230 190 L404 190"/>`;
+    if(V.ret)g+=`<path class="flow on" style="stroke-width:6" d="M430 236 L430 300 L70 300"/>`;
+    g+=arrow(300,190,0)+arrow(140,215,270);
+  }
+  /* 서비스 탱크 윤곽 */
+  const ty=322-level/100*64;
+  g+=`<path d="M28 250 L112 250 L112 322 L28 322 Z" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <rect x="30" y="${ty}" width="80" height="${320-ty}" fill="#c98a3d"/>
+      <path d="M28 250 L70 236 L112 250" fill="none" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="70" y="344" text-anchor="middle" font-size="11">서비스 탱크 ${Math.round(level)}%</text>`;
+  /* 펌프 A/B */
+  g+=pumpSym(151,150,pumpA,faultA)+pumpSym(151,230,pumpB,faultB);
+  g+=sw('pumpA',16,138,72,'펌프 A',pumpA)+sw('pumpB',16,218,72,'펌프 B',pumpB);
+  /* 히터 윤곽: 가로 원통 + 스팀 코일 */
+  g+=`<rect x="268" y="168" width="64" height="44" rx="22" fill="#fdecea" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M280 190 q6 -12 12 0 q6 12 12 0 q6 -12 12 0" fill="none" stroke="#d1493a" stroke-width="2.4"/>
+      <text x="300" y="232" text-anchor="middle" font-size="11">히터</text>
+      <text x="300" y="160" text-anchor="middle" font-size="10.5">118~130°C</text>`;
+  /* 필터 윤곽 */
+  g+=`<rect x="356" y="170" width="36" height="40" fill="#fff3d6" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M362 176 L386 204 M386 176 L362 204" stroke="#d99a16" stroke-width="2"/>
+      <text x="382" y="232" text-anchor="middle" font-size="11">필터</text>`;
+  /* 기관 윤곽: 실린더 헤드 */
+  g+=`<rect x="404" y="150" width="58" height="86" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M412 150 L412 132 L454 132 L454 150 M420 132 L420 118 M433 132 L433 118 M446 132 L446 118" fill="none" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="433" y="196" text-anchor="middle" font-size="11">주기관</text>
+      <text x="433" y="212" text-anchor="middle" font-size="9.5">M/E</text>`;
+  /* 밸브 */
+  g+=valve('qcv',105,250,'QCV',48,32);
+  g+=valve('eng',344,190,'공급',-6,-32);
+  g+=valve('ret',250,300,'리턴',0,26);
+  g+=`<text x="250" y="282" text-anchor="middle" font-size="10.5">남은 기름 리턴</text>`;
+  const v=$('verdict');v.classList.toggle('bad',deadhead||!!notice);
+  v.textContent=notice?notice:!running?'라인업부터 하세요. QCV와 기관 공급 밸브를 열고 펌프를 기동하세요.'
+    :deadhead?'펌프는 도는데 기름이 기관으로 못 갑니다. QCV와 기관 공급 밸브를 확인하세요 — 무유량 운전입니다.'
+    :'기관 공급 중입니다. 히터가 점도를 약 12 cSt로 맞추고, 남은 기름은 리턴으로 돌아옵니다.';
+  pid.innerHTML=g;
+  pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.sw;
+    if(id==='pumpA'||id==='pumpB'){
+      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
+        $('verdict').classList.add('bad');
+        $('verdict').textContent='고장 상태입니다. 펌프 리셋을 눌러야 다시 기동할 수 있습니다.';return;}
+      const turningOn=id==='pumpA'?!pumpA:!pumpB;
+      if(turningOn&&!V.qcv){notice='인터록: QCV가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브부터 여세요.';draw();return;}
+      if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
+    } else V[id]=!V[id];
+    notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  return {feeding};
+}
+function trip(which){
+  if(which==='A'&&pumpA){pumpA=false;faultA=true;
+    if(!pumpB&&!faultB){pumpB=true;notice='펌프 A 고장 — 스탠바이 스타트로 펌프 B가 자동 기동했습니다.';}
+    else notice='펌프 A 고장 — 운전이 끊겼습니다.';}
+  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
+    if(!pumpA&&!faultA){pumpA=true;notice='펌프 B 고장 — 스탠바이 스타트로 펌프 A가 자동 기동했습니다.';}
+    else notice='펌프 B 고장 — 운전이 끊겼습니다.';}
+  else notice='운전 중인 펌프가 없습니다. 먼저 펌프를 기동하세요.';
+  draw();}
+$('tripA').addEventListener('click',()=>trip('A'));
+$('tripB').addEventListener('click',()=>trip('B'));
+$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
+setInterval(()=>{const r=draw();if(r.feeding)level=Math.max(5,level-0.15);},500);
+draw();
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body></html>

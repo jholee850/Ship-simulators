@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ballast System</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:10px 8px 40px}
+h1{font-size:21px;margin:0}h1 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+.lead{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.5}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:12px;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
+.bigchain{font-size:clamp(21px,6.2vw,30px);font-weight:800;line-height:1.35;margin:8px 0 2px}
+.bigchain .hl{background:var(--coil);color:#222;padding:0 6px;border-radius:6px}
+.pidwrap{background:#f7f5ef;border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:#1d2733;font-size:12px;font-weight:700}
+svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
+.pipe{fill:none;stroke:#33424f;stroke-width:3.2;stroke-linejoin:round}
+.flow{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.flow.on{opacity:1;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
+.tag{cursor:pointer}.tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
+.tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
+.ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
+button.on{background:var(--coil);color:#222}
+.verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
+.verdict.bad{border-color:var(--red);background:#fdeceb;color:#7a1d14}
+@media(prefers-color-scheme:dark){.verdict.bad{background:#3a1d1a;color:#ffb4a8}}
+.note{font-size:13px;color:var(--mut);font-weight:600;margin-top:8px;line-height:1.55}
+.step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:none}
+.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;text-align:center;line-height:26px;font-size:14px}
+.step b{font-size:16px}.step p{margin:1px 0 0;font-size:14px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+th{border-top:none;font-size:12px;color:var(--mut)}
+details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;cursor:pointer}
+a{color:var(--blue);font-weight:700}
+@media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
+.tabs button{font-size:14px;padding:11px 0}
+.simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+</style></head>
+<body><main>
+<h1>Ballast System</h1>
+<nav class="tabs" id="tabs">
+  <button data-p="p1" class="on">① 목적</button>
+  <button data-p="p2">② 위치</button>
+  <button data-p="p3">③ P&amp;ID</button>
+  <button data-p="p4">④ BWTS</button>
+  <button data-p="p6">⑤ 약자</button>
+</nav>
+<style>.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:11px}
+@media(min-width:900px){.tabs button{font-size:14px}}
+.vlv{cursor:pointer}.vlv text{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:#f7f5ef;stroke-width:3px;stroke-linejoin:round}</style>
+
+<section class="page on" id="p1"><div class="card">
+  <p class="lead">바닷물을 탱크에 넣고 빼서 배의 자세와 무게를 맞춥니다.</p>
+  <div class="bigchain" style="font-size:clamp(16px,4.9vw,32px);white-space:nowrap">급수: 바다 → 펌프 → <span class="hl">발라스트 탱크</span></div>
+  <div class="bigchain" style="font-size:clamp(16px,4.9vw,32px);white-space:nowrap">배수: 발라스트 탱크 → 펌프 → <span class="hl">선외 배출</span></div>
+  <p class="note">설계 목적: 흘수(배가 물에 잠긴 깊이)와 트림(앞뒤 기울기), 힐(좌우 기울기)을 조절해 안전하게 항해하고, 화물을 싣고 내릴 때 배가 뜨는 정도를 맞추는 것입니다.</p>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 230" role="img" aria-label="발라스트수 양에 따른 흘수 변화">
+    <rect x="0" y="130" width="480" height="100" fill="#bfe0f2"/>
+    
+    <text x="10" y="122" font-size="11">수면</text>
+    <line x1="0" y1="130" x2="480" y2="130" stroke="#1d6fb8" stroke-width="2.6" stroke-dasharray="10 6"/>
+    <g id="shipG">
+      <path d="M150 92 L330 92 L312 150 Q300 168 270 170 L210 170 Q180 168 168 150 Z" fill="#33424f"/>
+      <path d="M168 150 L312 150 Q300 168 270 170 L210 170 Q180 168 168 150 Z" fill="#b8543f"/>
+      <rect x="196" y="52" width="88" height="40" fill="#fff" stroke="#33424f" stroke-width="2"/>
+      <rect x="222" y="34" width="36" height="18" fill="#fff" stroke="#33424f" stroke-width="2"/>
+      <path d="M240 34 L240 16 M228 22 L252 22" stroke="#33424f" stroke-width="2.2"/>
+      <line x1="150" y1="130" x2="330" y2="130" stroke="#ffd23f" stroke-width="3.4" stroke-dasharray="9 6"/>
+      <text x="336" y="126" font-size="11">흘수선</text>
+    </g>
+    <text id="draftTxt" x="240" y="212" text-anchor="middle" font-size="14" font-weight="700"></text>
+  </svg></div>
+  <label style="display:block;margin-top:8px;font-weight:700">발라스트수 양 <span id="balVal">50%</span>
+    <input type="range" id="balSlider" min="0" max="100" value="50" style="width:100%"></label>
+  <p class="note"><b>BWTS</b> = Ballast Water Treatment System = 발라스트수 처리장치. 다른 해역에서 채운 물에는 미생물이 섞여 있어, 그대로 배출하면 그 해역 생태계가 오염됩니다. 그래서 급수 때 BWTS로 소독하고, 배출 때는 남은 소독제를 중화합니다.</p>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 240" role="img" aria-label="발라스트수와 해양 오염">
+    <rect x="0" y="120" width="240" height="90" fill="#bfe0f2"/>
+    <rect x="240" y="120" width="240" height="90" fill="#cdeeda"/>
+    <line x1="240" y1="40" x2="240" y2="210" stroke="#8d99a6" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="120" y="32" text-anchor="middle" font-size="14" font-weight="700">A 해역에서 급수</text>
+    <text x="360" y="32" text-anchor="middle" font-size="14" font-weight="700">B 해역에서 배출</text>
+    <g id="microbesA" fill="#7a9e2e"><circle cx="70" cy="160" r="5"/><circle cx="120" cy="182" r="4"/><circle cx="170" cy="158" r="5"/><circle cx="95" cy="196" r="3.5"/><circle cx="150" cy="196" r="4"/></g>
+    <g id="microbesB" fill="#7a9e2e"></g>
+    <path d="M60 108 L180 108 L166 132 L74 132 Z" fill="#33424f"/>
+    <rect x="86" y="84" width="68" height="24" fill="#fff" stroke="#33424f" stroke-width="2"/>
+    <path d="M300 108 L420 108 L406 132 L314 132 Z" fill="#33424f"/>
+    <rect x="326" y="84" width="68" height="24" fill="#fff" stroke="#33424f" stroke-width="2"/>
+    <path d="M196 96 L282 96" stroke="#33424f" stroke-width="3"/><polygon points="282,88 298,96 282,104" fill="#33424f"/>
+    <text x="240" y="84" text-anchor="middle" font-size="11">항해</text>
+    <path id="dischargeArc" d="M420 112 Q448 130 442 162" fill="none" stroke="#2f7fe0" stroke-width="4"/>
+    <text id="bwtsTxt" x="240" y="230" text-anchor="middle" font-size="13.5" font-weight="700"></text>
+  </svg></div>
+  <button id="bwtsBtn" style="margin-top:8px">BWTS 가동: 꺼짐</button>
+  <details><summary>자세히 보기</summary>
+    <p>빈 배는 너무 떠서 프로펠러가 물 밖으로 나오고 바람에 밀린다. 발라스트수를 채우면 배가 가라앉아 안정됩니다. 화물을 실으면 반대로 빼냅니다.</p>
+    <p>발라스트수는 다른 해역의 생물을 옮길 수 있어, 급수 때 처리장치(BWTS = Ballast Water Treatment System = 발라스트수 처리장치)로 소독하고, 배출 때는 남은 소독제를 중화해 내보내는 것이 국제 규칙입니다.</p>
+  </details>
+</div></section>
+
+<section class="page" id="p2"><div class="card">
+  <p class="lead">펌프는 기관실, 탱크는 이중저 No.1~5와 선수 포어피크, 씨체스트는 선저 외판입니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="발라스트 장비 선박 내 위치">
+    <!-- 실선 실루엣(컨테이너선 측면)에서 외곽을 따옴: 선미 거주구, 갑판 시어, 선수 경사, 구상선수 -->
+    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+    <rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
+    <rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
+    <path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
+    <text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
+    <g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
+    <line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
+    <rect x="64" y="164" width="80" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="104" y="184" text-anchor="middle">기관실</text>
+    <circle cx="104" cy="208" r="14" class="sym"/><polygon points="98,201 98,215 111,208" fill="#1d2733"/>
+    <text x="104" y="234" text-anchor="middle" font-size="10.5">발라스트 펌프</text>
+    <path d="M398 166 L450 166 L424 234 L398 234 Z" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
+    <text x="412" y="188" text-anchor="middle" font-size="9">포어피크</text>
+    <text x="412" y="200" text-anchor="middle" font-size="6.5">Forepeak</text>
+    <g font-size="10.5" text-anchor="middle">
+      <rect x="152" y="234" width="44" height="26" fill="#bcd6de" stroke="#1d2733"/><text x="174" y="251">No.1</text>
+      <rect x="198" y="234" width="44" height="26" fill="#bcd6de" stroke="#1d2733"/><text x="220" y="251">No.2</text>
+      <rect x="244" y="234" width="44" height="26" fill="#bcd6de" stroke="#1d2733"/><text x="266" y="251">No.3</text>
+      <rect x="290" y="234" width="44" height="26" fill="#bcd6de" stroke="#1d2733"/><text x="312" y="251">No.4</text>
+      <rect x="336" y="234" width="44" height="26" fill="#bcd6de" stroke="#1d2733"/><text x="358" y="251">No.5</text>
+    </g>
+    <text x="266" y="282" text-anchor="middle" font-size="11">이중저 발라스트 탱크</text>
+    <rect x="78" y="242" width="48" height="16" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <path d="M78 242 L126 258 M126 242 L78 258" stroke="#8d99a6" stroke-width="1.6"/>
+    <text x="122" y="276" text-anchor="middle" font-size="11">씨체스트 Sea Chest</text>
+    <path d="M118 208 L396 208" stroke="#33424f" stroke-width="3" fill="none"/>
+    <path d="M174 208 L174 234 M220 208 L220 234 M266 208 L266 234 M312 208 L312 234 M358 208 L358 234" stroke="#33424f" stroke-width="2.4"/>
+    <path d="M260 208 L260 182" stroke="#33424f" stroke-width="3" fill="none"/>
+    <path d="M252 182 L268 182" stroke="#33424f" stroke-width="3"/>
+    <text x="330" y="196" text-anchor="middle" font-size="11">발라스트 메인</text>
+    <text x="260" y="174" text-anchor="middle" font-size="10.5">Overboard 선외 배출 (선측)</text>
+    <text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
+  </svg></div>
+  <p class="note">펌프가 기관실 안에 있어도 빨아들이는 입구(씨체스트)는 흘수선 아래 선저에 있습니다. 그래서 펌프는 항상 물에 잠긴 상태로 흡입합니다.</p>
+</div></section>
+
+<section class="page" id="p3">
+  <div class="card"><p class="lead">스위치로 라인업하고, 펌프를 돌려 보세요.</p>
+
+  <p class="note">순서: ① 목적지 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다.</p></div>
+  <div class="simGrid">
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="발라스트 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="tripA" style="flex:1">1번 고장</button>
+        <button id="tripB" style="flex:1">2번 고장</button>
+        <button id="resetBtn" style="flex:1">펌프 리셋</button>
+      </div>
+      <div class="verdict" id="verdict">라인업부터 하세요. 적재는 씨체스트 흡입 + 탱크 밸브, 배출은 탱크 흡입 + 선외 밸브다.</div>
+      <details><summary>자세히 보기</summary>
+        <p>실무에서는 밸브를 원격(유압/전동)으로 열고, 펌프는 압력과 전류를 보며 기동합니다. 운전 펌프가 고장 나면 다른 펌프를 수동으로 기동합니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p4"><div class="card">
+  <p class="lead">BWTS는 급수 때 소독하고, 배출 때 중화합니다.</p>
+  <p class="note"><b>IMO</b> = International Maritime Organization = 국제해사기구. 발라스트수 관리협약 <b>D-2 기준</b>(배출수 생존 미생물 허용치)을 만족해야 하므로 처리장치가 의무입니다. 현장에는 주로 테크로스 제품이 들어옵니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 362" role="img" aria-label="BWTS 직접식 간접식 흐름"><style>.flow{stroke-width:6}</style>
+    <rect x="4" y="6" width="472" height="104" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="26" font-size="17" font-weight="700">직접식 ECS — 전체 유량 처리</text>
+    <path class="pipe" d="M30 70 L450 70"/><path class="flow on" d="M30 70 L450 70"/>
+    <rect x="150" y="46" width="120" height="48" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="210" y="66" text-anchor="middle" font-size="12">ECU 전기분해 챔버</text>
+    <text x="210" y="84" text-anchor="middle" font-size="10.5">소독제 생성 · TRO 상승</text>
+    <text x="52" y="60" text-anchor="middle" font-size="11">씨체스트</text>
+    <rect x="380" y="44" width="76" height="54" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
+    <text x="418" y="76" text-anchor="middle" font-size="11">발라스트 탱크</text>
+    <rect x="4" y="118" width="472" height="118" rx="10" fill="none" stroke="#c9a34a" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="140" font-size="17" font-weight="700">간접식 ECS-HYCHLOR — 약 1%만 분기</text>
+    <path class="pipe" d="M30 196 L450 196"/><path class="flow on" d="M30 196 L450 196"/>
+    <path d="M150 196 L150 164 L300 164 L300 196" fill="none" stroke="#d99a16" stroke-width="4"/>
+    <rect x="196" y="146" width="92" height="36" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+    <text x="242" y="168" text-anchor="middle" font-size="11">HGU 소독제 생성</text>
+    <text x="300" y="216" text-anchor="middle" font-size="10.5">소독제 주입</text>
+    <text x="52" y="186" text-anchor="middle" font-size="11">씨체스트</text>
+    <rect x="380" y="170" width="76" height="54" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
+    <text x="418" y="202" text-anchor="middle" font-size="11">발라스트 탱크</text>
+    <path d="M456 70 L466 70 L466 300 L450 300 M456 196 L466 196" fill="none" stroke="#33424f" stroke-width="3"/>
+    <path class="flow on" d="M456 70 L466 70 L466 300 L450 300" style="stroke-width:6"/>
+    <rect x="4" y="244" width="472" height="114" rx="10" fill="none" stroke="#5b9e74" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="264" font-size="17" font-weight="700">배출 — 중화 후 선외 배출</text>
+    <path class="pipe" d="M450 300 L30 300"/><path class="flow on" d="M450 300 L30 300"/>
+    <rect x="300" y="278" width="96" height="44" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="348" y="296" text-anchor="middle" font-size="11">TSU TRO 측정</text>
+    <text x="348" y="312" text-anchor="middle" font-size="10">잔류 소독제 확인</text>
+    <rect x="160" y="278" width="110" height="44" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="215" y="296" text-anchor="middle" font-size="11">ANU 중화제 주입</text>
+    <text x="215" y="312" text-anchor="middle" font-size="10">티오황산나트륨</text>
+    <text x="52" y="292" text-anchor="middle" font-size="11">선외 배출</text>
+    <g fill="#1d6fb8"><polygon points="332,62 348,70 332,78"/><polygon points="332,188 348,196 332,204"/><polygon points="292,292 276,300 292,308"/><polygon points="458,252 466,268 474,252"/></g>
+    <g fill="#d99a16"><polygon points="142,186 150,172 158,186"/><polygon points="292,182 300,196 308,182"/></g>
+    <rect x="120" y="330" width="240" height="24" rx="12" fill="#2e9e5b"/>
+    <text x="240" y="346" text-anchor="middle" font-size="12.5" fill="#fff" font-weight="700">배출 TRO 0.1mg/L 이하일 때만 배출</text>
+  </svg></div>
+  <table>
+    <tr><th>구분</th><th>직접식 ECS</th><th>간접식 ECS-HYCHLOR</th></tr>
+    <tr><td><b>처리 범위</b></td><td>메인 배관 전체 유량이 ECU를 통과합니다</td><td>약 1%만 분기해 고농도 소독제를 만들어 주입합니다</td></tr>
+    <tr><td><b>공통</b></td><td colspan="2">배출 때는 ANU로 중화하고 TSU로 TRO를 확인한 뒤 선외로 배출합니다</td></tr>
+  </table>
+  <p class="note"><b>TRO</b> = Total Residual Oxidant = 잔류 산화제 총량. 소독제가 얼마나 남았는지 보는 값입니다. 급수 때는 목표치를 유지하고, 배출 때는 0.1mg/L 이하로 낮춥니다. 운전 목표값은 모델·염분·승인 조건과 매뉴얼을 확인하세요.</p>
+  <details><summary>자세히 보기</summary>
+    <p>확인 사항은 TRO 센서 상태, 중화제 잔량, 발라스트수 기록부 기록입니다.</p>
+  </details>
+</div></section>
+
+
+<section class="page" id="p6"><div class="card">
+  <p class="lead">이 시스템에서 새로 나온 약자</p>
+  <table>
+    <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
+    <tr><td><b>BWTS</b></td><td>Ballast Water Treatment System</td><td>발라스트수 처리장치, 급수 때 소독하고 배출 때 중화</td></tr>
+    <tr><td><b>ECU</b></td><td>Electro Chamber Unit</td><td>전기분해 챔버, 소독제를 만드는 장치</td></tr>
+    <tr><td><b>ANU</b></td><td>Auto Neutralization Unit</td><td>자동 중화 장치, 현장에서 NIU라고도 부릅니다</td></tr>
+    <tr><td><b>TSU</b></td><td>TRO Sensor Unit</td><td>TRO 센서 장치</td></tr>
+    <tr><td><b>HGU</b></td><td>Hypochlorite Generation Unit</td><td>차아염소산 생성 장치</td></tr>
+    <tr><td><b>TRO</b></td><td>Total Residual Oxidant</td><td>잔류 산화제 총량</td></tr>
+    <tr><td><b>IMO</b></td><td>International Maritime Organization</td><td>국제해사기구</td></tr>
+    <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
+  </table>
+</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
+$('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
+let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+let tanks=[35,50,20,65,40];
+const V={sea:false,over:false,t1:false,t2:false,t3:false,t4:false,t5:false};
+function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
+function valve(id,x,y,label,dx,dy,short){
+  const open=V[id],c=open?'#2e9e5b':'#d1493a';
+  return `<g class="vlv" data-v="${id}">
+    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
+}
+function pumpSym(x,y,name,on,fault){
+  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
+    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
+    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
+    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
+    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
+    `;
+}
+function draw(){
+  const running=pumpA||pumpB;
+  const openTanks=[1,2,3,4,5].filter(i=>V['t'+i]);
+  const filling=running&&V.sea&&openTanks.length&&!V.over;
+  const discharging=running&&!V.sea&&V.over&&openTanks.length;
+  const deadhead=running&&!filling&&!discharging;
+  let g='';
+  /* 선체 외판 바운더리: 오른쪽 선외 배출 */
+  g+=`<line x1="452" y1="36" x2="452" y2="330" stroke="#33424f" stroke-width="2.6" stroke-dasharray="12 7"/>
+      <text x="448" y="28" text-anchor="end" class="m">선체 외판 Hull Shell</text>
+      <text x="456" y="28" class="m">선외</text>`;
+  /* 배관 */
+  const seaLine='M20 300 L150 300 L150 190';
+  g+=`<path class="pipe" d="${seaLine}"/><path class="flow ${filling?'on':''}" d="${seaLine}"/>`;
+  g+=`<path class="pipe" d="M212 190 L472 190"/>`;
+  const segX=[212,252,292,332,372,412,446,472];
+  for(let k=0;k<segX.length-1;k++){
+    const a=segX[k],b=segX[k+1];
+    let on=false;
+    if(filling)on=openTanks.some(i=>[252,292,332,372,412][i-1]>=b-1);
+    if(discharging)on=openTanks.some(i=>[252,292,332,372,412][i-1]<=a+1);
+    if(on)g+=`<path class="flow on" d="M${a} 190 L${b} 190"/>`;
+  }
+  const tx=[252,292,332,372,412];
+  tx.forEach((x,i)=>{
+    const on=(filling||discharging)&&V['t'+(i+1)];
+    g+=`<path class="pipe" d="M${x} 190 L${x} 292"/><path class="flow ${on?'on':''}" d="M${x} 190 L${x} 292"/>`;
+    if(on)g+=arrow(x,252,filling?90:270);
+  });
+  if(filling)g+=arrow(150,240,270)+arrow(230,190,0);
+  if(discharging)g+=arrow(440,190,0);
+  /* 씨체스트 */
+  g+=`<rect x="58" y="282" width="56" height="36" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M58 282 L114 318 M114 282 L58 318" stroke="#8d99a6" stroke-width="1.6"/>
+      <text x="96" y="338" text-anchor="middle" font-size="11">씨체스트 Sea Chest</text>
+      <path d="M14 326 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#2f7fe0" stroke-width="2.4"/>
+      <text x="20" y="348" text-anchor="middle">바다</text>`;
+  /* 펌프 A/B */
+  g+=`<path class="pipe" d="M150 190 L168 190 M168 166 L168 214 M190 166 L212 166 L212 190 M190 214 L212 214 L212 190"/>`;
+  g+=pumpSym(179,166,'펌프 A',pumpA,faultA)+pumpSym(179,214,'펌프 B',pumpB,faultB);
+  /* 밸브 */
+  g+=valve('sea',140,300,'흡입 밸브',40,-18);
+  g+=`<rect x="128" y="258" width="24" height="14" fill="${V.sea?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
+      <text x="112" y="252" text-anchor="middle" font-size="9.5">리미트 스위치</text>
+      <line x1="140" y1="272" x2="140" y2="288" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  tx.forEach((x,i)=>{g+=valve('t'+(i+1),x,222,(i+1)+'번',0,-14,true);});
+  g+=valve('over',432,190,'선외 배출',-20,-36);
+  if(discharging)g+=`<g stroke="#2f7fe0" stroke-width="2.6" fill="none" stroke-linecap="round">
+      <path d="M474 190 q6 2 4 12"/><path d="M474 186 q8 -4 6 -14"/><path d="M474 194 q4 8 -2 16"/>
+      </g><g fill="#2f7fe0"><circle cx="476" cy="168" r="2.6"/><circle cx="470" cy="216" r="2.6"/><circle cx="478" cy="196" r="2.2"/></g>
+      <path d="M456 226 q6 -6 12 0 q6 6 12 0" fill="none" stroke="#2f7fe0" stroke-width="2.4"/>
+      <text x="468" y="246" text-anchor="middle" font-size="11">바다</text>`;
+  /* 탱크 1~5 */
+  tx.forEach((x,i)=>{
+    const lv=tanks[i],ty=330-lv/100*34;
+    g+=`<rect x="${x-19}" y="292" width="38" height="42" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+        <rect x="${x-17}" y="${ty}" width="34" height="${331-ty}" fill="#4f9fd8"/>
+        <text x="${x}" y="352" text-anchor="middle" font-size="10">${Math.round(lv)}%</text>`;
+  });
+  const v=$('verdict');v.classList.toggle('bad',deadhead||!!notice);
+  v.textContent=notice?notice:!running?'라인업부터 하세요. 적재는 씨체스트 흡입 + 탱크 밸브, 배출은 탱크 밸브 + 선외 배출입니다.'
+    :deadhead?'펌프는 도는데 갈 곳이 없습니다. 흡입과 목적지 밸브를 확인하세요 — 무유량 운전입니다.'
+    :filling?'적재 중. 바닷물이 No.'+openTanks.join(', No.')+' 탱크로 들어갑니다.'
+    :'배출 중. No.'+openTanks.join(', No.')+' 탱크 물이 선외로 나갑니다. (실무에서는 ANU 중화·TSU TRO 확인 후 배출합니다)';
+  /* 밸브 스위치: 상단 동일 크기 나열 / 펌프 스위치: 펌프 옆 작게 */
+  const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
+    <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
+    <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
+    <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
+  const vsw=[['sea','흡입',V.sea],['t1','1번',V.t1],['t2','2번',V.t2],['t3','3번',V.t3],['t4','4번',V.t4],['t5','5번',V.t5],['over','선외',V.over]];
+  vsw.forEach(([id,label,on],k)=>{g+=sw(id,14+k*64,40,60,label,on);});
+  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
+  g+=sw('pumpA',56,154,72,'펌프 A',pumpA);
+  g+=sw('pumpB',56,202,72,'펌프 B',pumpB);
+  pid.innerHTML=g;
+  pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.sw;
+    const suctionOpen=V.sea||[1,2,3,4,5].some(i=>V['t'+i]);
+    if(id==='pumpA'||id==='pumpB'){
+      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
+        $('verdict').classList.add('bad');
+        $('verdict').textContent='고장 상태입니다. 리셋을 눌러야 다시 기동할 수 있습니다.';
+        return;}
+      const turningOn=id==='pumpA'?!pumpA:!pumpB;
+      if(turningOn&&!suctionOpen){notice='인터록: 흡입 밸브가 모두 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
+      if(id==='pumpA')pumpA=!pumpA; else if(id==='pumpB')pumpB=!pumpB;
+    } else V[id]=!V[id];
+    notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  return {filling,discharging,openTanks};
+}
+const pid=$('pid');
+function trip(which){
+  if(which==='A'&&pumpA){pumpA=false;faultA=true;
+    if(!pumpB&&!faultB){pumpB=true;notice='펌프 A 고장 — 스탠바이 스타트로 펌프 B가 자동 기동했습니다.';}
+    else notice='펌프 A 고장 — 운전이 끊겼습니다.';}
+  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
+    if(!pumpA&&!faultA){pumpA=true;notice='펌프 B 고장 — 스탠바이 스타트로 펌프 A가 자동 기동했습니다.';}
+    else notice='펌프 B 고장 — 운전이 끊겼습니다.';}
+  else notice='운전 중인 펌프가 없습니다. 먼저 펌프를 기동하세요.';
+  draw();}
+$('tripA').addEventListener('click',()=>trip('A'));
+$('tripB').addEventListener('click',()=>trip('B'));
+$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
+setInterval(()=>{const r=draw();
+  r.openTanks.forEach(i=>{if(r.filling)tanks[i-1]=Math.min(100,tanks[i-1]+0.8);
+    if(r.discharging)tanks[i-1]=Math.max(2,tanks[i-1]-0.8);});
+},500);
+draw();
+const bal=$('balSlider');
+function draft(){const v=+bal.value;$('balVal').textContent=v+'%';
+  $('shipG').setAttribute('transform','translate(0,'+((v-50)*0.28)+')');
+  $('draftTxt').textContent=v<30?'부족: 배가 너무 떠서 프로펠러가 물 밖으로 나옵니다'
+    :v>75?'과다: 배가 너무 가라앉아 갑판이 물에 가까워집니다'
+    :'적정: 흘수가 맞아 안정적으로 항해합니다';}
+bal.addEventListener('input',draft);draft();
+let bwts=false;
+function bwtsDraw(){
+  $('bwtsBtn').textContent='BWTS 가동: '+(bwts?'켜짐':'꺼짐');
+  $('bwtsBtn').classList.toggle('on',bwts);
+  $('microbesB').innerHTML=bwts?'':'<circle cx="320" cy="162" r="5"/><circle cx="370" cy="184" r="4"/><circle cx="420" cy="160" r="5"/><circle cx="345" cy="196" r="3.5"/><circle cx="398" cy="196" r="4"/>';
+  $('bwtsTxt').textContent=bwts?'BWTS로 미생물을 제거해 배출합니다. B 해역이 보호됩니다.'
+    :'처리 없이 배출하면 A 해역 미생물이 B 해역으로 옮겨가 해양 오염이 됩니다.';}
+$('bwtsBtn').addEventListener('click',()=>{bwts=!bwts;bwtsDraw();});bwtsDraw();
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body></html>

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compressed Air System</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:10px 8px 40px}
+h1{font-size:21px;margin:0}h1 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+.lead{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.5}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:12px;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
+.bigchain{font-size:clamp(21px,6.2vw,30px);font-weight:800;line-height:1.35;margin:8px 0 2px}
+.bigchain .hl{background:var(--coil);color:#222;padding:0 6px;border-radius:6px}
+.pidwrap{background:#f7f5ef;border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:#1d2733;font-size:12px;font-weight:700}
+svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
+.pipe{fill:none;stroke:#33424f;stroke-width:3.2;stroke-linejoin:round}
+.flow{fill:none;stroke:var(--blue);stroke-width:3;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.flow.on{opacity:1;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
+.tag{cursor:pointer}.tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
+.tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
+.ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
+button.on{background:var(--coil);color:#222}
+.verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
+.verdict.bad{border-color:var(--red);background:#fdeceb;color:#7a1d14}
+@media(prefers-color-scheme:dark){.verdict.bad{background:#3a1d1a;color:#ffb4a8}}
+.note{font-size:13px;color:var(--mut);font-weight:600;margin-top:8px;line-height:1.55}
+.step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:none}
+.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:800;text-align:center;line-height:26px;font-size:14px}
+.step b{font-size:16px}.step p{margin:1px 0 0;font-size:14px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+th{border-top:none;font-size:12px;color:var(--mut)}
+details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;cursor:pointer}
+a{color:var(--blue);font-weight:700}
+@media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
+.tabs button{font-size:14px;padding:11px 0}
+.simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+</style></head>
+<body><main>
+<h1>Compressed Air System</h1>
+<nav class="tabs" id="tabs">
+  <button data-p="p1" class="on">① 목적</button>
+  <button data-p="p2">② 위치</button>
+  <button data-p="p3">③ P&amp;ID</button>
+  <button data-p="p4">④ 감압</button>
+  <button data-p="p6">⑤ 약자</button>
+</nav>
+<style>.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:11px}
+@media(min-width:900px){.tabs button{font-size:14px}}
+.vlv{cursor:pointer}.vlv text{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:#f7f5ef;stroke-width:3px;stroke-linejoin:round}</style>
+
+
+<section class="page on" id="p1"><div class="card">
+  <p class="lead">30kg으로 저장하고, 감압해서 7kg과 10 bar로 나눠 씁니다.</p>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">저장: 컴프레서 → <span class="hl">30kg 리시버</span> → 시동</div>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">7kg 컨트롤</span> · 10 bar 워킹</div>
+  <p class="note">설계 목적은 두 가지입니다. 첫째, 기관 시동에 필요한 큰 에너지를 30kg으로 저장해 두는 것입니다. 둘째, 자동화 기기가 쓰는 컨트롤 에어는 7kg으로 감압하고 말리고 걸러서 깨끗하게 보내는 것입니다. 공구·청소용 워킹 에어는 10 bar입니다.</p>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 230" role="img" aria-label="압축공기 압력 단계"><style>.flow{stroke-width:6}</style>
+    <path class="pipe" d="M96 92 L196 92"/><path class="flow on" d="M96 92 L196 92"/>
+    <rect x="24" y="62" width="72" height="60" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <path d="M38 104 L52 80 L66 104 L80 80" fill="none" stroke="#33424f" stroke-width="2.4"/>
+    <text x="60" y="140" text-anchor="middle" font-size="11">컴프레서</text>
+    <rect x="196" y="34" width="64" height="116" rx="30" fill="#d7ecf7" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="228" y="86" text-anchor="middle" font-size="12">리시버</text>
+    <text x="228" y="104" text-anchor="middle" font-size="12">30kg</text>
+    <path class="pipe" d="M260 56 L450 56"/><path class="flow on" d="M260 56 L450 56"/>
+    <text x="356" y="46" text-anchor="middle" font-size="11">시동 에어 30kg → 주기관·발전기</text>
+    <path class="pipe" d="M260 96 L450 96"/><path class="flow on" d="M260 96 L450 96"/>
+    <polygon points="300,86 300,106 316,96" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon points="332,86 332,106 316,96" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <text x="316" y="122" text-anchor="middle" font-size="10.5">감압 밸브</text>
+    <text x="404" y="86" text-anchor="middle" font-size="11">컨트롤 7kg</text>
+    <path class="pipe" d="M260 140 L450 140"/><path class="flow on" d="M260 140 L450 140"/>
+    <polygon points="300,130 300,150 316,140" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon points="332,130 332,150 316,140" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <text x="404" y="130" text-anchor="middle" font-size="11">워킹 10 bar</text>
+    <text x="240" y="196" text-anchor="middle" font-size="13" font-weight="700">높게 저장하고, 낮춰서 씁니다</text>
+    <g fill="#1d6fb8"><polygon points="140,84 156,92 140,100"/></g>
+  </svg></div>
+  <p class="note">규칙: 리시버 저장량으로 가역 기관 12회 연속 시동이 가능해야 하고, 컴프레서는 1시간 안에 최대 압력까지 충전할 수 있어야 합니다. 리시버는 2기를 독립으로 쓸 수 있게 둡니다.</p>
+  <details><summary>자세히 보기</summary>
+    <p>컨트롤 에어는 물기와 기름이 섞이면 포지셔너와 액추에이터가 붙어 버립니다. 그래서 감압 뒤에 드라이어와 필터를 거치고, 끝단마다 에어 셋(Air Set = 필터+감압기)을 답니다.</p>
+    <p>워킹 에어를 11 bar로 올려 달라는 요청이 현장에서 나오기도 합니다. 공구 힘은 세지지만 호스와 기기 정격, 누설이 늘어나므로 임의로 올리지 말고 정격을 확인한 뒤 조정하세요.</p>
+  </details>
+</div></section>
+
+<section class="page" id="p2"><div class="card">
+  <p class="lead">컴프레서와 리시버는 기관실, 컨트롤 에어는 배 전체로 갑니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="압축공기 장비 선박 내 위치">
+    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+<rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
+<rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
+<path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
+<text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
+<g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
+<line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
+<text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
+    <rect x="64" y="164" width="140" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="134" y="182" text-anchor="middle">기관실</text>
+    <rect x="78" y="196" width="44" height="34" rx="6" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <path d="M86 222 L94 206 L102 222 L110 206" fill="none" stroke="#33424f" stroke-width="2.2"/>
+    <text x="100" y="244" text-anchor="middle" font-size="9.5">컴프레서</text>
+    <rect x="140" y="190" width="34" height="48" rx="16" fill="#d7ecf7" stroke="#1d2733" stroke-width="2"/>
+    <text x="157" y="252" text-anchor="middle" font-size="9.5">리시버 30kg</text>
+    <path d="M204 196 L396 196" fill="none" stroke="#2f7fe0" stroke-width="3"/>
+    <text x="300" y="188" text-anchor="middle" font-size="11">컨트롤 에어 7kg 라인</text>
+    <path d="M204 224 L396 224" fill="none" stroke="#7ab5e8" stroke-width="3"/>
+    <text x="300" y="244" text-anchor="middle" font-size="11">워킹 에어 10 bar 라인</text>
+    <g font-size="10" text-anchor="middle">
+      <circle cx="252" cy="196" r="7" class="sym"/><text x="252" y="214">포지셔너</text>
+      <circle cx="330" cy="196" r="7" class="sym"/><text x="330" y="214">에어 셋</text>
+      <circle cx="396" cy="224" r="7" class="sym"/><text x="396" y="244">공구</text>
+    </g>
+  </svg></div>
+  <p class="note">리시버는 세로로 길게 세워 물이 아래로 모이게 하고, 아래쪽 드레인을 주기적으로 빼 줍니다. 안전밸브는 30kg 계통에서 약 32kg에 열리는 것이 대표값입니다.</p>
+</div></section>
+
+<section class="page" id="p3">
+  <div class="card"><p class="lead">스위치로 라인업하고, 컴프레서를 돌려 보세요.</p>
+  <p class="note">순서: ① 토출 밸브 열기 ② 사용할 라인 열기 ③ 컴프레서 기동. 초록 LED가 열림/운전입니다.</p></div>
+  <div class="simGrid">
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="압축공기 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="tripA" style="flex:1">1번 고장</button>
+        <button id="tripB" style="flex:1">2번 고장</button>
+        <button id="resetBtn" style="flex:1">펌프 리셋</button>
+      </div>
+      <div class="verdict" id="verdict">라인업부터 하세요. 토출 밸브를 열고 컴프레서를 기동하세요.</div>
+      <details><summary>자세히 보기</summary>
+        <p>실무에서는 압력 스위치가 리시버 압력을 보고 컴프레서를 자동 기동·정지합니다. 운전기가 고장 나면 스탠바이가 자동 기동합니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p4"><div class="card">
+  <p class="lead">감압 밸브가 30kg을 7kg과 10 bar로 낮춥니다.</p>
+  <p class="note">감압 밸브(Reducing Valve = 압력을 낮춰 일정하게 유지하는 밸브)는 출구 압력을 보고 스스로 여닫습니다. 입구가 흔들려도 출구는 설정값으로 유지됩니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 310" role="img" aria-label="감압 흐름"><style>.flow{stroke-width:6}</style>
+    <rect x="4" y="6" width="472" height="128" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="28" font-size="16" font-weight="700">컨트롤 에어 — 30kg → 7kg</text>
+    <path class="pipe" d="M30 84 L450 84"/><path class="flow on" d="M30 84 L450 84"/>
+    <text x="58" y="74" text-anchor="middle" font-size="11">리시버 30kg</text>
+    <polygon points="140,72 140,96 158,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon points="176,72 176,96 158,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <path d="M158 72 L158 56 M146 56 L170 56" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="158" y="116" text-anchor="middle" font-size="11">감압 밸브</text>
+    <rect x="216" y="62" width="70" height="44" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
+    <text x="251" y="82" text-anchor="middle" font-size="11">드라이어</text>
+    <text x="251" y="98" text-anchor="middle" font-size="10">물기 제거</text>
+    <rect x="316" y="62" width="56" height="44" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+    <path d="M324 68 L364 100 M364 68 L324 100" stroke="#d99a16" stroke-width="2"/>
+    <text x="344" y="122" text-anchor="middle" font-size="11">필터</text>
+    <text x="420" y="74" text-anchor="middle" font-size="11">포지셔너</text>
+    <text x="420" y="104" text-anchor="middle" font-size="11">7kg</text>
+    <rect x="4" y="146" width="472" height="118" rx="10" fill="none" stroke="#c9a34a" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="14" y="168" font-size="16" font-weight="700">워킹 에어 — 30kg → 10 bar</text>
+    <path class="pipe" d="M30 220 L450 220"/><path class="flow on" d="M30 220 L450 220"/>
+    <text x="58" y="210" text-anchor="middle" font-size="11">리시버 30kg</text>
+    <polygon points="140,208 140,232 158,220" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon points="176,208 176,232 158,220" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <path d="M158 208 L158 192 M146 192 L170 192" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="158" y="252" text-anchor="middle" font-size="11">감압 밸브</text>
+    <text x="330" y="210" text-anchor="middle" font-size="11">공구 · 청소 · 갑판 작업</text>
+    <text x="430" y="210" text-anchor="middle" font-size="11">10 bar</text>
+    <text x="240" y="294" text-anchor="middle" font-size="12.5" font-weight="700">컨트롤만 말리고 거릅니다</text>
+  </svg></div>
+  <table>
+    <tr><th>구분</th><th>압력</th><th>쓰는 곳</th></tr>
+    <tr><td><b>시동 에어</b></td><td>30kg</td><td>주기관·발전기 시동</td></tr>
+    <tr><td><b>컨트롤 에어</b></td><td>7kg</td><td>포지셔너, 에어 셋, 자동화 기기</td></tr>
+    <tr><td><b>워킹 에어</b></td><td>10 bar</td><td>공구, 청소, 갑판 작업</td></tr>
+  </table>
+  <details><summary>자세히 보기</summary>
+    <p>컨트롤 에어 압력이 떨어지면 밸브가 정해진 안전 위치로 갑니다. 어떤 밸브는 열리고(Fail Open = 고장 시 열림), 어떤 밸브는 닫힙니다(Fail Close = 고장 시 닫힘).</p>
+  </details>
+</div></section>
+
+<section class="page" id="p6"><div class="card">
+  <p class="lead">이 시스템에서 새로 나온 약자</p>
+  <table>
+    <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
+    <tr><td><b>kg</b></td><td>kg/cm²</td><td>현장 압력 표기, 1kg/cm²는 약 0.98 bar입니다</td></tr>
+    <tr><td><b>bar</b></td><td>bar</td><td>압력 단위</td></tr>
+    <tr><td><b>PT</b></td><td>Pressure Transmitter</td><td>압력 전송기</td></tr>
+    <tr><td><b>PSL</b></td><td>Pressure Switch Low</td><td>압력 저하 스위치, 저압 알람</td></tr>
+    <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
+  </table>
+</div></section>
+</main>
+<script>
+
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
+$('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
+function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
+const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
+  <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
+  <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
+  <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
+function pumpSym(x,y,on,fault){
+  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
+    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
+    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
+    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
+    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+}
+
+let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+let press=24;
+const V={dis:false,start:false,ctrl:false,work:false};
+function valve(id,x,y,label,dx,dy){
+  const open=V[id],c=open?'#2e9e5b':'#d1493a';
+  return `<g class="vlv" data-v="${id}">
+    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${open?' 열림':' 닫힘'}</text></g>`;
+}
+const pid=$('pid');
+function draw(){
+  const running=pumpA||pumpB;
+  const charging=running&&V.dis;
+  const using=(V.start||V.ctrl||V.work);
+  let g='';
+  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
+  g+=sw('dis',36,40,96,'토출',V.dis)+sw('start',142,40,96,'시동',V.start)+sw('ctrl',248,40,110,'컨트롤 7kg',V.ctrl)+sw('work',368,40,104,'워킹 10bar',V.work);
+  /* 배관 */
+  g+=`<path class="pipe" d="M162 140 L210 140 M162 220 L210 220 L210 140 M210 180 L246 180"/>`;
+  g+=`<path class="pipe" d="M310 130 L452 130 M310 190 L452 190 M310 250 L452 250 M282 130 L282 250"/>`;
+  if(charging)g+=`<path class="flow on" style="stroke-width:6" d="M162 140 L210 140 L210 180 L246 180"/>`;
+  if(using&&press>8){
+    if(V.start)g+=`<path class="flow on" style="stroke-width:6" d="M310 130 L452 130"/>`+arrow(420,130,0);
+    if(V.ctrl)g+=`<path class="flow on" style="stroke-width:6" d="M310 190 L452 190"/>`+arrow(420,190,0);
+    if(V.work)g+=`<path class="flow on" style="stroke-width:6" d="M310 250 L452 250"/>`+arrow(420,250,0);
+  }
+  /* 컴프레서 A/B 윤곽: 실린더+모터 */
+  const comp=(x,y,on,fault,label)=>{
+    if(fault)return pumpSym(x,y,on,true);
+    return `<rect x="${x-24}" y="${y-26}" width="48" height="52" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M${x-14} ${y+14} L${x-5} ${y-12} L${x+4} ${y+14} L${x+13} ${y-12}" fill="none" stroke="${on?'#2e9e5b':'#33424f'}" stroke-width="2.6"/>
+      <text x="${x}" y="${y+42}" text-anchor="middle" font-size="10.5">${label}</text>`;};
+  g+=comp(138,140,pumpA,faultA,'컴프레서 A')+comp(138,220,pumpB,faultB,'컴프레서 B');
+  g+=sw('pumpA',16,128,72,'기계 A',pumpA)+sw('pumpB',16,208,72,'기계 B',pumpB);
+  /* 리시버 윤곽 */
+  const fh=Math.min(120,press/32*120);
+  g+=`<rect x="246" y="110" width="64" height="150" rx="30" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <rect x="250" y="${256-fh}" width="56" height="${fh}" rx="24" fill="#bfe0f2"/>
+      <text x="278" y="176" text-anchor="middle" font-size="11">리시버</text>
+      <text x="278" y="196" text-anchor="middle" font-size="13">${press.toFixed(0)}kg</text>
+      <text x="278" y="282" text-anchor="middle" font-size="10.5">메인 에어 리시버</text>`;
+  /* 사용처 라벨 */
+  g+=`<text x="452" y="118" text-anchor="end" font-size="11">기관 시동 30kg</text>
+      <text x="452" y="178" text-anchor="end" font-size="11">포지셔너 7kg</text>
+      <text x="452" y="238" text-anchor="end" font-size="11">공구 10 bar</text>`;
+  /* 감압 밸브 심볼 (컨트롤/워킹) */
+  const red=(x,y)=>`<polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M${x} ${y-10} L${x} ${y-24} M${x-10} ${y-24} L${x+10} ${y-24}" stroke="#1d2733" stroke-width="2"/>`;
+  g+=red(340,190)+red(340,250);
+  g+=`<text x="340" y="216" text-anchor="middle" font-size="10">감압</text>
+      <text x="340" y="276" text-anchor="middle" font-size="10">감압</text>`;
+  /* 밸브 */
+  g+=valve('dis',186,140,'토출',14,-24);
+  g+=valve('start',392,130,'시동',0,28);
+  const v=$('verdict');
+  const low=press<18;
+  v.classList.toggle('bad',low||!!notice);
+  v.textContent=notice?notice:low?'리시버 압력이 낮습니다. 컴프레서를 기동해 충전하세요.'
+    :charging?'충전 중입니다. 리시버 압력이 올라갑니다.'
+    :using?'사용 중입니다. 쓰는 만큼 리시버 압력이 내려갑니다.'
+    :'라인업부터 하세요. 토출 밸브를 열고 컴프레서를 기동하세요.';
+  pid.innerHTML=g;
+  pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.sw;
+    if(id==='pumpA'||id==='pumpB'){
+      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
+        $('verdict').classList.add('bad');
+        $('verdict').textContent='고장 상태입니다. 펌프 리셋을 눌러야 다시 기동할 수 있습니다.';return;}
+      const turningOn=id==='pumpA'?!pumpA:!pumpB;
+      if(turningOn&&!V.dis){notice='인터록: 토출 밸브가 닫혀 있어 컴프레서가 기동하지 않습니다. 토출 밸브부터 여세요.';draw();return;}
+      if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
+    } else V[id]=!V[id];
+    notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  return {charging,using};
+}
+function trip(which){
+  if(which==='A'&&pumpA){pumpA=false;faultA=true;
+    if(!pumpB&&!faultB){pumpB=true;notice='컴프레서 A 고장 — 스탠바이 스타트로 B가 자동 기동했습니다.';}
+    else notice='컴프레서 A 고장 — 운전이 끊겼습니다.';}
+  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
+    if(!pumpA&&!faultA){pumpA=true;notice='컴프레서 B 고장 — 스탠바이 스타트로 A가 자동 기동했습니다.';}
+    else notice='컴프레서 B 고장 — 운전이 끊겼습니다.';}
+  else notice='운전 중인 컴프레서가 없습니다. 먼저 기동하세요.';
+  draw();}
+$('tripA').addEventListener('click',()=>trip('A'));
+$('tripB').addEventListener('click',()=>trip('B'));
+$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 기계는 그대로 돕니다.';draw();});
+setInterval(()=>{const r=draw();
+  if(r.charging)press=Math.min(30,press+0.5);
+  if(r.using)press=Math.max(6,press-0.35);},500);
+draw();
+if(location.hash)show(location.hash.slice(1));
+</script>
+</body></html>

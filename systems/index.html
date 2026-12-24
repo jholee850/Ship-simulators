@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship Systems</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;margin:0;padding:20px 16px 40px;background:#f4f1ea;color:#1d2733}
+@media(prefers-color-scheme:dark){body{background:#14181d;color:#eef2f5}}
+h1{font-size:30px;margin:0 0 4px}
+.sub{opacity:.7;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:760px;margin:0 auto}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border:2px solid #1d2733;border-radius:14px;padding:16px 18px}
+@media(prefers-color-scheme:dark){a.card{background:#1e242c;border-color:#8aa5b1}}
+a.card b{font-size:21px;display:block;margin-bottom:4px}
+a.card span{opacity:.75;font-size:15px}
+.wrap{max-width:760px;margin:0 auto}
+</style></head><body><div class="wrap">
+<h1>Ship Systems</h1>
+<p class="sub">Ship Systems · 목적 → 위치 → P&amp;ID 순서로 봅니다</p>
+<div class="grid">
+<a class="card" href="cooling.html"><b>Cooling System</b><span>Central Cooling · HT → LT → 바다로 열을 버립니다</span></a>
+<a class="card" href="lube-oil.html"><b>Lube Oil System</b><span>Lube Oil · 섬프 → 펌프 → 쿨러 → 필터 → 베어링</span></a>
+<a class="card" href="fuel-oil.html"><b>Fuel Oil System</b><span>Fuel Oil · 청정 라인과 공급 라인, 점도 제어</span></a>
+<a class="card" href="compressed-air.html"><b>Compressed Air System</b><span>Compressed Air · 30kg 시동, 7kg 컨트롤, 10 bar 워킹</span></a>
+<a class="card" href="fresh-water.html"><b>Fresh Water System</b><span>Fresh Water · 조수기와 하이드로포어</span></a>
+<a class="card" href="steam-boiler.html"><b>Steam Boiler System</b><span>Steam Boiler · 급수와 수위 트립</span></a>
+<a class="card" href="bilge.html"><b>Bilge System</b><span>Bilge · OWS와 15ppm 배출 기준</span></a>
+<a class="card" href="ballast.html"><b>Ballast System</b><span>Ballast · BWTS 소독과 중화</span></a>
+<a class="card" href="fire.html"><b>Fire System</b><span>Fire · 파이어 메인와 비상 펌프</span></a>
+</div></div></body></html>
