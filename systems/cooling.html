@@ -23,12 +23,14 @@ svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
 .pipe{fill:none;stroke:#33424f;stroke-width:3.2;stroke-linejoin:round}
 .flow{fill:none;stroke:var(--blue);stroke-width:6;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .flow.on{opacity:1;animation:dash .7s linear infinite}
+.flow.seg{opacity:.5}.flow.seg.on{opacity:1}
 @keyframes dash{to{stroke-dashoffset:-17}}
 .sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
+.vlv,.pumpctl{cursor:pointer}.hit{fill:transparent;stroke:none}
 .tag{cursor:pointer}.tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
 .tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
 .ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+input[type=range]{width:100%;margin:0;height:34px;accent-color:var(--org)}
 button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
 button.on{background:var(--coil);color:#222}
 .verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
@@ -52,8 +54,8 @@ a{color:var(--blue);font-weight:700}
 <h1>Cooling System</h1>
 <nav class="tabs" id="tabs">
   <button data-p="p1" class="on">① 목적</button>
-  <button data-p="p2">② 위치</button>
-  <button data-p="p3">③ P&amp;ID</button>
+  <button data-p="p2">② HT P&amp;ID</button>
+  <button data-p="p3">③ LT P&amp;ID</button>
   <button data-p="p4">④ 온도조절</button>
   <button data-p="p5">⑤ 약자</button>
 </nav>
@@ -61,120 +63,319 @@ a{color:var(--blue);font-weight:700}
 @media(min-width:900px){.tabs button{font-size:14px}}
 .vlv{cursor:pointer}.vlv text{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:#f7f5ef;stroke-width:3px;stroke-linejoin:round}</style>
 <section class="page on" id="p1"><div class="card">
-  <p class="lead">기관의 열을 받아 바다로 버립니다. 해수는 쿨러 하나만 만납니다.</p>
-  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">열: 기관 → HT → LT → <span class="hl">센트럴 쿨러</span> → 바다</div>
-  <p class="note"><b>HT</b> = High Temperature = 고온 청수(약 80~90°C). 기관 실린더를 직접 식힙니다.<br>
-  <b>LT</b> = Low Temperature = 저온 청수(약 36°C). 보조기기를 식히고 HT의 열도 받습니다.<br>
-  <b>SW</b> = Sea Water = 바닷물. 센트럴 쿨러에서 LT의 열만 받아 선외로 나갑니다.</p>
-  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 210" role="img" aria-label="열 이동 방향">
-    <rect x="16" y="70" width="86" height="80" fill="#f6c9a8" stroke="#1d2733" stroke-width="2.2"/>
-    <path d="M28 150 L28 96 L44 96 L44 150 M52 150 L52 96 L68 96 L68 150 M76 150 L76 96 L90 96 L90 150" fill="none" stroke="#1d2733" stroke-width="2"/>
-    <text x="59" y="62" text-anchor="middle" font-size="14" font-weight="700">주기관</text>
-    <rect x="150" y="70" width="86" height="80" fill="#f9dfae" stroke="#1d2733" stroke-width="2.2"/>
-    <path d="M162 86 q10 10 20 0 q10 -10 20 0 q10 10 20 0 M162 110 q10 10 20 0 q10 -10 20 0 q10 10 20 0 M162 134 q10 10 20 0 q10 -10 20 0 q10 10 20 0" fill="none" stroke="#e07a1f" stroke-width="3"/>
-    <text x="193" y="62" text-anchor="middle" font-size="14" font-weight="700">HT 회로</text>
-    <text id="htTemp" x="193" y="172" text-anchor="middle" font-size="14" font-weight="700">약 85°C</text>
-    <rect x="284" y="70" width="86" height="80" fill="#cdeeda" stroke="#1d2733" stroke-width="2.2"/>
-    <path d="M296 86 q10 10 20 0 q10 -10 20 0 q10 10 20 0 M296 110 q10 10 20 0 q10 -10 20 0 q10 10 20 0 M296 134 q10 10 20 0 q10 -10 20 0 q10 10 20 0" fill="none" stroke="#2e9e5b" stroke-width="3"/>
-    <text x="327" y="62" text-anchor="middle" font-size="14" font-weight="700">LT 회로</text>
-    <text x="327" y="172" text-anchor="middle" font-size="14" font-weight="700">약 36°C</text>
-    <path d="M386 92 L452 92 L452 150 L386 150 Z" fill="#bfe0f2" stroke="#1d2733" stroke-width="2.2"/>
-    <path d="M386 104 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 M386 126 q8 -6 16 0 q8 6 16 0 q8 -6 16 0" fill="none" stroke="#2f7fe0" stroke-width="3"/>
-    <text x="419" y="62" text-anchor="middle" font-size="14" font-weight="700">바다</text>
-    <g fill="#d1493a"><polygon points="104,102 134,110 104,118"/><polygon points="238,102 268,110 238,118"/><polygon points="372,102 384,110 372,118"/></g>
-    <text x="240" y="198" text-anchor="middle" font-size="13" font-weight="700">열은 뜨거운 쪽에서 차가운 쪽으로만 이동합니다</text>
+  <div class="intro-card" style="box-sizing:border-box;padding:20px 18px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:12px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin-bottom:8px">④ CENTRAL COOLING SYSTEM</div>
+  <div style="font-size:clamp(21px,6vw,25px);line-height:1.22;font-weight:800;margin-bottom:9px">모든 기계는 열을 냅니다.<br>잘 식혀줘야 잘 돌아갑니다.</div>
+  <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">기관과 보조기기 열을 청수가 받아 바다로 배출</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">흡열</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">순환</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">방열</span></div>
+</div>
+  <p class="lead">선박의 엔진과 보조기기를 냉각하는 중앙 냉각 시스템입니다. 해수(SW)와 청수(FW)를 열교환하여 장비를 냉각하며, 청수는 HT와 LT 두 개의 독립된 회로로 구성됩니다.</p>
+  <div class="bigchain" style="font-size:clamp(13px,4vw,26px)">Sea Water → Central Cooling Pump 2대 병렬 → <span class="hl">Central Cooler</span> → 선외 배출</div>
+  <p class="note"><b>① LT</b> = Low Temperature = 저온 청수 회로(약 36°C). Generator LO Cooler·Charge Air Cooler, Air Compressor, Scavenge Air Cooler, Package A/C(ECR·W/H)를 냉각합니다.<br>
+  <b>② HT</b> = High Temperature = 고온 청수 회로(약 75~80°C). Main Engine과 Generator의 Jacket을 냉각하고, 3-way TCV로 온도를 조절하며, HT Cooler를 통해 열을 LT 회로로 전달합니다.</p>
+  <p class="note"><b>핵심:</b> 해수는 Central Cooler에서 열을 제거하고 선외로 배출되며, 청수 HT/LT는 각 장비를 순환하는 폐회로입니다. Central Cooler가 LT를 식히는 쿨러이므로 LT Cooler라고도 부르며, 별도 장비가 아닙니다.</p>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 878" role="img" aria-label="Central Cooling System HT LT 구조">
+    <rect x="4" y="6" width="472" height="306" rx="10" fill="none" stroke="#c98a4a" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <text x="14" y="30" font-size="16">HT — M/E · G/E Jacket Cooling</text>
+    <rect x="330" y="36" width="130" height="28" rx="14" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="395" y="55" text-anchor="middle" font-size="11">Expansion Tank</text>
+    <path d="M395 64 L395 86" fill="none" stroke="#33424f" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="62" y="60" text-anchor="middle" font-size="11.5">HT Cooler</text>
+    <rect x="20" y="66" width="84" height="96" fill="#f9dfae" stroke="#1d2733" stroke-width="2.2"/><path d="M30 68 L37 114 L30 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M42 68 L49 114 L42 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M54 68 L61 114 L54 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M66 68 L73 114 L66 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M78 68 L85 114 L78 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M90 68 L97 114 L90 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M102 68 L109 114 L102 160" fill="none" stroke="#5b7d94" stroke-width="2.6"/>
+    <text x="62" y="118" text-anchor="middle" font-size="9" style="paint-order:stroke;stroke:#f9dfae;stroke-width:4px">LT로 식힙니다</text>
+    <path class="pipe" d="M104 86 L410 86 M292 86 L292 100 M410 86 L410 100"/>
+    <path class="flow on" d="M104 86 L410 86 M292 86 L292 100 M410 86 L410 100" style="stroke:#e07a1f"/>
+    <polygon points="382,79 382,93 396,86" fill="#e07a1f"/>
+    <polygon points="286,92 298,92 292,102" fill="#e07a1f"/><polygon points="404,92 416,92 410,102" fill="#e07a1f"/>
+    <g><rect x="285" y="81" width="14" height="24" fill="#f7f5ef"/><path class="pipe" d="M284 86 L300 86"/><path class="flow on" d="M284 86 L300 86" style="stroke:#e07a1f"/><polygon data-sm="1" points="286,82.6 298,82.6 292,93" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/><polygon data-sm="1" points="286,103.4 298,103.4 292,93" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/></g>
+    <g><rect x="403" y="81" width="14" height="24" fill="#f7f5ef"/><path class="pipe" d="M402 86 L418 86"/><path class="flow on" d="M402 86 L418 86" style="stroke:#e07a1f"/><polygon data-sm="1" points="404,82.6 416,82.6 410,93" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/><polygon data-sm="1" points="404,103.4 416,103.4 410,93" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/></g>
+    <text x="252" y="74" text-anchor="middle" font-size="12" fill="#e07a1f">Jacket 입구 약 75~80°C</text>
+    <circle cx="150" cy="86" r="15" class="sym"/><polygon points="144,79 144,93 157,86" fill="#1d2733"/>
+    <text x="150" y="116" text-anchor="middle" font-size="10">HT Pump</text>
+    <path class="pipe" d="M215 176 L215 86"/>
+    <path class="flow on" d="M215 176 L215 86" style="stroke:#d1493a"/>
+    <polygon points="209,122 221,122 215,110" fill="#d1493a"/><text x="208" y="138" text-anchor="end" font-size="10">바이패스</text>
+    <path class="pipe" d="M292 164 L292 176 M410 164 L410 176 L130 176 L130 140 L94 140"/>
+    <path class="flow on" d="M292 164 L292 176 M410 164 L410 176 L130 176 L130 140 L94 140" style="stroke:#d1493a"/>
+    <polygon points="190,169 190,183 176,176" fill="#d1493a"/><polygon points="346,169 346,183 332,176" fill="#d1493a"/>
+    <rect x="204" y="165" width="22" height="22" fill="#f7f5ef"/><g><polygon data-sm="1" points="204.6,170 204.6,182 215,176" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="225.4,170 225.4,182 215,176" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="209,165.6 221,165.6 215,176" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/></g>
+    <path d="M186 202 L206 189" fill="none" stroke="#33424f" stroke-width="1.6"/><polygon points="210,186 198,187 204,196" fill="#33424f"/><text x="153" y="206" text-anchor="middle" font-size="9.5">3-way TCV</text>
+    <rect x="238" y="100" width="108" height="64" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M252 140 L252 118 L262 118 L262 112 L292 112 L292 118 L302 118 L302 140 Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2"/>
+    <path d="M267 118 L267 140 M282 118 L282 140" stroke="#1d2733" stroke-width="1.6"/>
+    <circle cx="322" cy="126" r="13" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="322" cy="126" r="5" fill="none" stroke="#1d2733" stroke-width="1.6"/>
+    <text x="292" y="154" text-anchor="middle" font-size="8">Generator G/E Jacket</text>
+    <rect x="356" y="100" width="108" height="64" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M374 140 L374 118 L386 118 L386 112 L434 112 L434 118 L446 118 L446 140 Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2"/>
+    <path d="M394 118 L394 140 M414 118 L414 140" stroke="#1d2733" stroke-width="1.6"/>
+    <text x="410" y="154" text-anchor="middle" font-size="10">Main Engine M/E</text>
+    <path d="M250 218 L262 184" stroke="#d1493a" stroke-width="1.6"/><polygon points="263,181 256,190 266,192" fill="#d1493a"/><text x="150" y="232" text-anchor="start" font-size="11.5" fill="#d1493a">Jacket 출구 약 85~90°C</text>
+
+
+    <path class="pipe" d="M320 176 L320 232 M400 232 L400 176"/>
+    <path class="flow on" d="M320 176 L320 232" style="stroke:#d1493a"/>
+    <path class="flow on" d="M400 232 L400 176" style="stroke:#e07a1f"/>
+    <polygon points="314,222 326,222 320,232" fill="#d1493a"/><polygon points="394,186 406,186 400,176" fill="#e07a1f"/>
+    <circle cx="320" cy="176" r="4" fill="#d1493a"/><circle cx="400" cy="176" r="4" fill="#d1493a"/>
+    <rect x="313" y="206" width="14" height="24" fill="#f7f5ef"/><g><polygon data-sm="1" points="314,207.6 326,207.6 320,218" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="314,228.4 326,228.4 320,218" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/></g>
+    <rect x="286" y="232" width="150" height="40" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M300 264 L300 244 L312 244 L312 240 L340 240 L340 244 L352 244 L352 264 Z" fill="#dcebf0" stroke="#1d2733" stroke-width="1.8"/>
+    <text x="398" y="248" text-anchor="middle" font-size="9.5">Fresh Water</text>
+    <text x="398" y="261" text-anchor="middle" font-size="9.5">Generator FWG</text>
+    <text x="361" y="290" text-anchor="middle" font-size="9.5" fill="#d1493a">HT 폐열로 조수기를 가열합니다</text>
+    <!-- LT 공급/복귀: LT 헤더에서 HT Cooler로 -->
+    <path class="pipe" d="M48 418 L32 418 L32 162"/>
+    <path class="flow on" d="M48 418 L32 418 L32 162" style="stroke:#2f7fe0"/>
+    <polygon points="26,252 38,252 32,240" fill="#2f7fe0"/>
+    <path class="pipe" d="M64 162 L64 448 L96 448 L96 528"/>
+    <path class="flow on" d="M64 162 L64 448 L96 448 L96 528" style="stroke:#e8933a"/>
+    <path d="M64 409 Q78 418 64 427" fill="none" stroke="#e8933a" stroke-width="4"/>
+    <polygon points="58,240 70,240 64,252" fill="#e8933a"/>
+    <circle cx="96" cy="528" r="4" fill="#e8933a"/>
+    <path d="M82 192 L38 192" stroke="#33424f" stroke-width="1.4"/><text x="86" y="196" style="font-size:9.5px">LT 공급</text>
+    <path d="M82 220 L70 220" stroke="#33424f" stroke-width="1.4"/><text x="86" y="224" style="font-size:9.5px">LT 복귀</text>
+    <g transform="translate(0,88)">
+    <rect x="4" y="248" width="472" height="300" rx="10" fill="none" stroke="#5b9e74" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <text x="128" y="272" font-size="16">LT — Central Cooling System</text>
+    <text x="128" y="292" font-size="11">소모처를 식힙니다</text>
+    
+    <rect x="14" y="360" width="68" height="100" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/><path d="M24 362 L31 410 L24 458" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M36 362 L43 410 L36 458" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M48 362 L55 410 L48 458" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M60 362 L67 410 L60 458" fill="none" stroke="#5b7d94" stroke-width="2.6"/><path d="M72 362 L79 410 L72 458" fill="none" stroke="#5b7d94" stroke-width="2.6"/>
+    <text x="48" y="388" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Central</text><text x="48" y="400" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Cooler</text><text x="48" y="414" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Plate Type</text>
+    <path class="pipe" d="M48 372 L48 330 L428 330"/>
+    <path class="flow on" d="M48 372 L48 330 M48 330 L428 330" style="stroke:#2f7fe0"/>
+    <polygon points="398,323 398,337 412,330" fill="#2f7fe0"/>
+    <text x="300" y="318" text-anchor="middle" font-size="12" fill="#2f7fe0">LT 공급 약 36°C</text>
+    <circle cx="98" cy="330" r="13" class="sym"/><polygon points="93,323 93,337 105,330" fill="#1d2733"/>
+    <text x="92" y="352" text-anchor="middle" style="font-size:10px">LT Pump</text>
+    <path class="pipe" d="M428 510 L96 510 L96 440 L82 440"/>
+    <path class="flow on" d="M428 510 L96 510 L96 440 L82 440" style="stroke:#e8933a"/>
+    <polygon points="224,503 224,517 210,510" fill="#e8933a"/>
+    <text x="300" y="534" text-anchor="middle" font-size="12" fill="#e8933a">LT 복귀 약 45°C · Central Cooler에서 식습니다</text>
+    <path class="pipe" d="M128 330 L128 392 M128 468 L128 510"/>
+    <path class="flow on" d="M128 330 L128 392" style="stroke:#2f7fe0"/>
+    <path class="flow on" d="M128 468 L128 510" style="stroke:#e8933a"/>
+    <polygon points="122,378 134,378 128,390" fill="#2f7fe0"/><polygon points="122,486 134,486 128,498" fill="#e8933a"/>
+    <rect x="100" y="392" width="56" height="76" fill="#fff" stroke="#1d2733" stroke-width="2.2"/><rect x="110" y="398" width="36" height="24" fill="#f9dfae" stroke="#1d2733" stroke-width="2"/><path d="M118 398 L123 410 L118 422 M128 398 L133 410 L128 422 M138 398 L143 410 L138 422" fill="none" stroke="#e07a1f" stroke-width="2"/>
+    <text x="128" y="436" text-anchor="middle" style="font-size:8px">G/E LO</text><text x="128" y="448" text-anchor="middle" style="font-size:8px">Cooler</text>
+    <text x="128" y="462" text-anchor="middle" style="font-size:7.5px">윤활유 냉각</text>
+    <path class="pipe" d="M188 330 L188 392 M188 468 L188 510"/>
+    <path class="flow on" d="M188 330 L188 392" style="stroke:#2f7fe0"/>
+    <path class="flow on" d="M188 468 L188 510" style="stroke:#e8933a"/>
+    <polygon points="182,378 194,378 188,390" fill="#2f7fe0"/><polygon points="182,486 194,486 188,498" fill="#e8933a"/>
+    <rect x="160" y="392" width="56" height="76" fill="#fff" stroke="#1d2733" stroke-width="2.2"/><rect x="170" y="398" width="36" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><path d="M176 422 L182 398 M184 422 L190 398 M192 422 L198 398" stroke="#2f7fe0" stroke-width="2"/>
+    <text x="188" y="436" text-anchor="middle" style="font-size:8px">G/E Charge</text><text x="188" y="448" text-anchor="middle" style="font-size:8px">Air Cooler</text>
+    <text x="188" y="462" text-anchor="middle" style="font-size:7.5px">급기 냉각</text>
+    <path class="pipe" d="M248 330 L248 392 M248 468 L248 510"/>
+    <path class="flow on" d="M248 330 L248 392" style="stroke:#2f7fe0"/>
+    <path class="flow on" d="M248 468 L248 510" style="stroke:#e8933a"/>
+    <polygon points="242,378 254,378 248,390" fill="#2f7fe0"/><polygon points="242,486 254,486 248,498" fill="#e8933a"/>
+    <rect x="220" y="392" width="56" height="76" fill="#fff" stroke="#1d2733" stroke-width="2.2"/><rect x="233" y="398" width="30" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="248" cy="411" r="7" fill="#fff" stroke="#1d2733" stroke-width="2"/><path d="M248 404 L248 397 M242 397 L254 397" stroke="#1d2733" stroke-width="2"/>
+    <text x="248" y="442" text-anchor="middle" style="font-size:8.5px">Air Comp.</text>
+    <text x="248" y="462" text-anchor="middle" style="font-size:7.5px">압축공기</text>
+    <path class="pipe" d="M308 330 L308 392 M308 468 L308 510"/>
+    <path class="flow on" d="M308 330 L308 392" style="stroke:#2f7fe0"/>
+    <path class="flow on" d="M308 468 L308 510" style="stroke:#e8933a"/>
+    <polygon points="302,378 314,378 308,390" fill="#2f7fe0"/><polygon points="302,486 314,486 308,498" fill="#e8933a"/>
+    <rect x="280" y="392" width="56" height="76" fill="#fff" stroke="#1d2733" stroke-width="2.2"/><rect x="290" y="398" width="36" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><path d="M296 422 L302 398 M304 422 L310 398 M312 422 L318 398" stroke="#2f7fe0" stroke-width="2"/>
+    <text x="308" y="436" text-anchor="middle" style="font-size:8px">Scavenge</text><text x="308" y="448" text-anchor="middle" style="font-size:8px">Air Cooler</text>
+    <text x="308" y="462" text-anchor="middle" style="font-size:7.5px">소기 냉각</text>
+    <path class="pipe" d="M368 330 L368 392 M368 468 L368 510"/>
+    <path class="flow on" d="M368 330 L368 392" style="stroke:#2f7fe0"/>
+    <path class="flow on" d="M368 468 L368 510" style="stroke:#e8933a"/>
+    <polygon points="362,378 374,378 368,390" fill="#2f7fe0"/><polygon points="362,486 374,486 368,498" fill="#e8933a"/>
+    <rect x="340" y="392" width="56" height="76" fill="#fff" stroke="#1d2733" stroke-width="2.2"/><rect x="348" y="398" width="40" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="359" cy="410" r="7" fill="#fff" stroke="#1d2733" stroke-width="2"/><path d="M359 403 L359 417 M352 410 L366 410" stroke="#2f7fe0" stroke-width="2"/><path d="M372 403 q4 4 0 7 q-4 4 0 7 M380 403 q4 4 0 7 q-4 4 0 7" fill="none" stroke="#2f7fe0" stroke-width="2"/>
+    <text x="368" y="436" text-anchor="middle" style="font-size:8px">Package A/C</text><text x="368" y="448" text-anchor="middle" style="font-size:8px">ECR</text>
+    <text x="368" y="462" text-anchor="middle" style="font-size:7.5px">제어실 냉각</text>
+    <path class="pipe" d="M428 330 L428 392 M428 468 L428 510"/>
+    <path class="flow on" d="M428 330 L428 392" style="stroke:#2f7fe0"/>
+    <path class="flow on" d="M428 468 L428 510" style="stroke:#e8933a"/>
+    <polygon points="422,378 434,378 428,390" fill="#2f7fe0"/><polygon points="422,486 434,486 428,498" fill="#e8933a"/>
+    <rect x="400" y="392" width="56" height="76" fill="#fff" stroke="#1d2733" stroke-width="2.2"/><rect x="408" y="398" width="40" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="419" cy="410" r="7" fill="#fff" stroke="#1d2733" stroke-width="2"/><path d="M419 403 L419 417 M412 410 L426 410" stroke="#2f7fe0" stroke-width="2"/><path d="M432 403 q4 4 0 7 q-4 4 0 7 M440 403 q4 4 0 7 q-4 4 0 7" fill="none" stroke="#2f7fe0" stroke-width="2"/>
+    <text x="428" y="436" text-anchor="middle" style="font-size:8px">Package A/C</text><text x="428" y="448" text-anchor="middle" style="font-size:8px">W/H</text>
+    <text x="428" y="462" text-anchor="middle" style="font-size:7.5px">조타실 냉각</text>
+
+
+    <!-- Sea Chest에서 각 펌프로 직접 흡입 -->
+    <path class="pipe" d="M90 715 L207 715 L207 685 L170 685 L170 667 M207 685 L245 685 L245 667"/>
+    <path class="flow on" d="M90 715 L207 715 L207 685 L170 685 L170 667 M207 685 L245 685 L245 667"/>
+    <!-- 펌프 병렬 브랜치 -->
+    <path class="pipe" d="M170 623 L170 595 M245 623 L245 595 M245 595 L28 595 L28 460"/>
+    <path class="flow on" d="M170 623 L170 595 M245 623 L245 595 M245 595 L28 595 L28 460"/>
+    
+    
+    <circle cx="170" cy="645" r="22" class="sym"/><polygon points="161,634 161,656 181,645" fill="#2e9e5b"/>
+    <circle cx="245" cy="645" r="22" class="sym"/><polygon points="236,634 236,656 256,645" fill="#2e9e5b"/>
+    <text x="300" y="640" font-size="10.5">Central Cooling Pump</text>
+    <text x="170" y="614" text-anchor="middle" font-size="10">No.1</text>
+    <text x="245" y="614" text-anchor="middle" font-size="10">No.2</text>
+    <!-- 공통 토출 헤더 -> 왼쪽 여백으로 우회 -->
+    
+    
+    <polygon points="22,474 34,474 28,462" fill="#2f7fe0"/>
+    
+    <!-- Central Cooler 출구: 오른쪽으로 뽑아 선외 배출 -->
+    <path class="pipe" d="M68 460 L68 575 L288 575 L288 745 L452 745"/>
+    <path class="flow on" d="M68 460 L68 575 L288 575 L288 745 L452 745" style="stroke:#e8933a"/>
+    <polygon points="282,652 294,652 288,664" fill="#e8933a"/>
+    <polygon points="440,738 440,752 454,745" fill="#e8933a"/>
+    <text x="452" y="733" text-anchor="end" font-size="11">Overboard 선외 배출</text>
+    <text x="300" y="770" text-anchor="middle" font-size="11.5">Central Cooler 출구는 선외 배출 1개로 나갑니다</text>
+    <rect x="14" y="700" width="76" height="30" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M14 700 L90 730 M90 700 L14 730" stroke="#8d99a6" stroke-width="1.6"/>
+    <text x="52" y="719" text-anchor="middle" font-size="10" style="paint-order:stroke;stroke:#fff;stroke-width:4px">Sea Chest</text>
+    </g>
   </svg></div>
-  <label style="display:block;margin-top:8px;font-weight:700">기관 부하 <span id="loadVal">70%</span>
-    <input type="range" id="loadSlider" min="0" max="100" value="70" style="width:100%"></label>
-  <p class="note">설계 목적: 해수를 기관에 직접 넣으면 소금 스케일과 부식이 생기므로, 청수 회로 두 개를 사이에 두고 해수는 센트럴 쿨러 하나만 만나게 합니다.</p>
+  <button type="button" id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션 끄기</button>
+  <p class="note">설계 목적: 해수를 기관에 직접 넣으면 소금 스케일과 부식이 생기므로, 해수는 Cooler에서만 열을 받고 청수 회로와 섞이지 않습니다.</p>
   <details><summary>자세히 보기</summary>
-    <p>HT는 자체 쿨러가 없습니다. 3방 온도조절 밸브로 차가운 LT를 섞어 온도를 맞춥니다. LT는 3방 밸브가 센트럴 쿨러를 거치는 양과 바이패스를 나눠 약 36°C를 유지합니다.</p>
-    <p>팽창 탱크(Expansion Tank)가 LT와 HT 각각의 수위와 압력을 유지하고, 에어 벤트로 공기를 뺍니다. HT 열 일부는 조수기로 가서 청수를 만드는 데 쓰입니다.</p>
+    <p>Central Cooling Pump No.1·No.2가 병렬로 Sea Water를 Central Cooler로만 보내고, 데워진 Sea Water는 선외로 배출됩니다. LT Pump가 Central Cooler에서 식은 LT를 HT Cooler와 각 소모처로 보냅니다. HT는 Main Engine Jacket와 Generator Jacket로 나뉘어 들어갑니다. 입구는 약 75~80°C, 출구는 약 85~90°C이며 고온 알람은 약 95°C 근처입니다. HT 3방 온도조절 밸브가 HT Cooler를 거치는 양과 바이패스를 나눠 온도를 유지합니다. Generator의 LO Cooler와 Charge Air Cooler는 LT가 식힙니다.</p>
+    <p>Expansion Tank가 HT 회로의 수위와 압력을 유지하고, 에어 벤트로 공기를 뺍니다. Jacket 출구에서 브랜치가 나뉘어 Fresh Water Generator(FWG)로 갔다가 돌아오며, HT 폐열로 조수기를 가열해 청수를 만듭니다.</p>
   </details>
-</div></section><section class="page" id="p2"><div class="card">
-  <p class="lead">쿨러와 펌프는 기관실, 씨체스트는 선저 외판, 팽창 탱크는 기관실 상부입니다.</p>
-  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="냉각 장비 선박 내 위치">
-    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
-<rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
-<rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
-<path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
-<text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
-<g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
-<line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
-<text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
-<text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
-    <rect x="64" y="164" width="96" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="112" y="182" text-anchor="middle">기관실</text>
-    <rect x="76" y="192" width="34" height="34" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-    <path d="M82 192 L88 226 M92 192 L98 226 M102 192 L108 226" stroke="#2f7fe0" stroke-width="2"/>
-    <text x="93" y="240" text-anchor="middle" font-size="9.5">쿨러</text>
-    <circle cx="136" cy="208" r="13" class="sym"/><polygon points="130,201 130,215 143,208" fill="#1d2733"/>
-    <text x="136" y="240" text-anchor="middle" font-size="9.5">펌프</text>
-    <rect x="78" y="242" width="48" height="16" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-    <path d="M78 242 L126 258 M126 242 L78 258" stroke="#8d99a6" stroke-width="1.6"/>
-    <text x="122" y="276" text-anchor="middle" font-size="11">씨체스트 Sea Chest</text>
-    <rect x="176" y="196" width="52" height="42" fill="#f6c9a8" stroke="#1d2733" stroke-width="2"/>
-    <path d="M186 238 L186 208 L198 208 L198 238 M204 238 L204 208 L216 208 L216 238" fill="none" stroke="#1d2733" stroke-width="2"/>
-    <text x="202" y="254" text-anchor="middle" font-size="10.5">주기관</text>
-    <path d="M112 192 L112 176 L202 176 L202 196" fill="none" stroke="#e07a1f" stroke-width="3"/>
-    <rect x="168" y="150" width="40" height="18" rx="8" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-    <text x="188" y="143" text-anchor="middle" font-size="10">팽창 탱크</text>
-    <path d="M188 168 L188 176" stroke="#1d2733" stroke-width="2"/>
-    <text x="330" y="210" text-anchor="middle" font-size="11">보조기기 (윤활유 쿨러·소기 쿨러 등)</text>
-    <text x="330" y="228" text-anchor="middle" font-size="11">LT가 식힙니다</text>
-  </svg></div>
-  <p class="note">해수가 닿는 곳은 씨체스트에서 센트럴 쿨러를 거쳐 선외로 나가는 짧은 구간뿐입니다. 기관 안에는 청수만 돕니다.</p>
-</div></section><section class="page" id="p3">
-  <div class="card"><p class="lead">스위치로 라인업하고, 펌프를 돌려 보세요.</p>
-  <p class="note">순서: ① 쿨러·기관·선외 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다.</p></div>
+</div>
+</section><section class="page" id="p2">
+  <div class="card"><p class="lead">HT P&amp;ID입니다. M/E·G/E Jacket를 식히는 고온 청수 회로입니다.</p>
+  <p class="note"><b>HT</b> = High Temperature = 고온 청수(약 80~90°C). Main Engine과 Generator의 Jacket를 직접 식힙니다.</p>
+  <p style="background:#fff3d6;color:#1d2733;border-radius:10px;padding:10px;font-weight:700;line-height:1.55;margin-top:8px">핵심: HT는 차갑게 식히는 물이 아니라, 기관을 설계 온도로 유지하는 물입니다. 너무 차가우면 열응력·간극·저온부식 문제가 생깁니다.</p>
+  <p class="note">밸브와 펌프를 눌러 조작하세요. 옆 LED가 초록이면 열림·운전 중, 회색이면 닫힘·정지입니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 380" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pidHT" viewBox="0 0 480 630" role="img" aria-label="HT P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button id="tripA" style="flex:1">1번 고장</button>
-        <button id="tripB" style="flex:1">2번 고장</button>
-        <button id="resetBtn" style="flex:1">펌프 리셋</button>
-      </div>
-      <div class="verdict" id="verdict"></div>
-      <details><summary>자세히 보기</summary><p>실무에서는 LT 펌프와 HT 펌프가 각각 운전 1대와 스탠바이 1대로 구성됩니다. 압력이 떨어지면 스탠바이 펌프가 자동으로 기동합니다.</p><p>센트럴 쿨러 해수측이 막히면 LT 온도가 서서히 오르고, LO 온도와 소기 온도가 따라 오르며, HT까지 밀려 올라갑니다. 확인 순서는 해수 펌프 압력, 스트레이너 차압, 쿨러 전후 온도차입니다.</p></details>
+      <div class="verdict" id="verdictHT"></div>
+      <details><summary>자세히 보기</summary><p>HT Jacket Water는 HT Cooler에서 LT로 식어 Main Engine Jacket와 Generator Jacket로 나뉘어 들어가며, 입구 약 75~80°C·출구 약 85~90°C입니다. 3-way TCV가 쿨러를 거치는 양과 바이패스를 나눠 온도를 유지합니다.</p><p><b>왜 이렇게 뜨겁게 유지합니까?</b> 연소실 쪽은 수백 °C로 뜨거운데 반대쪽에 차가운 물을 넣으면 온도 차가 커져 Liner와 Cylinder Head가 한쪽만 수축하고, 열응력으로 균열·변형·개스킷 누설이 생길 수 있습니다. Piston은 뜨거워져 팽창하는데 Liner만 차갑게 수축하면 간극이 좁아져 긁힘(Scuffing)이 생기기 쉽고 오일막도 유지되지 않습니다. Liner 벽이 너무 차가우면 황산이 응축해 저온부식(Cold Corrosion)이 생기고 연소도 나빠집니다. 그래서 HT는 차갑게 식히는 물이 아니라 기관을 설계 온도로 유지하는 물이며, Pre-heater로 예열하는 이유도 같습니다.</p><p>Jacket 출구 브랜치는 Fresh Water Generator(FWG)를 거쳐 돌아오며 HT 폐열로 조수기를 가열합니다. Expansion Tank는 HT 쪽 상부에 있습니다. Sea Water 쪽 라인업은 ③ LT P&amp;ID에서 합니다.</p></details>
+    </div>
+  </div>
+<div class="card" id="htd"><p class="lead"><b>HT Cooling System</b>: M/E Jacket, Cylinder Head, Exhaust Valve의 열을 식힙니다.</p><p class="note">운전 순서: ① Pre-heater Pump로 예열(약 60~70°C) ② M/E 운전 시작 ③ HT Pump는 M/E 운전과 연동해 자동으로 돕니다. F.W. Generator 브랜치는 M/E Jacket 출구 뜨거운 라인에서 따 갑니다.</p><div class="verdict bad" id="fwgVerdict" style="margin-bottom:8px">M/E가 정지해 있어 HT 폐열이 없습니다. F.W. Generator는 자동으로 멈춰 있습니다.</div><svg viewBox="0 0 480 540" style="width:100%" role="img" aria-label="HT Cooling System 흐름"></svg>
+<table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.5"></table><p><b>핵심 경보:</b> Air Release Trap LAL은 Gas 유입 신호일 수 있으므로 M/E Liner·Cylinder Head부터 확인하시기 바랍니다.</p></div>
+<script>(()=>{const c=document.getElementById('htd'),P=(d,col='#1d2733',w=2,f='none',x='')=>`<path d="${d}" fill="${f}" stroke="${col}" stroke-width="${w}" ${x}/>`,T=(x,y,t,a='middle',s=11)=>`<text x="${x}" y="${y}" style="text-anchor:${a};font-size:${s}px">${t}</text>`,
+H=d=>P(d,'#2f7fe0',4,'none','class="htline"'),M=d=>P(d,'#2f7fe0',3),V=d=>P(d,'#7b8794',2,'none','stroke-dasharray="6 4"'),G=(x,y,s,b)=>`<g transform="translate(${x} ${y}) scale(${s})">${b}</g>`,
+vessel=(x,y,w,h)=>P(`M${x} ${y+12}Q${x} ${y} ${x+w/2} ${y}Q${x+w} ${y} ${x+w} ${y+12}V${y+h-12}Q${x+w} ${y+h} ${x+w/2} ${y+h}Q${x} ${y+h} ${x} ${y+h-12}Z`,'#1d2733',2,'#eef3f6'),
+valve=(x,y)=>P(`M${x-10.4} ${y-6}L${x+10.4} ${y+6}V${y-6}L${x-10.4} ${y+6}Z`,'#1d2733',1.6,'#fff'),
+pump=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#1d2733" stroke-width="2"/>`+P(`M${x+6} ${y-7}L${x-8} ${y}L${x+6} ${y+7}Z`,'none',0,'#1d2733'),
+me=G(20,302,.65,P('M0 92H170V102H0ZM14 92L24 50H150L160 92ZM22 50V24H152V50Z','#1d2733',2.4,'#f6c9a8')+[0,1,2,3,4,5].map(i=>P(`M${27+i*21} 24V9H${31+i*21}V3H${38+i*21}V9H${42+i*21}V24Z`,'#1d2733',2.4,'#f6c9a8')).join('')+P('M40 92L48 58H62L70 92M90 92L98 58H112L120 92'));
+const H2=d=>P(d,'#2f7fe0',4,'none','class="htline2"'),FL=(d,c)=>`<path class="flow htflow" d="${d}" style="stroke:${c};stroke-width:4"/>`;
+c.querySelector('svg').innerHTML=H('M75 302V260H180M250 285H400V340M360 340V440')+H('M140 260V338H312')+H2('M426 374V440H75V370')+H2('M320 440V500H160V440')+M('M290 60V285H250')
++P('M338 314V64H392','#2f7fe0',3.5)+P('M384 58L394 64L384 70Z','none',0,'#2f7fe0')
++P('M338 293V277','#f7f5ef',6)+P('M338 293Q346 285 338 277','#2f7fe0',3.5)
++`<path class="flow fwflow" d="M338 314V64H392" style="stroke:#fff;stroke-width:3.5"/>`
++`<circle cx="140" cy="260" r="4" fill="#1d2733"/>`
++FL('M75 302V260H180M250 285H400V340M140 260V338H312M426 374V440H75V370','#fff')+`<path class="flow preflow" d="M320 440V500H160V440" style="stroke:#fff;stroke-width:4"/>`
++`<text id="tempOut" x="128" y="250" text-anchor="middle" font-size="11" font-weight="700" fill="#d1493a" opacity="0">출구 약 85°C</text><text id="tempIn" x="168" y="420" text-anchor="middle" font-size="11" font-weight="700" fill="#e07a1f" opacity="0">입구 약 78°C</text>`
++`<g id="meToggle" style="cursor:pointer" role="button" aria-pressed="false"><rect id="meBtnBox" x="8" y="402" width="118" height="30" rx="15" fill="#e8e4da" stroke="#1d2733" stroke-width="2"/><circle id="meLed" cx="26" cy="417" r="6" fill="#9aa5b1" stroke="#1d2733"/><text id="meBtnTxt" x="72" y="422" text-anchor="middle" font-size="12" font-weight="700">M/E 운전</text></g>`+V('M215 225V188M215 150V64')+M('M452 325H474M452 355H474')
++P('M165 20H285Q300 20 300 40Q300 60 285 60H165Q150 60 150 40Q150 20 165 20ZM175 60L170 70M275 60L280 70','#1d2733',2,'#eef3f6')+T(225,44,'FW Expansion Tank')
++vessel(196,148,38,42)+T(188,164,'Air Release','end')+T(188,178,'Trap','end')+P('M234 170H251','#1d2733',1.5)+`<circle cx="264" cy="170" r="13" fill="#fff" stroke="#1d2733" stroke-width="2"/>`+T(264,174,'LS')+T(264,148,'LAL')
++vessel(180,224,70,82)+T(215,258,'De-aerating')+T(215,272,'Vessel')+me+T(75,392,'M/E Jacket')
++`<g id="fwgUnit">`+G(308,314,1,P('M8 44V12Q8 0 22 0Q36 0 36 12V44ZM2 44H42V50H2Z','#1d2733',2,'#dcebf0')+P('M8 18H36M8 32H36'))+`<path class="fwgSteam" d="M326 332 q3 -6 0 -12 M334 332 q3 -6 0 -12" fill="none" stroke="#8d99a6" stroke-width="2.4" stroke-linecap="round" opacity="0"/>`+T(330,382,'F.W. Generator')+`<text id="fwgRate" x="330" y="398" text-anchor="middle" font-size="11" fill="#2f7fe0">0 t/day</text><text id="htTemp" x="330" y="412" text-anchor="middle" font-size="10" fill="#2f7fe0">HT 약 35°C</text></g>`
++G(400,306,1,P('M0 62H52V68H0ZM4 62V4H14V62ZM40 62V8H48V62Z','#1d2733',2,'#b9c7d1')+P('M14 8H40V58H14Z','#1d2733',2,'#dcebf0')+P('M20 8V58M27 8V58M34 8V58'))+T(440,394,'HT FW Cooler')+T(476,298,'L.T. F.W.','end',10)
++P('M349.6 434L349.6 446L360 440ZM370.4 434L370.4 446L360 440ZM354 429.6L366 429.6L360 440Z','#1d2733',2.2,'#2e9e5b')+T(380,462,'3-way TCV')+pump(245,440)+T(245,422,'HT Pump')
++pump(275,500)+T(275,528,'Pre-heater Pump')+`<circle cx="205" cy="500" r="13" fill="#fff" stroke="#1d2733" stroke-width="2"/>`+P('M192 500H197L201 493L209 507L213 500H218')+T(197,528,'Pre-heater','end')+`<g id="preToggle" style="cursor:pointer" role="button" aria-pressed="false"><rect id="preBtnBox" x="8" y="486" width="118" height="30" rx="15" fill="#e8e4da" stroke="#1d2733" stroke-width="2"/><circle id="preLed" cx="26" cy="501" r="6" fill="#9aa5b1" stroke="#1d2733"/><text id="preBtnTxt" x="72" y="506" text-anchor="middle" font-size="12" font-weight="700">예열 시작</text></g><circle id="htPumpLed" cx="196" cy="462" r="6" fill="#9aa5b1" stroke="#1d2733"/><text id="htPumpTxt" x="206" y="466" font-size="10">자동 정지</text>`
++vessel(398,28,62,72)+P('M404 62H454V88Q454 96 429 96Q404 96 404 88Z','none',0,'#bcd9f5')+T(429,52,'FW Tank')+T(332,175,'생산수','end',10)+T(296,200,'Balance','start',10)+T(222,110,'Vent','start',10);
+c.querySelector('table').innerHTML=[['De-aerating Vessel','유속을 낮춰 기포를 분리하며, 항상 만수여야 합니다.'],['Air Release Trap · LS','Gas가 차서 수위가 내려가면 LAL이 울립니다.'],['FW Expansion Tank','최상부에서 수두압을 주고 팽창을 흡수하며, 수위는 60–70%입니다.'],['Tank 배관','바닥 침전물 유입을 막도록 300 mm 위에 연결합니다.'],['Pre-heater','정박 중 청수를 60℃ 이상으로 순환시켜 M/E를 예열합니다.'],['F.W. Generator','약 80–85℃ 폐열로 해수를 진공 증발시켜 청수를 만듭니다.'],['FW Tank','F.W. Generator 생산수를 모아 두는 청수 탱크입니다.'],['HT FW Cooler','Central L.T. F.W.와 열교환해 최종 냉각합니다.']].map(r=>`<tr><td style="border:1px solid #c9d1d8;padding:4px"><b>${r[0]}</b></td><td style="border:1px solid #c9d1d8;padding:4px">${r[1]}</td></tr>`).join('')})();</script>
+<script>(()=>{const vd=document.getElementById('fwgVerdict');
+let me=false,pre=false,temp=35,warn='';
+const $=id=>document.getElementById(id);
+$('preToggle').onclick=()=>{if(me){warn='M/E 운전 중에는 예열이 필요 없습니다. HT Pump가 자동으로 순환시키고 있습니다.';return}
+pre=!pre;warn='';$('preToggle').setAttribute('aria-pressed',pre)};
+$('meToggle').onclick=()=>{if(!me&&temp<60){warn='아직 예열이 부족합니다. Pre-heater Pump로 HT를 약 60°C 이상 예열한 뒤 M/E를 운전하세요. (현재 약 '+Math.round(temp)+'°C)';return}
+me=!me;warn='';if(me)pre=false;$('meToggle').setAttribute('aria-pressed',me)};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const colOf=tt=>{const t=Math.max(0,Math.min(1,(tt-35)/50));
+const c=t<.5?mix([47,127,224],[224,122,31],t*2):mix([224,122,31],[209,73,58],(t-.5)*2);
+return `rgb(${c.join(',')})`};
+setInterval(()=>{const target=me?85:(pre?65:35);temp+=(target-temp)*0.06;if(Math.abs(target-temp)<0.6)temp=target;
+const prod=(me&&temp>55)?Math.round((temp-55)/30*25):0;
+const css=colOf(temp);
+document.querySelectorAll('#htd .htline').forEach(e=>e.setAttribute('stroke',css));
+document.querySelectorAll('#htd .htline2').forEach(e=>e.setAttribute('stroke',colOf(temp-7)));
+document.querySelectorAll('#htd .htflow').forEach(e=>e.classList.toggle('on',me));
+document.querySelectorAll('#htd .preflow').forEach(e=>e.classList.toggle('on',pre));
+$('meLed').setAttribute('fill',me?'#2e9e5b':'#9aa5b1');
+$('meBtnBox').setAttribute('fill',me?'#ffd166':'#e8e4da');
+$('meBtnTxt').textContent=me?'M/E 운전중':'M/E 운전';
+$('preLed').setAttribute('fill',pre?'#e07a1f':'#9aa5b1');
+$('preBtnBox').setAttribute('fill',pre?'#ffd166':'#e8e4da');
+$('preBtnTxt').textContent=pre?'예열 중':'예열 시작';
+$('htPumpLed').setAttribute('fill',me?'#2e9e5b':'#9aa5b1');
+$('htPumpTxt').textContent=me?'자동 운전':'자동 정지';
+const to=$('tempOut'),ti=$('tempIn');
+if(to){to.setAttribute('opacity',temp>50?1:0);to.textContent='출구 약 '+Math.round(temp)+'°C'}
+if(ti){ti.setAttribute('opacity',temp>50?1:0);ti.textContent='입구 약 '+Math.round(temp-7)+'°C'}
+const st=document.querySelector('#htd .fwgSteam');if(st)st.setAttribute('opacity',prod>0?1:0);
+document.querySelectorAll('#htd .fwflow').forEach(e=>e.classList.toggle('on',prod>0));
+const r=$('fwgRate'),h=$('htTemp');
+if(r){r.textContent=prod+' t/day';r.setAttribute('fill',prod>0?'#2e9e5b':'#2f7fe0')}
+if(h){h.textContent='HT 약 '+Math.round(temp)+'°C';h.setAttribute('fill',css)}
+vd.textContent=warn||(prod>0?'M/E 운전중입니다. HT Pump가 자동으로 돌고, 출구 약 '+Math.round(temp)+'°C 폐열로 F.W. Generator가 작동해 청수를 FW Tank로 보내고 있습니다.'
+:me?'M/E 운전중입니다. HT Pump가 자동으로 돌며 온도가 오르는 중입니다.'
+:pre?(temp>=60?'예열 완료(약 '+Math.round(temp)+'°C). 이제 M/E 운전을 시작하세요.':'Pre-heater Pump가 돌며 예열 중입니다. HT 약 '+Math.round(temp)+'°C, 약 60~70°C까지 올립니다.')
+:'정지 상태입니다. 먼저 예열 시작을 눌러 Pre-heater Pump로 HT를 약 60~70°C까지 예열하세요.');
+vd.classList.toggle('bad',!!warn||(!me&&!pre))},200)})();</script>
+</section><section class="page" id="p3">
+  <div class="card"><p class="lead">LT P&amp;ID입니다. Central Cooling Pump 2대 병렬 → Central Cooler → LT 소모처 순서로 라인업해 보세요.</p>
+  <p class="note">밸브와 펌프를 눌러 조작하세요. 옆 LED가 초록이면 열림·운전 중, 회색이면 닫힘·정지입니다.</p></div>
+  <div class="simGrid">
+    <div class="card"><div class="pidwrap"><svg id="pidLT" viewBox="0 0 480 566" role="img" aria-label="LT P&amp;ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card">
+      <div class="verdict" id="verdictLT"></div>
+      <details><summary>자세히 보기</summary><p>Central Cooling Pump No.1·No.2가 병렬로 Sea Water를 Central Cooler로만 보내고, 데워진 Sea Water는 선외로 배출됩니다. LT Pump가 Central Cooler에서 식은 LT를 HT Cooler와 각 소모처로 보냅니다.</p><p>LT는 Generator의 LO Cooler·Charge Air Cooler, Air Compressor, Scavenge Air Cooler와 Package Unit Air Conditioner(ECR·W/H)를 식힙니다. Sea Water를 닫거나 Central Cooling Pump를 모두 세우면 Central Cooler가 LT를 식히지 못해 LT와 HT 온도가 함께 오릅니다.</p></details>
     </div>
   </div>
 </section><section class="page" id="p4"><div class="card">
   <p class="lead">3방 온도조절 밸브가 온도를 맞춥니다.</p>
-  <p class="note"><b>TCV</b> = Temperature Control Valve = 온도조절 밸브. 쿨러를 거치는 양과 바이패스로 바로 가는 양을 나눠 온도를 유지합니다.</p>
+  <p class="note"><b>TCV</b> = Temperature Control Valve = 온도조절 밸브. LT는 Central Cooler, HT는 HT Cooler를 거치는 양과 바이패스를 나눠 온도를 유지합니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 300" role="img" aria-label="3방 온도조절 밸브 흐름"><style>.flow{stroke-width:6}</style>
     <rect x="4" y="6" width="472" height="128" rx="10" fill="none" stroke="#5b9e74" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="28" font-size="17" font-weight="700">LT — 센트럴 쿨러로 약 36°C 유지</text>
+    <text x="14" y="28" font-size="17" font-weight="700">LT — Central Cooler로 약 36°C 유지</text>
     <path class="pipe" d="M30 84 L450 84"/><path class="flow on" d="M30 84 L450 84"/>
     <rect x="180" y="58" width="110" height="52" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
     <path d="M194 58 L202 110 M214 58 L222 110 M234 58 L242 110 M254 58 L262 110" stroke="#2f7fe0" stroke-width="2.4"/>
-    <text x="235" y="126" text-anchor="middle" font-size="11">센트럴 쿨러</text>
+    <text x="235" y="126" text-anchor="middle" font-size="11">Central Cooler</text>
     <path d="M120 84 L120 52 L350 52 L350 84" fill="none" stroke="#33424f" stroke-width="3"/>
     <text x="300" y="44" text-anchor="middle" font-size="11">바이패스</text>
-    <polygon points="106,74 106,94 120,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <polygon points="134,74 134,94 120,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <polygon points="113,98 127,98 120,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="109.6,78 109.6,90 120,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="130.4,78 130.4,90 120,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="114,73.6 126,73.6 120,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <text x="62" y="74" text-anchor="middle" font-size="11">LT 복귀</text>
     <text x="408" y="74" text-anchor="middle" font-size="11">LT 공급</text>
     <rect x="4" y="146" width="472" height="128" rx="10" fill="none" stroke="#c98a4a" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="168" font-size="17" font-weight="700">HT — 차가운 LT를 섞어 약 85°C 유지</text>
+    <text x="14" y="168" font-size="17" font-weight="700">HT — LT가 식히는 HT Cooler로 유지</text>
     <path class="pipe" d="M30 224 L450 224"/><path class="flow on" d="M30 224 L450 224" style="stroke:#e07a1f"/>
-    <polygon points="226,214 226,234 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <polygon points="254,214 254,234 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <polygon points="233,238 247,238 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="229.6,218 229.6,230 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="250.4,218 250.4,230 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="234,234.4 246,234.4 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <path d="M240 252 L240 224" stroke="#2e9e5b" stroke-width="4"/>
-    <text x="240" y="268" text-anchor="middle" font-size="11">LT에서 차가운 물 유입</text>
-    <text x="80" y="214" text-anchor="middle" font-size="11">기관 출구 (뜨거움)</text>
-    <text x="392" y="214" text-anchor="middle" font-size="11">기관 입구</text>
+    <text x="240" y="268" text-anchor="middle" font-size="11">HT Cooler 쪽 (냉각 측은 LT)</text>
+    <text x="92" y="214" text-anchor="middle" font-size="11">M/E·G/E Jacket 출구</text>
+    <text x="392" y="214" text-anchor="middle" font-size="11">M/E·G/E Jacket 입구</text>
   </svg></div>
   <table>
-    <tr><th>구분</th><th>LT 회로</th><th>HT 회로</th></tr>
-    <tr><td><b>온도</b></td><td>약 36°C로 유지합니다</td><td>기관 출구 약 80~90°C로 유지합니다</td></tr>
-    <tr><td><b>식히는 방법</b></td><td>센트럴 쿨러에서 해수로 열을 버립니다</td><td>자체 쿨러 없이 LT를 섞어 맞춥니다</td></tr>
+    <tr><th>구분</th><th>LT Circuit</th><th>HT Circuit</th></tr>
+    <tr><td><b>온도</b></td><td>공급 약 36°C로 유지합니다</td><td>Main Engine·Generator Jacket 입구 약 75~80°C, 출구 약 85~90°C입니다</td></tr>
+    <tr><td><b>식히는 방법</b></td><td>Central Cooler에서 Sea Water로 열을 버립니다</td><td>HT Cooler에서 LT로 열을 넘깁니다</td></tr>
   </table>
-  <p class="note">HT를 너무 차갑게 유지하면 라이너 마모가 늘고 연소가 나빠집니다. 그래서 80°C대로 뜨겁게 유지합니다.</p>
+  <p class="lead" style="margin-top:14px">왜 HT는 뜨겁게 유지합니까?</p>
+  <p class="note">냉각의 목적은 차갑게 만드는 것이 아니라, 기관을 설계 온도로 유지하는 것입니다.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;color:#1d2733">
+    <div style="background:#e3f0fb;border:2px solid #2f7fe0;border-radius:10px;padding:8px">
+      <b style="color:#1d5fa8">너무 차가움</b>
+      <div style="font-size:12px;line-height:1.5;margin-top:4px">과냉각<br>열응력·변형<br>간극 좁아져 긁힘<br>저온부식·연소 악화</div>
+    </div>
+    <div style="background:#e2f2e6;border:2px solid #2e9e5b;border-radius:10px;padding:8px">
+      <b style="color:#1e6e3e">적정</b>
+      <div style="font-size:12px;line-height:1.5;margin-top:4px">입구 75~80°C<br>출구 85~90°C<br>설계 온도 유지<br>간극·오일막 정상</div>
+    </div>
+    <div style="background:#fdeceb;border:2px solid #d1493a;border-radius:10px;padding:8px">
+      <b style="color:#a02c20">너무 뜨거움</b>
+      <div style="font-size:12px;line-height:1.5;margin-top:4px">출구 95°C 알람 근처<br>끓음·스케일<br>오일막 파괴<br>과열·감속·정지</div>
+    </div>
+  </div>
+  <label style="display:block;margin-top:8px;font-weight:700">기관 부하 <span id="loadVal">70%</span>
+    <input type="range" id="loadSlider" min="0" max="100" value="70" style="width:100%"></label>
+  <p class="note" id="loadTxt"></p>
   <details><summary>자세히 보기</summary>
-    <p>알람 단계는 HT 출구 온도 고(TAH), 더 오르면 감속, 기관 보호 정지 순서입니다. 팽창 탱크 저수위는 누설을 의심하는 신호입니다. 정확한 설정값은 메이커마다 다릅니다.</p>
+    <p>HT 출구 고온 알람은 약 95°C 근처입니다. 알람 단계는 HT 출구 온도 고(TAH), 더 오르면 감속, 기관 보호 정지 순서입니다. Expansion Tank 저수위는 누설을 의심하는 신호입니다. 정확한 설정값은 메이커마다 다릅니다.</p>
   </details>
 </div></section><section class="page" id="p5"><div class="card">
   <p class="lead">이 시스템에서 새로 나온 약자</p>
@@ -182,10 +383,14 @@ a{color:var(--blue);font-weight:700}
     <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
     <tr><td><b>HT</b></td><td>High Temperature</td><td>고온 청수, 기관을 직접 식히는 회로</td></tr>
     <tr><td><b>LT</b></td><td>Low Temperature</td><td>저온 청수, 보조기기를 식히는 회로</td></tr>
-    <tr><td><b>SW</b></td><td>Sea Water</td><td>바닷물, 센트럴 쿨러만 만납니다</td></tr>
+    <tr><td><b>SW</b></td><td>Sea Water</td><td>바닷물, Central Cooler만 거치고 선외로 배출됩니다</td></tr>
     <tr><td><b>TCV</b></td><td>Temperature Control Valve</td><td>온도조절 밸브, 3방 밸브 구동부</td></tr>
+    <tr><td><b>G/E</b></td><td>Generator Engine</td><td>발전기, Jacket는 HT·LO/Charge Air Cooler는 LT</td></tr>
+    <tr><td><b>FWG</b></td><td>Fresh Water Generator</td><td>조수기, HT 폐열로 가열합니다</td></tr>
+    <tr><td><b>ECR</b></td><td>Engine Control Room</td><td>기관 제어실, Package A/C가 식힙니다</td></tr>
+    <tr><td><b>W/H</b></td><td>Wheel House</td><td>조타실, Package A/C가 식힙니다</td></tr>
     <tr><td><b>TAH</b></td><td>Temperature Alarm High</td><td>온도 고 알람</td></tr>
-    <tr><td><b>PDT</b></td><td>Pressure Differential Transmitter</td><td>차압 전송기, 쿨러 막힘 감시</td></tr>
+    <tr><td><b>PDT</b></td><td>Pressure Differential Transmitter</td><td>차압 전송기, Central Cooler 막힘 감시</td></tr>
     <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
   </table>
 </div></section>
@@ -196,117 +401,275 @@ function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.togg
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
 
-let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+let pumpA=false,pumpB=true,pump1=false,pump2=false,notice='';
 function arrow(x,y,deg){return `<polygon points="0,-7 13,0 0,7" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
-function valve(id,x,y,label,dx,dy){
+function led(x,y,on){return `<circle cx="${x}" cy="${y}" r="6" fill="${on?'#2e9e5b':'#9aa5b1'}" stroke="#1d2733" stroke-width="1.8"/>${on?`<circle cx="${x-2}" cy="${y-2}" r="2" fill="#c9f2d8"/>`:''}`;}
+function valve(id,x,y,label,dx,dy,lx,ly){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
-  return `<g class="vlv" data-v="${id}">
-    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
-    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
-    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label} ${open?'열림':'닫힘'}</text></g>`;
+  return `<g class="vlv" data-v="${id}" role="button" aria-label="밸브 ${open?'닫기':'열기'}">
+    <circle class="hit" cx="${x}" cy="${y}" r="26"/>
+    <rect x="${x-11}" y="${y-7}" width="22" height="14" fill="#f7f5ef"/>
+    <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    ${label?`<text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label} ${open?'열림':'닫힘'}</text>`:''}
+    ${led(x+(lx===undefined?22:lx),y+(ly===undefined?-16:ly),open)}</g>`;
 }
-function pumpSym(x,y,on,fault){
-  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
-    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
-    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
-    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+function pumpSym(x,y,on){
   return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
     <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
 }
+function pumpCtl(id,x,y,r,on,dir,ledx,ledy){
+  const pts=dir==='up'?`${x-9},${y+10} ${x+9},${y+10} ${x},${y-12}`:`${x-8},${y-9} ${x-8},${y+9} ${x+10},${y}`;
+  return `<g class="pumpctl" data-pump="${id}" role="button" aria-label="펌프 ${on?'정지':'기동'}">
+    <circle class="hit" cx="${x}" cy="${y}" r="${r+12}"/>
+    <circle cx="${x}" cy="${y}" r="${r}" class="sym"/>
+    <polygon data-rot="1" points="${pts}" fill="${on?'#2e9e5b':'#1d2733'}"></polygon>
+    ${led(ledx,ledy,on)}</g>`;
+}
 function bindPid(){
-  pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
-    const id=el.dataset.sw;
-    if(id==='pumpA'||id==='pumpB'){
-      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
-        $('verdict').classList.add('bad');
-        $('verdict').textContent='고장 상태입니다. 펌프 리셋을 눌러야 다시 기동할 수 있습니다.';return;}
-      const turningOn=id==='pumpA'?!pumpA:!pumpB;
-      if(turningOn&&!V.suction){notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
-      if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
-    } else V[id]=!V[id];
+  document.querySelectorAll('#pidHT [data-pump],#pidLT [data-pump]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.pump;
+    if(id==='pumpA')pumpA=!pumpA; else if(id==='pumpB')pumpB=!pumpB;
+    else if(id==='pump1')pump1=!pump1; else pump2=!pump2;
     notice='';draw();}));
-  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  document.querySelectorAll('#pidHT .vlv[data-v],#pidLT .vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
 }
-function switches(vsw){
-  const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
-    <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
-    <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
-    <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
-  let g=`<text x="8" y="24" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  const w=104,gap=8,x0=(480-(vsw.length*w+(vsw.length-1)*gap))/2;
-  vsw.forEach(([id,label,on],k)=>{g+=sw(id,x0+k*(w+gap),32,w,label,on);});
-  g+=sw('pumpA',24,120,80,'펌프 A',pumpA)+sw('pumpB',24,168,80,'펌프 B',pumpB);
-  return g;
-}
-const pid=$('pid');
-function trip(which){
-  if(which==='A'&&pumpA){pumpA=false;faultA=true;
-    if(!pumpB&&!faultB){pumpB=true;notice='펌프 A 고장 — 스탠바이 스타트로 펌프 B가 자동 기동했습니다.';}
-    else notice='펌프 A 고장 — 운전이 끊겼습니다.';}
-  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
-    if(!pumpA&&!faultA){pumpA=true;notice='펌프 B 고장 — 스탠바이 스타트로 펌프 A가 자동 기동했습니다.';}
-    else notice='펌프 B 고장 — 운전이 끊겼습니다.';}
-  else notice='운전 중인 펌프가 없습니다. 먼저 펌프를 기동하세요.';
-  draw();}
-$('tripA').addEventListener('click',()=>trip('A'));
-$('tripB').addEventListener('click',()=>trip('B'));
-$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
+const pidHT=$('pidHT'),pidLT=$('pidLT');
 
-const V={suction:false,cooler:false,engine:false,over:false};
+
+const V={sw:false,me:false,geHT:false,fwg:false,geLO:false,geCA:false,ac:false,sc:false,acECR:false,acWH:false};
+const CONS=[['geLO',128,'G/E LO|Cooler','윤활유 냉각'],['geCA',188,'G/E Charge|Air Cooler','급기 냉각'],['ac',248,'Air Comp.','압축공기'],['sc',308,'Scavenge|Air Cooler','소기 냉각'],['acECR',368,'Package A/C|ECR','제어실 냉각'],['acWH',428,'Package A/C|W/H','조타실 냉각']];
+function glyph(id,x,y){
+  if(id==='geLO')return `<rect x="${x-18}" y="${y+4}" width="36" height="24" fill="#f9dfae" stroke="#1d2733" stroke-width="2"/><path d="M${x-10} ${y+4} L${x-5} ${y+16} L${x-10} ${y+28} M${x} ${y+4} L${x+5} ${y+16} L${x} ${y+28} M${x+10} ${y+4} L${x+15} ${y+16} L${x+10} ${y+28}" fill="none" stroke="#e07a1f" stroke-width="2"/>`;
+  if(id==='geCA')return `<rect x="${x-18}" y="${y+4}" width="36" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><path d="M${x-12} ${y+28} L${x-6} ${y+4} M${x-4} ${y+28} L${x+2} ${y+4} M${x+4} ${y+28} L${x+10} ${y+4}" stroke="#2f7fe0" stroke-width="2"/>`;
+  if(id==='ac')return `<rect x="${x-15}" y="${y+4}" width="30" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="${x}" cy="${y+17}" r="7" fill="#fff" stroke="#1d2733" stroke-width="2"/><path d="M${x} ${y+10} L${x} ${y+3} M${x-6} ${y+3} L${x+6} ${y+3}" stroke="#1d2733" stroke-width="2"/>`;
+  if(id==='acECR'||id==='acWH')return `<rect x="${x-20}" y="${y+4}" width="40" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="${x-9}" cy="${y+16}" r="7" fill="#fff" stroke="#1d2733" stroke-width="2"/><path d="M${x-9} ${y+9} L${x-9} ${y+23} M${x-16} ${y+16} L${x-2} ${y+16}" stroke="#2f7fe0" stroke-width="2"/><path d="M${x+4} ${y+9} q4 4 0 7 q-4 4 0 7 M${x+12} ${y+9} q4 4 0 7 q-4 4 0 7" fill="none" stroke="#2f7fe0" stroke-width="2"/>`;
+  return `<rect x="${x-18}" y="${y+4}" width="36" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><path d="M${x-12} ${y+28} L${x-6} ${y+4} M${x-4} ${y+28} L${x+2} ${y+4} M${x+4} ${y+28} L${x+10} ${y+4}" stroke="#2f7fe0" stroke-width="2"/>`;
+}
+function valveV(id,x,y,k=1,ledSide=1,dim=null){
+  const open=V[id],c=open?'#2e9e5b':'#d1493a',w=6,h=10.4;
+  return `<g class="vlv" data-v="${id}" role="button" aria-label="밸브 ${open?'닫기':'열기'}">
+    <circle class="hit" cx="${x}" cy="${y}" r="26"/>
+    <rect x="${x-w-1}" y="${y-h-1}" width="${2*w+2}" height="${2*h+2}" fill="#f7f5ef"/>
+    <polygon data-sm="1" points="${x-w},${y-h} ${x+w},${y-h} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="${x-w},${y+h} ${x+w},${y+h} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    ${led(x+ledSide*(w+9),y,open)}</g>`;
+}
+function coolerBox(x,y,w,h,fill){
+  let plates='';for(let dx=10;dx<w;dx+=12)plates+=`<path d="M${x+dx} ${y+2} L${x+dx+7} ${y+h/2} L${x+dx} ${y+h-2}" fill="none" stroke="#5b7d94" stroke-width="2.6"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#1d2733" stroke-width="2.2"/>${plates}`;
+}
 function draw(){
-  const running=pumpA||pumpB;
-  const cooling=running&&V.suction&&V.cooler&&V.engine&&V.over;
-  const partial=running&&V.suction&&(!V.cooler||!V.engine||!V.over);
-  let g='';
-  g+=`<line x1="452" y1="70" x2="452" y2="360" stroke="#33424f" stroke-width="2.6" stroke-dasharray="12 7"/>
-      <text x="448" y="374" text-anchor="end" class="m">선체 외판 Hull Shell</text>
-      <text x="456" y="374" class="m">선외</text>`;
-  /* 해수: 씨체스트 -> 쿨러 -> 선외 */
-  const swPath='M86 330 L86 300 L196 300 L196 252 M268 252 L268 300 L472 300';
-  g+=`<path class="pipe" d="${swPath}"/><path class="flow ${cooling?'on':''}" d="${swPath}"/>`;
-  /* LT/HT 순환: 펌프 -> 쿨러 -> 기관 -> 복귀 */
-  const ltPath='M150 144 L196 144 L196 196 M268 196 L360 196 L360 252 L150 252 L150 192';
-  g+=`<path class="pipe" d="${ltPath}"/><path class="flow ${cooling?'on':''}" d="${ltPath}" style="stroke:#2e9e5b"/>`;
-  g+=`<path class="pipe" d="M126 144 L150 144 M126 192 L150 192 M150 144 L150 192"/>`;
-  if(cooling)g+=arrow(232,300,270)+arrow(400,300,0)+arrow(312,196,0)+arrow(240,252,180);
-  /* 씨체스트 */
-  g+=`<rect x="58" y="330" width="56" height="30" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
-      <path d="M58 330 L114 360 M114 330 L58 360" stroke="#8d99a6" stroke-width="1.6"/>
-      <text x="86" y="376" text-anchor="middle" font-size="11">씨체스트</text>`;
-  /* 센트럴 쿨러: 플레이트 윤곽 */
-  g+=`<rect x="196" y="196" width="72" height="56" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
-      <path d="M208 196 L216 252 M224 196 L232 252 M240 196 L248 252 M256 196 L264 252" stroke="#2f7fe0" stroke-width="2.4"/>
-      <text x="232" y="188" text-anchor="middle" font-size="12">센트럴 쿨러</text>
-      <text x="232" y="240" text-anchor="middle" font-size="10">LT 약 36°C</text>`;
-  /* 기관 윤곽 */
-  g+=`<rect x="360" y="196" width="72" height="56" fill="#f6c9a8" stroke="#1d2733" stroke-width="2.2"/>
-      <path d="M372 252 L372 212 L386 212 L386 252 M394 252 L394 212 L408 212 L408 252" fill="none" stroke="#1d2733" stroke-width="2"/>
-      <text x="396" y="188" text-anchor="middle" font-size="12">주기관</text>
-      <text x="396" y="244" text-anchor="middle" font-size="10">HT 약 85°C</text>`;
-  /* 팽창 탱크 */
-  g+=`<rect x="300" y="96" width="56" height="24" rx="11" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-      <path d="M328 120 L328 196" stroke="#33424f" stroke-width="2.4" stroke-dasharray="5 4"/>
-      <text x="328" y="88" text-anchor="middle" font-size="11">팽창 탱크</text>`;
-  g+=pumpSym(150,144,pumpA,faultA)+pumpSym(150,192,pumpB,faultB);
-  g+=valve('suction',86,300,'흡입 밸브',-16,-64);
-  g+=`<rect x="74" y="262" width="24" height="14" fill="${V.suction?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
-      <text x="58" y="256" text-anchor="middle" font-size="9.5">리미트 스위치</text>`;
-  g+=valve('cooler',196,276,'쿨러 밸브',-44,30);
-  g+=valve('engine',312,196,'기관 밸브',0,-34);
-  g+=valve('over',420,300,'선외 배출',0,32);
-  const v=$('verdict');v.classList.toggle('bad',partial||!!notice);
-  v.textContent=notice?notice:!running?'라인업부터 하세요. 흡입·쿨러·기관·선외 밸브를 열고 펌프를 기동하세요.'
-    :partial?'펌프는 도는데 냉각이 완성되지 않았습니다. 닫힌 밸브를 확인하세요 — 온도가 오릅니다.'
-    :'냉각 중. 열이 기관에서 HT, LT, 센트럴 쿨러를 거쳐 바다로 나갑니다.';
-  g+=switches([['suction','흡입',V.suction],['cooler','쿨러',V.cooler],['engine','기관',V.engine],['over','선외',V.over]]);
-  pid.innerHTML=g;bindPid();
+  const open=CONS.filter(c=>V[c[0]]);
+  const htCirc=pumpA&&(V.me||V.geHT), ltCirc=pumpB;
+  const geF=pumpA&&V.geHT, meF=pumpA&&V.me, fwgF=meF&&V.fwg;
+  const F=(cond,d,c)=>`<path class="flow seg ${cond?'on':''}" d="${d}" style="stroke:${cond?c:'#b6bec7'}"/>`;
+  const anyLT=open.length>0, ltTo=sx=>ltCirc&&open.some(c=>c[1]>sx);
+  const swOn=V.sw&&(pump1||pump2);const cooled=swOn&&ltCirc;
+  const ltSupply=(cooled||!open.length)?36:36+open.length*3;
+  const ltReturn=ltCirc?ltSupply+6+open.length*2:ltSupply;
+  const htIn=htCirc?(cooled?78:92):78, htOut=htCirc?htIn+8:htIn;
+  let h='<g>';
+  h+=`<rect x="4" y="6" width="472" height="314" rx="10" fill="none" stroke="#c98a4a" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <text x="14" y="30" font-size="16">HT — M/E · G/E Jacket Cooling</text>
+      <rect x="330" y="36" width="130" height="28" rx="14" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="395" y="55" text-anchor="middle" font-size="11">Expansion Tank</text>
+      <path d="M395 64 L395 86" fill="none" stroke="#33424f" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="62" y="60" text-anchor="middle" font-size="11.5">HT Cooler</text>
+      ${coolerBox(20,66,84,96,'#f9dfae')}
+      <text x="62" y="118" text-anchor="middle" font-size="9" style="paint-order:stroke;stroke:#f9dfae;stroke-width:4px">LT로 식힙니다</text>
+      <path class="pipe" d="M104 86 L410 86 M292 86 L292 100 M410 86 L410 100"/>
+      ${F(htCirc,'M104 86 L292 86','#e07a1f')}${F(meF,'M292 86 L410 86','#e07a1f')}
+      ${F(geF,'M292 86 L292 100','#e07a1f')}
+      ${F(meF,'M410 86 L410 100','#e07a1f')}
+      <polygon points="382,79 382,93 396,86" fill="${meF?'#e07a1f':'#b6bec7'}"/>
+      <text x="248" y="74" text-anchor="middle" font-size="12" fill="${htIn>85?'#d1493a':'#e07a1f'}">Jacket 입구 약 ${htCirc?htIn:'75~80'}°C</text>
+      ${pumpCtl('pumpA',150,86,15,pumpA,'right',174,104)}
+      <text x="150" y="116" text-anchor="middle" font-size="10">HT Pump</text>
+      <path class="pipe" d="M215 202 L215 86"/>
+      ${F(htCirc,'M215 202 L215 86','#d1493a')}
+      <polygon points="209,122 221,122 215,110" fill="${htCirc?'#d1493a':'#b6bec7'}"/><text x="208" y="138" text-anchor="end" font-size="10">바이패스</text>
+      <path class="pipe" d="M292 164 L292 202 M410 164 L410 202 L130 202 L130 140 L104 140"/>
+      ${F(geF,'M292 164 L292 202','#d1493a')}
+      ${F(meF,'M410 164 L410 202','#d1493a')}
+      ${F(meF,'M410 202 L292 202','#d1493a')}${F(htCirc,'M292 202 L130 202 L130 140 L104 140','#d1493a')}
+      <polygon points="190,195 190,209 176,202" fill="${htCirc?'#d1493a':'#b6bec7'}"/><polygon points="346,195 346,209 332,202" fill="${meF?'#d1493a':'#b6bec7'}"/>
+      <rect x="204" y="191" width="22" height="22" fill="#f7f5ef"/>
+      <polygon data-sm="1" points="204.6,196 204.6,208 215,202" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon data-sm="1" points="225.4,196 225.4,208 215,202" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon data-sm="1" points="209,191.6 221,191.6 215,202" fill="#2e9e5b" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="215" y="228" text-anchor="middle" font-size="10.5">3-way TCV</text>
+      <rect x="238" y="100" width="108" height="64" fill="${V.geHT?'#fff':'#e8e4da'}" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M252 140 L252 118 L262 118 L262 112 L292 112 L292 118 L302 118 L302 140 Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2"/>
+      <path d="M267 118 L267 140 M282 118 L282 140" stroke="#1d2733" stroke-width="1.6"/>
+      <circle cx="322" cy="126" r="13" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/><circle cx="322" cy="126" r="5" fill="none" stroke="#1d2733" stroke-width="1.6"/>
+      <text x="292" y="154" text-anchor="middle" font-size="9">Generator G/E Jacket</text>
+      <rect x="356" y="100" width="108" height="64" fill="${V.me?'#fff':'#e8e4da'}" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M374 140 L374 118 L386 118 L386 112 L434 112 L434 118 L446 118 L446 140 Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2"/>
+      <path d="M394 118 L394 140 M414 118 L414 140" stroke="#1d2733" stroke-width="1.6"/>
+      <text x="410" y="154" text-anchor="middle" font-size="10">Main Engine M/E</text>
+      <path d="M170 240 L170 210" stroke="#d1493a" stroke-width="1.6"/><polygon points="170,208 165,218 175,218" fill="#d1493a"/><text x="235" y="244" text-anchor="middle" font-size="11.5" fill="#d1493a">Jacket 출구 약 ${htCirc?htOut:'85~90'}°C${htCirc&&htOut>=95?' · 고온 알람':''}</text>
+      <path class="pipe" d="M320 202 L320 246 M400 246 L400 202"/>
+      ${F(fwgF,'M320 202 L320 246','#d1493a')}
+      ${F(fwgF,'M400 246 L400 202','#e07a1f')}
+      <polygon points="314,236 326,236 320,246" fill="${fwgF?'#d1493a':'#b6bec7'}"/><polygon points="394,212 406,212 400,202" fill="${fwgF?'#e07a1f':'#b6bec7'}"/>
+      <circle cx="320" cy="202" r="4" fill="${meF?'#d1493a':'#b6bec7'}"/><circle cx="400" cy="202" r="4" fill="${meF?'#d1493a':'#b6bec7'}"/>
+      <rect x="286" y="246" width="150" height="40" fill="${V.fwg?'#fff':'#e8e4da'}" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M300 278 L300 258 L312 258 L312 254 L340 254 L340 258 L352 258 L352 278 Z" fill="#dcebf0" stroke="#1d2733" stroke-width="1.8"/>
+      <text x="398" y="262" text-anchor="middle" font-size="9.5">Fresh Water</text>
+      <text x="398" y="275" text-anchor="middle" font-size="9.5">Generator FWG</text>
+      <text x="361" y="302" text-anchor="middle" font-size="9.5" fill="#d1493a">HT 폐열로 조수기를 가열합니다</text>`;
+  h+=valveV('geHT',292,93,1,1,[9,7])+valveV('me',410,93,1,1,[9,7])+valveV('fwg',320,224,1,-1,[9,7]);
+  /* Sea Water section copied from LT P&ID, aligned under HT Cooler via Central Cooler + LT lines */
+  h+=`
+      <path class="pipe" d="M40 336 L40 162 M72 162 L72 336"/>
+      ${F(ltCirc,'M40 336 L40 162',cooled?'#2f7fe0':'#e8933a')}
+      ${F(ltCirc,'M72 162 L72 336',cooled?'#e8933a':'#d1493a')}
+      <polygon points="34,196 46,196 40,184" fill="${ltCirc?(cooled?'#2f7fe0':'#e8933a'):'#b6bec7'}"/>
+      <polygon points="66,254 78,254 72,266" fill="${ltCirc?(cooled?'#e8933a':'#d1493a'):'#b6bec7'}"/>
+      <text x="86" y="196" style="font-size:9.5px">LT 공급</text>
+      <path d="M82 220 L76 220" stroke="#33424f" stroke-width="1.4"/><text x="86" y="224" style="font-size:9.5px">LT 복귀</text>
+      ${pumpCtl('pumpB',40,272,14,pumpB,'up',64,256)}
+      <text x="86" y="276" style="font-size:10px">LT Pump</text>
+      ${coolerBox(14,336,68,84,'#dcebf0')}
+      <text x="48" y="358" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Central</text><text x="48" y="370" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Cooler</text><text x="48" y="410" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Plate Type</text>
+      <path class="pipe" d="M90 553 L207 553 L207 523 L170 523 L170 505 M207 523 L245 523 L245 505"/>
+      ${F(swOn,'M90 553 L207 553 L207 523','#2f7fe0')}${F(V.sw&&pump1,'M207 523 L170 523 L170 505','#2f7fe0')}${F(V.sw&&pump2,'M207 523 L245 523 L245 505','#2f7fe0')}
+      <path class="pipe" d="M170 461 L170 433 M245 461 L245 433 M245 433 L28 433 L28 420"/>
+      ${F(V.sw&&pump1,'M170 461 L170 433','#2f7fe0')}${F(V.sw&&pump2,'M245 461 L245 433','#2f7fe0')}${F(swOn,'M245 433 L28 433 L28 420','#2f7fe0')}
+      ${pumpCtl('pump1',170,483,22,pump1,'up',190,464)}
+      ${pumpCtl('pump2',245,483,22,pump2,'up',265,464)}
+      <text x="300" y="478" font-size="10.5">Central Cooling Pump</text>
+      <text x="170" y="452" text-anchor="middle" font-size="10">No.1</text>
+      <text x="245" y="452" text-anchor="middle" font-size="10">No.2</text>
+      <polygon points="22,430 34,430 28,418" fill="${swOn?'#2f7fe0':'#b6bec7'}"/>
+      <path class="pipe" d="M82 400 L288 400 L288 583 L452 583"/>
+      ${F(swOn,'M82 400 L288 400 L288 583 L452 583','#e8933a')}
+      <polygon points="282,492 294,492 288,504" fill="${swOn?'#e8933a':'#b6bec7'}"/>
+      <polygon points="440,576 440,590 454,583" fill="${swOn?'#e8933a':'#b6bec7'}"/>
+      <text x="452" y="571" text-anchor="end" font-size="11">Overboard 선외 배출</text>
+      <text x="300" y="610" text-anchor="middle" font-size="11.5">Central Cooler 출구는 선외 배출 1개로 나갑니다</text>
+      <rect x="14" y="538" width="76" height="30" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M14 538 L90 568 M90 538 L14 568" stroke="#8d99a6" stroke-width="1.6"/>
+      <text x="52" y="557" text-anchor="middle" font-size="10" style="paint-order:stroke;stroke:#fff;stroke-width:4px">Sea Chest</text>`;
+  h+=valve('sw',112,433,'',0,0,24,-16);
+  h+='</g>';
+
+  let g='<g>';
+  g+=`<rect x="4" y="6" width="472" height="276" rx="10" fill="none" stroke="#5b9e74" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <text x="128" y="30" font-size="16">LT — Central Cooling System</text>
+      <text x="128" y="50" font-size="11">소모처를 식힙니다</text>
+      ${coolerBox(14,104,68,94,'#dcebf0')}
+      <text x="48" y="126" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Central</text><text x="48" y="138" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Cooler</text><text x="48" y="188" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Plate Type</text>
+      <path class="pipe" d="M48 116 L48 80 L428 80"/>
+      ${F(ltCirc&&anyLT,'M48 116 L48 80 L128 80','#2f7fe0')}${F(ltTo(128),'M128 80 L188 80','#2f7fe0')}${F(ltTo(188),'M188 80 L248 80','#2f7fe0')}${F(ltTo(248),'M248 80 L308 80','#2f7fe0')}${F(ltTo(308),'M308 80 L368 80','#2f7fe0')}${F(ltTo(368),'M368 80 L428 80','#2f7fe0')}
+      <polygon points="398,73 398,87 412,80" fill="${ltTo(368)?'#2f7fe0':'#b6bec7'}"/>
+      <text x="300" y="68" text-anchor="middle" font-size="12" fill="${ltSupply>40?'#d1493a':'#2f7fe0'}">LT 공급 약 ${ltSupply}°C</text>
+      ${pumpCtl('pumpB',98,80,14,pumpB,'right',122,64)}
+      <text x="92" y="63" text-anchor="middle" style="font-size:10px">LT Pump</text>
+      <path class="pipe" d="M428 238 L96 238 L96 180 L82 180"/>
+      ${F(ltTo(368),'M428 238 L368 238','#e8933a')}${F(ltTo(308),'M368 238 L308 238','#e8933a')}${F(ltTo(248),'M308 238 L248 238','#e8933a')}${F(ltTo(188),'M248 238 L188 238','#e8933a')}${F(ltTo(128),'M188 238 L128 238','#e8933a')}${F(ltCirc&&anyLT,'M128 238 L96 238 L96 180 L82 180','#e8933a')}
+      <polygon points="224,231 224,245 210,238" fill="${ltTo(188)?'#e8933a':'#b6bec7'}"/>
+      <text x="262" y="262" text-anchor="middle" font-size="12" fill="#e8933a">LT 복귀 약 ${ltCirc?ltReturn:45}°C</text>`;
+  CONS.forEach(([id,x,label,sub])=>{
+    const on=ltCirc&&V[id], by=122, lines=label.split('|');
+    g+=`<path class="pipe" d="M${x} 80 L${x} ${by} M${x} ${by+76} L${x} 238"/>
+        ${F(on,`M${x} 80 L${x} ${by}`,'#2f7fe0')}
+        ${F(on,`M${x} ${by+76} L${x} 238`,'#e8933a')}`;
+    if(on)g+=`<polygon points="${x-6},108 ${x+6},108 ${x},120" fill="#2f7fe0"/><polygon points="${x-6},214 ${x+6},214 ${x},226" fill="#e8933a"/>`;
+    const labelSvg=lines.length===2
+      ? `<text x="${x}" y="${by+43}" text-anchor="middle" style="font-size:8px">${lines[0]}</text><text x="${x}" y="${by+55}" text-anchor="middle" style="font-size:8px">${lines[1]}</text>`
+      : `<text x="${x}" y="${by+49}" text-anchor="middle" style="font-size:8.5px">${lines[0]}</text>`;
+    g+=`<rect x="${x-28}" y="${by}" width="56" height="76" fill="${V[id]?'#fff':'#e8e4da'}" stroke="#1d2733" stroke-width="2.2"/>
+        ${glyph(id,x,by)}
+        ${labelSvg}
+        <text x="${x}" y="${by+68}" text-anchor="middle" style="font-size:7.5px">${sub}</text>`;
+    g+=valveV(id,x,101);
+  });
+  /* Sea Water: Central Cooler + HT Cooler 브랜치 */
+  g+=`
+    <text x="124" y="294" fill="#2f7fe0" style="font-size:10px">LT 공급은 HT Cooler로도 갑니다 (② HT P&amp;ID)</text>
+    <path class="pipe" d="M90 489 L207 489 L207 459 L170 459 L170 441 M207 459 L245 459 L245 441"/>
+    ${F(swOn,'M90 489 L207 489 L207 459','#2f7fe0')}${F(V.sw&&pump1,'M207 459 L170 459 L170 441','#2f7fe0')}${F(V.sw&&pump2,'M207 459 L245 459 L245 441','#2f7fe0')}
+    <path class="pipe" d="M170 397 L170 369 M245 397 L245 369 M245 369 L12 369 L12 214 L28 214 L28 198"/>
+    ${F(V.sw&&pump1,'M170 397 L170 369','#2f7fe0')}${F(V.sw&&pump2,'M245 397 L245 369','#2f7fe0')}${F(swOn,'M245 369 L12 369 L12 214 L28 214 L28 198','#2f7fe0')}
+    ${pumpCtl('pump1',170,419,22,pump1,'up',190,400)}
+    ${pumpCtl('pump2',245,419,22,pump2,'up',265,400)}
+    <text x="300" y="414" font-size="10.5">Central Cooling Pump</text>
+    <text x="170" y="388" text-anchor="middle" font-size="10">No.1</text>
+    <text x="245" y="388" text-anchor="middle" font-size="10">No.2</text>
+    <polygon points="22,210 34,210 28,198" fill="${swOn?'#2f7fe0':'#b6bec7'}"/>
+    <path class="pipe" d="M68 198 L68 312 L288 312 L288 519 L452 519"/>
+    ${F(swOn,'M68 198 L68 312 L288 312 L288 519 L452 519','#e8933a')}
+    <polygon points="282,442 294,442 288,454" fill="${swOn?'#e8933a':'#b6bec7'}"/>
+    <polygon points="440,512 440,526 454,519" fill="${swOn?'#e8933a':'#b6bec7'}"/>
+    <text x="452" y="507" text-anchor="end" font-size="11">Overboard 선외 배출</text>
+    <text x="300" y="546" text-anchor="middle" font-size="11.5">Central Cooler 출구는 선외 배출 1개로 나갑니다</text>
+    <rect x="14" y="474" width="76" height="30" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M14 474 L90 504 M90 474 L14 504" stroke="#8d99a6" stroke-width="1.6"/>
+    <text x="52" y="493" text-anchor="middle" font-size="10" style="paint-order:stroke;stroke:#fff;stroke-width:4px">Sea Chest</text>
+`;
+  g+=valve('sw',100,369,'',0,0,-24,-16);
+  g+='</g>';
+
+  const bad=!!notice||(htCirc&&!cooled)||((pump1||pump2)&&!V.sw);
+  const vtxt=notice?notice:(!pumpA&&!pump1&&!pump2)?'Sea Water 밸브와 M/E HT·G/E HT·LT 소모처 밸브를 열고 Central Cooling Pump와 HT Pump를 기동하세요.'
+    :!V.sw?'Sea Water 밸브가 닫혀 Cooler가 식히지 못합니다. LT가 뜨거워지고 HT 출구도 고온 알람 쪽으로 오릅니다.'
+    :!(pump1||pump2)?'Central Cooling Pump가 모두 서 있어 Central Cooler로 Sea Water가 가지 않습니다. LT와 HT 온도가 함께 오릅니다.'
+    :!pumpB?'LT Pump가 서 있어 Central Cooler에서 식은 LT가 HT Cooler와 소모처로 가지 않습니다. HT 온도가 오릅니다.'
+    :(pumpA&&V.fwg&&!V.me)?'FWG 브랜치는 M/E Jacket 출구 라인에서 따 가므로 M/E HT 밸브를 먼저 여세요. M/E 밸브가 닫히면 그 구간에는 유량이 없습니다.'
+    :'Central Cooling Pump '+(pump1&&pump2?'2대가 병렬로':'1대가')+' Sea Water를 Central Cooler로 보내 선외로 배출하고, LT가 HT Cooler와 소모처를 식힙니다. LT 공급은 약 '+ltSupply+'°C, HT는 입구 약 '+htIn+'°C·출구 약 '+htOut+'°C입니다.';
+  ['verdictHT','verdictLT'].forEach(id=>{const v=$(id);v.classList.toggle('bad',bad);v.textContent=vtxt;});
+  pidHT.innerHTML=h;pidLT.innerHTML=g;bindPid();
 }
 draw();
 const load=$('loadSlider');
 function loadDraw(){const v=+load.value;$('loadVal').textContent=v+'%';
-  $('htTemp').textContent='약 '+Math.round(65+v*0.25)+'°C';}
+  $('loadTxt').textContent='부하가 오르면 기관에서 나오는 열이 늘어 HT 출구 온도가 약 '+Math.round(65+v*0.25)+'°C 쪽으로 오릅니다. HT 3방 온도조절 밸브가 HT Cooler를 거치는 양을 늘리고, LT가 그 열을 가져가 출구 약 85~90°C로 유지합니다.';}
 load.addEventListener('input',loadDraw);loadDraw();
+const flowToggle=$('flowToggle');
+flowToggle.addEventListener('click',()=>{
+  const on=flowToggle.classList.toggle('on');
+  document.querySelectorAll('#p1 .flow').forEach(f=>f.classList.toggle('on',on));
+  flowToggle.setAttribute('aria-pressed',on);
+  flowToggle.textContent=on?'흐름 애니메이션 끄기':'흐름 애니메이션 켜기';});
+
 
 if(location.hash)show(location.hash.slice(1));
 </script>
-</body></html>
+<script>(()=>{const mat=(e,s)=>{let m=s.createSVGMatrix();for(;e&&e!==s;e=e.parentNode){const t=e.transform&&e.transform.baseVal.consolidate();if(t&&!e.dataset.rot)m=t.matrix.multiply(m)}return m};
+const tr=(m,x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];
+function segs(svg,sel){const out=[];svg.querySelectorAll(sel).forEach(p=>{const m=mat(p,svg),t=(p.getAttribute('d')||'').match(/[MLHV]|-?\d+(\.\d+)?/g)||[];let c='M',x=0,y=0,i=0;while(i<t.length){if(/[MLHV]/.test(t[i])){c=t[i++];continue}let nx=x,ny=y;if(c==='H')nx=+t[i++];else if(c==='V')ny=+t[i++];else{nx=+t[i++];ny=+t[i++]}if(c!=='M')out.push([tr(m,x,y),tr(m,nx,ny)]);else c='L';x=nx;y=ny}});return out}
+const dist=(p,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const angle=([a,b])=>(Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*2/Math.PI)*90+360)%360;
+const turn=(el,a,x,y)=>{el.dataset.rot=1;el.setAttribute('transform',`rotate(${a} ${x} ${y})`)};
+function fix(){document.querySelectorAll('svg').forEach(svg=>{const flow=segs(svg,'path.flow'),all=flow.concat(segs(svg,'path.pipe'));
+svg.querySelectorAll('circle[r="22"].sym').forEach(c=>{const g=c.nextElementSibling;if(!g||g.tagName!=='polygon'||g.dataset.rot)return;const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),p=tr(mat(c,svg),x,y);
+const side=d=>all.some(s=>dist([p[0]+d,p[1]],s)<6);if([-23,-27,-31,-35].some(side)&&[23,27,31,35].some(side)){turn(g,0,x,y);return}for(const list of [flow,all]){const near=list.filter(s=>dist(p,s)<32);const s=near.find(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<34)||near[0];if(s){turn(g,angle(s),x,y);break}}});
+svg.querySelectorAll('.vlv[data-v]').forEach(v=>{const t=[...v.querySelectorAll('polygon')];if(t.length!==2||t[0].dataset.rot)return;const [x,y]=t[0].getAttribute('points').trim().split(/\s+/)[2].split(',').map(Number),p=tr(mat(t[0],svg),x,y),b=t[0].getAttribute('points').split(/[\s,]+/).map(Number);
+const br=all.some(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<4&&angle(s)===0&&s[1][0]-p[0]>=20)&&all.some(s=>dist(p,s)<4&&angle(s)%180===90);if(br&&b[0]===b[2]){t.forEach(e=>{e.dataset.rot=1;e.setAttribute('transform','translate(17 0)')});return}const near=all.map(s=>[dist(p,s),s]).filter(q=>q[0]<12).sort((a,b)=>a[0]-b[0])[0];if(!near)return;const vertPipe=angle(near[1])%180===90,vertSym=b[0]!==b[2];if(vertPipe!==vertSym)t.forEach(e=>turn(e,90,x,y))})})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
+</script><script id="eq">(()=>{const NS='http://www.w3.org/2000/svg';
+const P=(d,f='none')=>`<path d="${d}" fill="${f}" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/>`;
+/* [width, height, drawing] - same outline for the same equipment on every page */
+const K={
+phe:f=>[52,68,P('M0 62H52V68H0ZM4 62V4H14V62ZM40 62V8H48V62Z','#b9c7d1')+P('M14 8H40V58H14Z',f)+P('M18 8V58M22 8V58M26 8V58M30 8V58M34 8V58M4 6H48')],
+air:f=>[58,40,P('M6 8L14 0H44L52 8V34L44 40H14L6 34Z',f)+P('M18 6V34M24 6V34M30 6V34M36 6V34M42 6V34M0 20H6M52 20H58')],
+comp:f=>[62,36,P('M0 30H62V36H0ZM3 30V14H20V30M6 14V4H9V0H13V4H17V14',f)+P('M28 12H55L60 17V30H28Z',f)+P('M20 22H28M33 12V30M39 12V30M45 12V30M51 12V30M6 8H17')],
+ac:f=>[56,40,P('M0 36H56V40H0ZM3 36V4H53V36Z',f)+P('M16 20m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M16 11V29M7 20H25M31 10H47M31 16H47M31 22H47M31 28H47')],
+dg:f=>[82,40,P('M0 34H82V40H0ZM4 34V18H10V14H48V18H52V34ZM52 20H58V16H74L80 22V34H52Z',f)+P('M12 14V5H18V14M22 14V5H28V14M32 14V5H38V14M42 14V5H48V14',f)+P('M4 26H52M63 20V30M68 20V30M73 20V30')],
+me:f=>[170,102,P('M0 92H170V102H0ZM14 92L24 50H150L160 92ZM22 50V24H152V50Z',f)+[0,1,2,3,4,5].map(i=>P(`M${27+i*21} 24V9H${31+i*21}V3H${38+i*21}V9H${42+i*21}V24Z`,f)).join('')+P('M152 28H160a9 9 0 1 1 0 18H152Z',f)+P('M40 92L48 58H62L70 92M90 92L98 58H112L120 92M22 36H152')],
+fwg:f=>[48,50,P('M8 44V12Q8 0 24 0Q40 0 40 12V44ZM2 44H46V50H2Z',f)+P('M8 16H40M8 30H40M24 20a4 4 0 1 0 .1 0')],
+exp:f=>[130,34,P('M10 2H120Q130 2 130 14Q130 26 120 26H10Q0 26 0 14Q0 2 10 2Z',f)+P('M20 26L16 34M110 26L114 34M58 2V0H72V2')]};
+const put=(el,key,x,y,w,h,fill)=>{const [W,H,body]=K[key](fill),s=Math.min(w/W,h/H),g=document.createElementNS(NS,'g');g.setAttribute('class','eq');g.setAttribute('transform',`translate(${x+(w-W*s)/2} ${y+h-H*s}) scale(${s})`);g.innerHTML=body;el.parentNode.insertBefore(g,el)};
+const drop=el=>{let n=el.nextElementSibling;while(n&&/^(path|circle)$/.test(n.tagName)&&!n.classList.contains('pipe')&&!n.classList.contains('flow')&&!n.classList.contains('sym')){const m=n.nextElementSibling;n.remove();n=m}el.remove()};
+function fix(){document.querySelectorAll('svg polygon[stroke]').forEach(v=>{if(v.dataset.sm||!/#2e9e5b|#d1493a/.test(v.getAttribute('fill')))return;const n=v.getAttribute('points').trim().split(/[\s,]+/).map(Number);if(n.length!==6)return;v.dataset.sm=1;v.setAttribute('transform',`${v.getAttribute('transform')||''} translate(${n[4]} ${n[5]}) scale(.68) translate(${-n[4]} ${-n[5]})`)});document.querySelectorAll('svg rect,svg path[fill="#f6c9a8"],svg path[fill="#dcebf0"]').forEach(e=>{if(!e.isConnected||e.closest('.eq,#htd'))return;const a=k=>+e.getAttribute(k),x=a('x'),y=a('y'),w=a('width'),h=a('height'),f=e.getAttribute('fill');
+if(e.tagName==='rect'){if((w===84&&(h===96||h===100))||(w===68&&(h===84||h===94||h===100))||(w===110&&h===52)){put(e,'phe',x,y,w,h,f);drop(e)}
+else if(h===24&&(w===30||w===36||w===40)){const k=w===40?'ac':w===30?'comp':f==='#f9dfae'?'phe':'air';put(e,k,x-2,y-3,w+4,30,f);drop(e)}
+else if(h===26&&(w===44||w===36||w===48)){const slant=/^M\S+ \S+ L/.test(e.nextElementSibling?.getAttribute('d')||'')&&f!=='#f9dfae';const k=w===36?'comp':w===48?'ac':slant?'air':'phe';put(e,k,x-2,y-3,w+4,30,f);drop(e)}
+else if(w===130&&h===28){put(e,'exp',x,y-4,w,34,f);e.remove()}}
+else{const d=e.getAttribute('d'),n=(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number);if(!/Z$/.test(d.trim())||n.length<6)return;const X=n[0];
+if(f==='#f6c9a8'){const wide=d.includes('434')||d.includes('446');if(wide){put(e,'me',X-14,102,100,44,f)}else put(e,'dg',X-12,104,96,40,f);drop(e)}
+else if(d.startsWith('M300 236')){put(e,'fwg',X,206,52,36,f);drop(e)}}})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
+</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>

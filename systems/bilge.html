@@ -28,7 +28,7 @@ svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
 .tag{cursor:pointer}.tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
 .tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
 .ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+input[type=range]{width:100%;margin:0;height:34px;accent-color:var(--org)}
 button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
 button.on{background:var(--coil);color:#222}
 .verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
@@ -47,7 +47,7 @@ a{color:var(--blue);font-weight:700}
 @media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
 .tabs button{font-size:14px;padding:11px 0}
 .simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
-</style></head>
+</style><style>.bgp text{fill:#1d2733;font-weight:700}.bgp svg{background:#f7f5ef;border-radius:10px}.efl{stroke-dasharray:8 6;animation:efl 1s linear infinite}@keyframes efl{to{stroke-dashoffset:-14}}</style></head>
 <body><main>
 <h1>Bilge System</h1>
 <nav class="tabs" id="tabs">
@@ -63,59 +63,94 @@ a{color:var(--blue);font-weight:700}
 
 
 <section class="page on" id="p1"><div class="card">
+  <div class="intro-card" style="box-sizing:border-box;padding:20px 18px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:12px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin-bottom:8px">① BILGE SYSTEM</div>
+  <div style="font-size:clamp(21px,6vw,25px);line-height:1.22;font-weight:800;margin-bottom:9px">배 안에 고인 물을 모아, 안전하게 배출합니다.</div>
+  <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">누수·응축수를 모아 기름 분리 후 배출</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">수집</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">분리</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">배출</span></div>
+</div>
   <p class="lead">선저에 고인 물을 모아, 기름을 걸러내고, 깨끗할 때만 바다로 버립니다.</p>
   <div class="bigchain" style="font-size:clamp(16px,4.9vw,32px);white-space:nowrap">빌지 웰 → 펌프 → <span class="hl">OWS</span> → 선외 배출</div>
-  <p class="note">설계 목적: 기관실 바닥으로 새어 나온 물과 기름이 선저에 고이지 않게 모아 처리하는 것입니다. 기름이 섞인 물은 그대로 버리면 해양오염이 되므로, OWS(Oily Water Separator, 유수분리기)로 걸러 15ppm 이하일 때만 배출합니다.</p>
+  <p class="note">설계 목적: 기관실 바닥으로 새어 나온 물과 기름이 선저에 고이지 않게 모아 처리하는 것입니다. 기름이 섞인 물은 그대로 버리면 해양오염이 되므로, OWS(Oily Water Separator, 유수분리기)로 걸러 15ppm 이하일 때만 배출합니다. 15ppm을 넘으면 Bilge Holding Tank(빌지 홀딩 탱크)로 돌아가, 다시 OWS로 넣어 처리합니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 200" role="img" aria-label="빌지 흐름">
     <rect x="4" y="30" width="472" height="120" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="22" font-size="17" font-weight="700">빌지 처리 흐름</text>
     <path class="pipe" d="M30 100 L450 100"/><path class="flow on" d="M30 100 L450 100"/>
     <rect x="40" y="76" width="84" height="48" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
-    <text x="82" y="105" text-anchor="middle" font-size="12">빌지 웰</text>
+    <text x="82" y="105" text-anchor="middle" font-size="12">Bilge Well</text>
     <circle cx="190" cy="100" r="22" class="sym"/><polygon points="180,88 180,112 202,100" fill="#1d2733"/>
-    <text x="190" y="140" text-anchor="middle" font-size="11">빌지 펌프</text>
-    <rect x="258" y="70" width="92" height="60" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="190" y="140" text-anchor="middle" font-size="11">Bilge Pump</text>
+    <g class="eq"><path d="M268.0 128.0L265.0 136.0H276.0V130.0M340.0 128.0L343.0 136.0H332.0V130.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M258.0 84.0Q258.0 70.0 304.0 70.0Q350.0 70.0 350.0 84.0V116.0Q350.0 130.0 304.0 130.0Q258.0 130.0 258.0 116.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M258.0 84.0H350.0M258.0 116.0H350.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M299.0 70.0V65.0H309.0V70.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <text x="304" y="96" text-anchor="middle" font-size="14" font-weight="800">OWS</text>
     <text x="304" y="114" text-anchor="middle" font-size="10.5">유수분리기</text>
     <text x="404" y="92" text-anchor="middle" font-size="11">15ppm 검사</text>
     <text x="404" y="120" text-anchor="middle" font-size="11">선외 배출</text>
     <text x="240" y="178" text-anchor="middle" font-size="13" font-weight="700">15ppm을 넘으면 배출이 끊기고 홀딩 탱크로 돌아갑니다.</text>
   </svg></div>
+  <button id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션: 켜짐</button>
   <details><summary>자세히 보기</summary>
     <p>배출은 특별해역 밖, 육지에서 12해리 이상 떨어져 항해 중일 때만 가능합니다. 배출 기록은 기름기록부(Oil Record Book)에 남깁니다.</p>
   </details>
 </div></section>
 
 <section class="page" id="p2"><div class="card">
-  <p class="lead">OWS와 펌프는 기관실, 빌지 웰과 홀딩 탱크는 탱크톱 아래 이중저입니다.</p>
-  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="빌지 장비 선박 내 위치">
-    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
-    <rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
-    <rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
-    <path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
-    <text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
-    <g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
-    <line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
-    <text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
-    <rect x="64" y="164" width="150" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="190" y="182" text-anchor="middle">기관실</text>
-    <circle cx="104" cy="210" r="14" class="sym"/><polygon points="98,203 98,217 111,210" fill="#1d2733"/>
-    <text x="104" y="190" text-anchor="middle" font-size="10">빌지 펌프</text>
-    <rect x="140" y="192" width="58" height="40" rx="6" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-    <text x="169" y="216" text-anchor="middle" font-size="12" font-weight="800">OWS</text>
-    <rect x="80" y="238" width="56" height="24" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
-    <text x="108" y="254" text-anchor="middle" font-size="10.5">빌지 웰</text>
-    <rect x="150" y="238" width="86" height="24" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
-    <text x="193" y="254" text-anchor="middle" font-size="10.5">빌지 홀딩 탱크</text>
-    <text x="158" y="282" text-anchor="middle" font-size="11">탱크톱 아래 이중저</text>
-    <path d="M198 210 L300 210 L300 190" stroke="#33424f" stroke-width="3" fill="none"/>
-    <text x="300" y="182" text-anchor="middle" font-size="10.5">Overboard 선외 배출 (선측)</text>
-    <text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
+  <p class="lead">OWS와 펌프는 기관실 안, 빌지 웰과 홀딩 탱크는 탱크톱 아래 이중저에 있습니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 252" role="img" aria-label="빌지 장비 선박 내 위치와 기관실 구역">
+    <text x="40" y="24" class="m">선미</text><text x="460" y="122" text-anchor="end" class="m">선수</text>
+    <path d="M58 124 L58 198 Q60 222 92 230 L356 234 Q404 232 428 204 L458 150 Q462 140 452 138 L150 130 L150 124 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+    <rect x="66" y="44" width="62" height="80" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
+    <rect x="60" y="34" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
+    <path d="M97 34 L97 12 M86 19 L108 19" stroke="#33424f" stroke-width="2.4"/>
+    <path d="M66 64 L128 64 M66 84 L128 84 M66 104 L128 104" stroke="#8aa5b1" stroke-width="1.6"/>
+    <text x="97" y="79" text-anchor="middle" font-size="11">거주구</text>
+    <g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="92" width="52" height="34"/><rect x="216" y="80" width="52" height="46"/><rect x="272" y="92" width="52" height="34"/><rect x="328" y="104" width="44" height="22"/></g>
+    <line x1="20" y1="208" x2="466" y2="208" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="34" y="200" text-anchor="middle" class="m">흘수선</text>
+    <rect x="66" y="136" width="82" height="66" fill="#f6c453" fill-opacity="0.38" stroke="#e07a1f" stroke-width="3" stroke-dasharray="7 4"/>
+    <text x="107" y="166" text-anchor="middle" font-size="11.5" font-weight="800">Engine Room</text>
+    <text x="107" y="182" text-anchor="middle" font-size="10.5">기관실</text>
+
   </svg></div>
-  <p class="note">빌지 웰은 기관실 바닥(탱크톱)보다 아래에 있어, 새어 나온 물이 중력으로 모입니다. 홀딩 탱크도 이중저 탱크입니다.</p>
+  <p style="text-align:center;font-weight:800;margin:6px 0 2px">▼ 점선 구역(기관실)만 아래에 확대합니다</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 310" role="img" aria-label="기관실 확대: 빌지 펌프와 OWS는 탱크톱 위, 빌지 웰과 홀딩 탱크는 이중저">
+    <text x="14" y="24" font-size="15" font-weight="800">Engine Room 확대</text>
+    <text x="466" y="24" text-anchor="end" font-size="11">기관실 안 장비 배치</text>
+    <rect x="8" y="34" width="464" height="262" fill="#fffaf0" stroke="#e07a1f" stroke-width="3" stroke-dasharray="8 5"/>
+    <rect x="8" y="216" width="464" height="80" fill="#dcebf0" fill-opacity="0.65"/>
+    <line x1="8" y1="216" x2="472" y2="216" stroke="#33424f" stroke-width="4"/>
+    <text x="464" y="208" text-anchor="end" font-size="11">Tank Top (바닥)</text>
+
+    <path d="M139 232 L139 196 L124 186" stroke="#33424f" stroke-width="4" fill="none"/>
+    <path d="M170 176 L248 176" stroke="#33424f" stroke-width="4" fill="none"/>
+    <polygon points="238,168 238,184 252,176" fill="#33424f"/>
+    <path d="M330 96 L330 64 L452 64" stroke="#33424f" stroke-width="4" fill="none"/>
+    <polygon points="452,56 452,72 466,64" fill="#33424f"/>
+    <text x="398" y="54" text-anchor="middle" font-size="11.5">Overboard 선외 배출</text>
+    <path d="M345 216 L345 230" stroke="#33424f" stroke-width="3.4" stroke-dasharray="5 4"/>
+    <polygon points="338,228 352,228 345,240" fill="#33424f"/>
+    <text x="436" y="228" text-anchor="middle" font-size="10.5" style="font-size:10px">15ppm 초과</text><text x="436" y="242" text-anchor="middle" font-size="10.5" style="font-size:10px">시 복귀</text>
+    <g class="eq"><path d="M56.0 191.0H98.0V196.0H56.0Z" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M59.0 164.0H90.0V191.0H59.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M64.0 164.0V191.0M69.0 164.0V191.0M74.0 164.0V191.0M79.0 164.0V191.0M84.0 164.0V191.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M90.0 173.0H98.0V181.0H90.0ZM66.0 164.0V158.0H80.0V164.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <text x="77" y="180" text-anchor="middle" font-size="10">Motor</text>
+    <circle cx="140" cy="176" r="28" class="sym"/><polygon points="126,160 126,192 158,176" fill="#1d2733"/><rect x="106" y="208" width="68" height="8" fill="#c9d6de" stroke="#33424f" stroke-width="1.6"/>
+    <text x="140" y="128" text-anchor="middle" font-size="12.5">Bilge Pump</text>
+    <text x="140" y="145" text-anchor="middle" font-size="11">빌지 펌프</text>
+    <g class="eq"><path d="M260.0 214.0L257.0 222.0H268.0V216.0M350.0 214.0L353.0 222.0H342.0V216.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M250.0 110.0Q250.0 96.0 305.0 96.0Q360.0 96.0 360.0 110.0V202.0Q360.0 216.0 305.0 216.0Q250.0 216.0 250.0 202.0Z" fill="#fff" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M250.0 110.0H360.0M250.0 202.0H360.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M300.0 96.0V91.0H310.0V96.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <path d="M262 186 L348 186 M262 198 L348 198" stroke="#8aa5b1" stroke-width="2"/>
+    <text x="305" y="140" text-anchor="middle" font-size="19" font-weight="800">OWS</text>
+    <text x="305" y="162" text-anchor="middle" font-size="11.5">유수분리기</text>
+    <rect x="84" y="232" width="110" height="52" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
+    <text x="139" y="255" text-anchor="middle" font-size="12">Bilge Well</text>
+    <text x="139" y="272" text-anchor="middle" font-size="11">빌지 웰</text>
+    <rect x="230" y="232" width="170" height="52" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
+    <text x="315" y="255" text-anchor="middle" font-size="12">Bilge Holding Tank</text>
+    <text x="315" y="272" text-anchor="middle" font-size="11">빌지 홀딩 탱크</text>
+    <text x="12" y="252" font-size="11">이중저</text>
+    <text x="10" y="268" font-size="8.5" style="font-size:9px">Double Bottom</text>
+  </svg></div>
+  <p class="note">빌지 웰은 기관실 바닥(Tank Top)보다 아래에 있어, 새어 나온 물이 중력으로 모입니다. 홀딩 탱크도 이중저 탱크입니다.</p>
 </div></section>
 
-<section class="page" id="p3">
+<section class="page" id="p3"><div class="card bgp"><div style="display:flex;gap:4px"><button type="button" data-k="n" style="flex:1;padding:8px 2px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733;font-size:13px">평상시</button><button type="button" data-k="g" style="flex:1;padding:8px 2px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733;font-size:13px">G.S. Pump</button><button type="button" data-k="d" style="flex:1;padding:8px 2px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733;font-size:13px">Direct</button><button type="button" data-k="e" style="flex:1;padding:8px 2px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733;font-size:13px">Emergency</button></div><svg viewBox="0 0 480 496" style="width:100%" role="img" aria-label="Bilge System P&amp;ID"></svg><p class="bgm" aria-live="polite"></p><p>O.W.S.를 거치지 않은 배출은 <b>비상시에만</b> 허용되며 Oil Record Book에 기록하셔야 합니다.</p></div><!--bgp-->
   <div class="card"><p class="lead">스위치로 흡입을 정하고, 펌프를 돌려 보세요.</p>
   <p class="note">순서: ① 흡입 전환 ② 펌프 기동 ③ 15ppm 확인. 초록 LED가 운전입니다.</p></div>
   <div class="simGrid">
@@ -141,19 +176,19 @@ a{color:var(--blue);font-weight:700}
     <rect x="4" y="30" width="472" height="104" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="22" font-size="17" font-weight="700">정상 — 15ppm 이하 배출</text>
     <path class="pipe" d="M30 84 L450 84"/><path class="flow on" d="M30 84 L450 84"/>
-    <rect x="150" y="58" width="100" height="52" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <g class="eq"><path d="M160.0 108.0L157.0 116.0H168.0V110.0M240.0 108.0L243.0 116.0H232.0V110.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M150.0 72.0Q150.0 58.0 200.0 58.0Q250.0 58.0 250.0 72.0V96.0Q250.0 110.0 200.0 110.0Q150.0 110.0 150.0 96.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M150.0 72.0H250.0M150.0 96.0H250.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M195.0 58.0V53.0H205.0V58.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <text x="200" y="89" text-anchor="middle" font-size="13" font-weight="800">OWS</text>
-    <text x="80" y="76" text-anchor="middle" font-size="11">빌지 펌프</text>
+    <text x="80" y="76" text-anchor="middle" font-size="11">Bilge Pump</text>
     <text x="330" y="76" text-anchor="middle" font-size="11">15ppm 검사</text>
     <text x="420" y="76" text-anchor="middle" font-size="11">선외 배출</text>
     <rect x="4" y="162" width="472" height="104" rx="10" fill="none" stroke="#c96a5b" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="154" font-size="17" font-weight="700">이상 — 15ppm 초과 시 자동 회송</text>
     <path class="pipe" d="M30 216 L300 216 L300 252 L420 252"/><path class="flow on" d="M30 216 L300 216 L300 252 L420 252"/>
-    <rect x="150" y="190" width="100" height="52" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <g class="eq"><path d="M160.0 240.0L157.0 248.0H168.0V242.0M240.0 240.0L243.0 248.0H232.0V242.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M150.0 204.0Q150.0 190.0 200.0 190.0Q250.0 190.0 250.0 204.0V228.0Q250.0 242.0 200.0 242.0Q150.0 242.0 150.0 228.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M150.0 204.0H250.0M150.0 228.0H250.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M195.0 190.0V185.0H205.0V190.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <text x="200" y="221" text-anchor="middle" font-size="13" font-weight="800">OWS</text>
-    <text x="80" y="208" text-anchor="middle" font-size="11">빌지 펌프</text>
+    <text x="80" y="208" text-anchor="middle" font-size="11">Bilge Pump</text>
     <text x="330" y="208" text-anchor="middle" font-size="11">3방향 밸브 회송</text>
-    <text x="420" y="244" text-anchor="middle" font-size="11">홀딩 탱크</text>
+    <text x="408" y="244" text-anchor="middle" font-size="11">Bilge Holding Tank</text>
     <rect x="120" y="272" width="240" height="24" rx="12" fill="#2e9e5b"/>
     <text x="240" y="288" text-anchor="middle" font-size="12.5" fill="#fff" font-weight="700">15ppm 이하일 때만 배출합니다</text>
   </svg></div>
@@ -163,7 +198,6 @@ a{color:var(--blue);font-weight:700}
     <tr><td><b>15ppm 알람</b></td><td>OWS 출구 기름이 15ppm을 넘을 때</td><td>알람과 함께 3방향 밸브가 회송으로 바뀌어 배출이 끊깁니다.</td></tr>
     <tr><td><b>OWS 이상</b></td><td>필터 막힘, 유분 과다</td><td>농도가 서서히 올라 15ppm 알람으로 이어집니다.</td></tr>
   </table>
-  <button id="faultBtn" style="margin-top:8px">고장 재현: 15ppm 초과</button>
   <details><summary>자세히 보기</summary>
     <p>400GT 이상 선박은 15ppm 유수분리 장비를, 10,000GT 이상은 15ppm 알람과 자동 정지 장치를 갖춰야 합니다(MARPOL Annex I).</p>
     <p>확인 순서는 빌지 웰에 기름이 떠 있는지, OWS 필터 상태, 농도계 샘플 라인 막힘 여부입니다.</p>
@@ -190,21 +224,21 @@ function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.togg
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
 let pump=false, src='well', hl=45;
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
-function valve(x,y){return `<polygon points="${x-13},${y-9} ${x-13},${y+9} ${x},${y}" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
-  <polygon points="${x+13},${y-9} ${x+13},${y+9} ${x},${y}" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>`;}
+function valve(x,y){return `<polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+  <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>`;}
 function sw(id,x,y,w,label,on){return `<g class="vlv" data-sw="${id}">
   <rect x="${x}" y="${y}" width="${w}" height="26" rx="7" fill="#fff" stroke="#1d2733" stroke-width="2"/>
   <circle cx="${x+13}" cy="${y+13}" r="6" fill="${on?'#2e9e5b':'#d1493a'}" stroke="#1d2733"/>
   <text x="${x+w/2+8}" y="${y+17}">${label}</text></g>`;}
 function draw(){
-  const lv=+level.value, pp=+ppm.value, flowing=pump&&lv>5, over=pp>15;
+  const lv=+level.value, pp=+ppm.value, hasSource=src==='well'?lv>5:hl>3, flowing=pump&&hasSource, over=pp>15;
   const wy=332-lv/100*52;
   let g='';
   g+=`<text x="8" y="20" font-size="13" font-weight="700">스위치 (초록=운전)</text>`;
   g+=sw('pump',140,4,96,'펌프',pump);
   g+=sw('src',248,4,170,src==='well'?'흡입: 빌지 웰':'흡입: 홀딩 재처리',src==='holding');
   g+=`<line x1="14" y1="270" x2="466" y2="270" stroke="#8d99a6" stroke-width="2" stroke-dasharray="10 6"/>
-      <text x="122" y="288" class="m">탱크톱 아래 이중저</text>
+      <text x="128" y="282" class="m">탱크톱 아래 이중저</text>
 `;
   g+=`<rect x="34" y="276" width="76" height="62" fill="#fff" stroke="#1d2733" stroke-width="2.4"/>
       <rect x="37" y="${wy}" width="70" height="${335-wy}" fill="${lv>=75?'#e07a1f':'#4f9fd8'}"/>
@@ -227,7 +261,7 @@ function draw(){
   g+=`<circle cx="173" cy="182" r="23" class="sym"/>
       <polygon points="163,170 163,194 184,182" fill="#1d2733"/>
       <rect x="158" y="205" width="30" height="7" fill="#1d2733"/>
-      <text x="173" y="238" text-anchor="middle">빌지 펌프</text>
+      <text x="168" y="240" text-anchor="middle">빌지 펌프</text>
       <text x="173" y="252" text-anchor="middle" class="m">Bilge Pump</text>`;
   g+=`<rect x="238" y="228" width="78" height="8" fill="#33424f"/>
       <path d="M246 228 L246 150 Q246 136 260 136 Q274 136 274 150 L274 228 Z" fill="#bcd6de" stroke="#1d2733" stroke-width="2.2"/>
@@ -255,7 +289,7 @@ function draw(){
       <path d="M452 290 q6 -6 12 0 q6 6 12 0" fill="none" stroke="#2f7fe0" stroke-width="2.4"/>
       <text x="464" y="312" text-anchor="middle">바다</text>`;
   g+=valve(228,224);
-  g+=`<text x="268" y="252" text-anchor="middle" font-size="10.5">재처리 흡입</text>`;
+  g+=`<text x="240" y="252" text-anchor="middle" font-size="10.5">재처리 흡입</text>`;
   g+=`<rect x="196" y="276" width="104" height="62" fill="#fff" stroke="#1d2733" stroke-width="2.4"/>
       <rect x="199" y="${335-hl/100*52}" width="98" height="${hl/100*52}" fill="#4f9fd8"/>
       <text x="248" y="360" text-anchor="middle">빌지 홀딩 탱크</text>
@@ -267,7 +301,8 @@ function draw(){
     draw();}));
   levelOut.textContent=lv+'%'; ppmOut.textContent=pp+' ppm';
   const v=verdict; v.classList.toggle('bad',flowing&&over);
-  v.textContent=flowing&&src==='holding'&&!over?'홀딩 탱크 재처리 중입니다. 15ppm 이하라 선외로 배출됩니다.'
+  v.textContent=pump&&!hasSource?(src==='well'?'펌프는 켜졌지만 빌지 웰 수위가 낮아 흡입할 물이 없습니다. 수위를 올리거나 흡입을 전환해 주세요.':'펌프는 켜졌지만 홀딩 탱크가 비어 흡입할 물이 없습니다. 흡입을 빌지 웰로 전환해 주세요.')
+    :flowing&&src==='holding'&&!over?'홀딩 탱크 재처리 중입니다. 15ppm 이하라 선외로 배출됩니다.'
     :flowing&&over?'15ppm 초과입니다. 3방향 밸브가 회송으로 바뀌어 홀딩 탱크로 돌아갑니다.'
     :flowing?'정상 배출 중입니다. 기름 농도 '+pp+'ppm, 기준 15ppm 이내입니다.'
     :lv>=75?'고수위 알람입니다. 펌프를 돌려 빼내세요.'
@@ -276,13 +311,48 @@ function draw(){
 const level=$('level'),ppm=$('ppm'),pid=$('pid'),levelOut=$('levelOut'),
 ppmOut=$('ppmOut'),verdict=$('verdict');
 level.addEventListener('input',draw);ppm.addEventListener('input',draw);
-$('faultBtn').addEventListener('click',()=>{level.value=82;ppm.value=28;pump=true;show('p3');draw();});
 setInterval(()=>{if(!pump)return;const over=+ppm.value>15;
   if(src==='well'&&+level.value>5)level.value=Math.max(5,+level.value-0.5);
   if(src==='holding'&&hl>3&&!over)hl=Math.max(3,hl-0.7);
   if(over&&hl<95)hl=Math.min(95,hl+0.5);
   draw();},240);
 draw();
+let p1Flow=true;
+$('flowToggle').addEventListener('click',()=>{p1Flow=!p1Flow;
+  document.querySelectorAll('#p1 .flow').forEach(el=>el.classList.toggle('on',p1Flow));
+  $('flowToggle').textContent='흐름 애니메이션: '+(p1Flow?'켜짐':'꺼짐');
+  $('flowToggle').classList.toggle('on',p1Flow);
+  $('flowToggle').setAttribute('aria-pressed',p1Flow);});
 if(location.hash)show(location.hash.slice(1));
 </script>
-</body></html>
+<script>(()=>{const mat=(e,s)=>{let m=s.createSVGMatrix();for(;e&&e!==s;e=e.parentNode){const t=e.transform&&e.transform.baseVal.consolidate();if(t&&!e.dataset.rot)m=t.matrix.multiply(m)}return m};
+const tr=(m,x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];
+function segs(svg,sel){const out=[];svg.querySelectorAll(sel).forEach(p=>{const m=mat(p,svg),t=(p.getAttribute('d')||'').match(/[MLHV]|-?\d+(\.\d+)?/g)||[];let c='M',x=0,y=0,i=0;while(i<t.length){if(/[MLHV]/.test(t[i])){c=t[i++];continue}let nx=x,ny=y;if(c==='H')nx=+t[i++];else if(c==='V')ny=+t[i++];else{nx=+t[i++];ny=+t[i++]}if(c!=='M')out.push([tr(m,x,y),tr(m,nx,ny)]);else c='L';x=nx;y=ny}});return out}
+const dist=(p,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const angle=([a,b])=>(Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*2/Math.PI)*90+360)%360;
+const turn=(el,a,x,y)=>{el.dataset.rot=1;el.setAttribute('transform',`rotate(${a} ${x} ${y})`)};
+function fix(){document.querySelectorAll('svg').forEach(svg=>{const flow=segs(svg,'path.flow'),all=flow.concat(segs(svg,'path.pipe'));
+svg.querySelectorAll('circle[r="22"].sym').forEach(c=>{const g=c.nextElementSibling;if(!g||g.tagName!=='polygon'||g.dataset.rot)return;const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),p=tr(mat(c,svg),x,y);
+const side=d=>all.some(s=>dist([p[0]+d,p[1]],s)<6);if([-23,-27,-31,-35].some(side)&&[23,27,31,35].some(side)){turn(g,0,x,y);return}for(const list of [flow,all]){const near=list.filter(s=>dist(p,s)<32);const s=near.find(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<34)||near[0];if(s){turn(g,angle(s),x,y);break}}});
+svg.querySelectorAll('.vlv[data-v]').forEach(v=>{const t=[...v.querySelectorAll('polygon')];if(t.length!==2||t[0].dataset.rot)return;const [x,y]=t[0].getAttribute('points').trim().split(/\s+/)[2].split(',').map(Number),p=tr(mat(t[0],svg),x,y),b=t[0].getAttribute('points').split(/[\s,]+/).map(Number);
+const br=all.some(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<4&&angle(s)===0&&s[1][0]-p[0]>=20)&&all.some(s=>dist(p,s)<4&&angle(s)%180===90);if(br&&b[0]===b[2]){t.forEach(e=>{e.dataset.rot=1;e.setAttribute('transform','translate(17 0)')});return}const near=all.map(s=>[dist(p,s),s]).filter(q=>q[0]<12).sort((a,b)=>a[0]-b[0])[0];if(!near)return;const vertPipe=angle(near[1])%180===90,vertSym=b[0]!==b[2];if(vertPipe!==vertSym)t.forEach(e=>turn(e,90,x,y))})})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
+</script><script>(()=>{const P=(d,c='#1d2733',w=2,f='none',x='')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" ${x}/>`,T=(x,y,t,a='middle',s=11.5)=>`<text x="${x}" y="${y}" style="text-anchor:${a};font-size:${s}px">${t}</text>`,
+L=(d,on)=>P(d,on?'#2f7fe0':'#98a2ab',on?4:2.4)+(on?P(d,'#fff',1.4,'none','class="efl"'):''),
+V=(x,y,shut)=>P(`M${x-6} ${y-10.4}H${x+6}L${x-6} ${y+10.4}H${x+6}Z`,'#1d2733',1.6,shut?'#d1493a':'#2e9e5b'),
+NR=(x,y,on)=>V(x,y,!on)+P(`M${x} ${y}H${x+12}M${x+12} ${y-6}V${y+6}`,'#1d2733',1.6),
+PU=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>`+P(`M${x} ${y-17}L${x+14} ${y+9}H${x-14}Z`,'none',0,on?'#2e9e5b':'#1d2733'),
+W=(x,n)=>P(`M${x-27} 430V472H${x+27}V430`,'#1d2733',2)+P(`M${x-25} 452H${x+25}V470H${x-25}Z`,'none',0,'#bfe0f2')+P(`M${x-7} 448H${x+7}V462H${x-7}Z`,'#1d2733',1.4,'#fff')+T(x,489,n);
+const M={n:'평상시: Bilge Pump → O.W.S. → 15 ppm 확인 후 선외 배출합니다. 초과하면 3-way Valve가 Holding Tank로 돌립니다.',g:'G.S. Pump: Bilge Main에서 흡입합니다. O.W.S.를 거치지 않으므로 선박이 위험한 비상시에만 선외로 배출합니다.',d:'Direct Bilge Suction: Bilge Main을 거치지 않고 E/R Well에서 G.S. Pump로 직접 흡입하는 비상 라인입니다.',e:'Emergency Bilge Suction: 대량 침수 시 용량이 가장 큰 Main C.S.W. Pump로 E/R Well을 직접 흡입합니다. Sea Suction은 서서히 닫습니다.'};
+const draw=m=>{const n=m==='n',g=m==='g',d=m==='d',e=m==='e',h=n||g;
+return [55,125,195].map(x=>L(`M${x} 448V370`,h)).join('')+L('M55 370H220',h)+L('M80 370V247',n)+L('M80 213V70',n)+L('M80 70V30',n)+L('M80 70H165V120',false)
++L('M220 370V284H240V247',g)+L('M375 448V312H260V284H240V247',d)+L('M240 213V30',g||d)+L('M425 448V247',e)+L('M400 213V30',e).replace(/M400/g,'M425')
++L('M80 30H465',n||g||d||e)+L('M295 260H253',false)+L('M470 260H441',false)
++[55,125,195].map(x=>NR(x,405,h)).join('')+NR(220,330,g)+NR(375,405,d)+NR(425,360,e)+V(275,260,m!=='n')+V(456,260,e)
++PU(80,230,n)+PU(240,230,g||d)+PU(425,230,e)
++P('M50 132Q50 122 62 122Q74 122 74 132V176H50ZM84 140Q84 132 96 132Q108 132 108 140V176H84ZM44 176H114V182H44Z','#1d2733',2,'#cfe0ea')+T(42,156,'O.W.S.','end')
++`<circle cx="80" cy="100" r="13" fill="#fff" stroke="#1d2733" stroke-width="2"/>`+T(80,104,'ppm','middle',10)+P('M67 62L80 70L67 78ZM93 62L80 70L93 78ZM72 57L80 70L88 57Z','#1d2733',1.6,'#2e9e5b')
++P('M135 120H200V170H135Z','#1d2733',2,'#eef3f6')+T(168,142,'Holding')+T(168,157,'Tank')+W(55,'Aft (P)')+W(125,'Aft (S)')+W(195,'Fwd')+W(400,'').replace(/M373 430V472H427V430/,'M355 430V472H445V430').replace(/M375 452H425V470H375Z/,'M357 452H443V470H357Z').replace(/M393 448H407V462H393Z/,'')+T(400,489,'E/R Well')
++T(470,20,'Overboard','end')+T(112,230,'Bilge','start')+T(112,244,'Pump','start')+T(206,224,'G.S.','end')+T(206,238,'Pump','end')+T(402,224,'Main C.S.W.','end')+T(402,238,'Pump','end')+T(295,282,'S.W.')+T(470,282,'S.W.','end')+T(140,362,'Bilge Main')+T(318,304,'Direct')+T(418,330,'Emergency','end')};
+document.querySelectorAll('.bgp').forEach(c=>{const B=[...c.querySelectorAll('button')],set=k=>{c.querySelector('svg').innerHTML=draw(k);B.forEach(b=>b.style.background=b.dataset.k===k?'#ffd23f':'#fff');c.querySelector('.bgm').textContent=M[k]};B.forEach(b=>b.onclick=()=>set(b.dataset.k));set('n')})})();</script>
+<style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>

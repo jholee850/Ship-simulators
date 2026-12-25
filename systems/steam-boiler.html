@@ -27,7 +27,7 @@ svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
 .sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
 .tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
 .tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
-.ctl{margin-top:8px}input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+.ctl{margin-top:8px}input[type=range]{width:100%;margin:0;height:34px;accent-color:var(--org)}
 button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
 button.on{background:var(--coil);color:#222}
 .verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
@@ -54,24 +54,34 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </nav>
 
 <section class="page on" id="p1"><div class="card">
+  <div class="intro-card" style="box-sizing:border-box;padding:20px 18px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:12px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin-bottom:8px">⑨ STEAM BOILER SYSTEM</div>
+  <div style="font-size:clamp(21px,6vw,25px);line-height:1.22;font-weight:800;margin-bottom:9px">물을 증기로 바꿔, 선박에 필요한 열을 공급합니다.</div>
+  <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">증기를 만들어 연료·탱크 등 열사용 설비에 공급</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">가열</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">증기 생산</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">열 공급</span></div>
+</div>
   <p class="lead">보일러가 스팀을 만들어 가열에 쓰고, 식은 응축수는 돌아와 다시 보일러로 갑니다.</p>
   <div class="bigchain">공급: 보일러 → 스팀 → <span class="hl">소비자 가열</span></div>
   <div class="bigchain">회수: 응축수 → 피드 펌프 → <span class="hl">보일러</span></div>
   <p class="note">설계 목적은 연료유·탱크·청정기 가열용 스팀을 안정적으로 공급하고, 응축수를 버리지 않고 회수해 급수 손실을 줄이는 것입니다. 보일러 수위 제어가 가장 중요합니다.</p>
-  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 200" role="img" aria-label="스팀 순환 개념">
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 195" role="img" aria-label="스팀 전체 흐름: 보일러에서 소비자로, 응축수는 피드 펌프로 보일러에 복귀">
     <text x="14" y="28" font-size="17" font-weight="700">스팀은 돌고 돕니다</text>
     <path d="M70 160 L70 96 Q70 68 120 68 Q170 68 170 96 L170 160 Z" fill="#f2d7c9" stroke="#1d2733" stroke-width="2.4"/>
     <path d="M74 128 L166 128 L166 156 L74 156 Z" fill="#4f9fd8"/>
-    <text x="120" y="182" text-anchor="middle" font-size="12">보일러 (수위 유지)</text>
-    <path d="M170 84 L330 84" stroke="#c0392b" stroke-width="5" fill="none"/>
+    <text x="120" y="182" text-anchor="middle" font-size="12">Aux. Boiler (수위 유지)</text>
+    <path d="M170 84 L330 84" stroke="#c0392b" stroke-width="3.2" fill="none"/><path class="flow on" style="stroke:#c0392b" d="M170 84 L330 84"/>
     <polygon points="330,76 348,84 330,92" fill="#c0392b"/>
     <text x="250" y="72" text-anchor="middle" font-size="12">스팀 공급</text>
-    <rect x="352" y="62" width="96" height="46" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
-    <text x="400" y="89" text-anchor="middle" font-size="11.5">FO 히터 등 소비자</text>
-    <path d="M400 108 L400 146 L170 146" stroke="#7a5ea8" stroke-width="4" stroke-dasharray="8 5" fill="none"/>
+    <g class="eq"><path d="M346.0 70.0H352.0V100.0H346.0ZM448.0 70.0H454.0V100.0H448.0Z" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M352.0 65.0H448.0V105.0H352.0Z" fill="#fff3d6" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M366.0 65.0V57.0H374.0V65.0M426.0 65.0V57.0H434.0V65.0" fill="#d99a16" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M357.0 65.0V105.0M443.0 65.0V105.0M362.0 65.0V105.0M438.0 65.0V105.0" fill="none" stroke="#1d2733" stroke-width="0.9" stroke-linejoin="round"/></g>
+    <text x="400" y="84" text-anchor="middle" font-size="11">FO Heater</text><text x="400" y="100" text-anchor="middle" font-size="11">등 소비자</text>
+    <path d="M400 108 L400 146 L170 146" stroke="#7a5ea8" stroke-width="3.2" fill="none"/><path class="flow on" style="stroke:#7a5ea8" d="M400 108 L400 146 L170 146"/>
     <polygon points="186,138 168,146 186,154" fill="#7a5ea8"/>
-    <text x="285" y="166" text-anchor="middle" font-size="12">응축수 리턴</text>
+    <circle cx="255" cy="146" r="15" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon points="262,137 262,155 246,146" fill="#7a5ea8"/>
+    <text x="255" y="180" text-anchor="middle" font-size="11.5">Feed Pump</text>
+    <text x="345" y="166" text-anchor="middle" font-size="12">응축수 리턴</text>
   </svg></div>
+  <button id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션 켜짐</button>
   <details><summary>자세히 보기</summary>
     <p>항해 중에는 배기가스 이코노마이저(Exhaust Gas Economiser)가 폐열로 스팀을 만들고, 입항·저부하에서는 보조 보일러가 연료를 태웁니다.</p>
     <p>캐스케이드 탱크를 약 70~90°C로 뜨겁게 유지하면 물속 산소가 빠져나가 보일러 부식이 줄어듭니다.</p>
@@ -79,35 +89,56 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </div></section>
 
 <section class="page" id="p2"><div class="card">
-  <p class="lead">보일러와 캐스케이드 탱크는 기관실, 이코노마이저는 배기가스 통로에 있습니다.</p>
-  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="스팀 보일러 장비 선박 내 위치">
-    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
-    <rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
-    <rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
-    <path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
-    <text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
-    <g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
-    <line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
-    <text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
-    <rect x="64" y="164" width="80" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="104" y="184" text-anchor="middle">기관실</text>
-    <text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
+  <p class="lead">보일러 장비는 Engine Room 안에 층별로 나뉘어 있습니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 560" role="img" aria-label="Engine Room Elevation View">
+    <text x="70" y="24" font-size="13" font-weight="700">AFT</text>
+    <text x="420" y="24" text-anchor="end" font-size="13" font-weight="700">FWD</text>
+    <rect x="70" y="36" width="350" height="480" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+    <!-- Uptake casing -->
+    <rect x="160" y="36" width="84" height="140" fill="#dfe6ec" stroke="#33424f" stroke-width="2.2"/>
+    <rect x="172" y="58" width="60" height="72" fill="#f2d7c9" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M178 66 L226 122 M226 66 L178 122" stroke="#c98a5e" stroke-width="1.8"/>
+    <text x="202" y="50" text-anchor="middle" font-size="10">Uptake</text>
+    <text x="252" y="84" font-size="11">Exhaust Gas</text>
+    <text x="252" y="100" font-size="11">Economizer</text>
+    <path d="M232 94 L248 94" stroke="#33424f" stroke-width="1.6"/>
+    <path d="M202 58 L202 42" stroke="#8d99a6" stroke-width="4"/>
+    <!-- exhaust duct M/E -> EGE -->
+    <path d="M250 392 L250 176 L220 176 L220 130" fill="none" stroke="#8d99a6" stroke-width="5"/>
+    <!-- decks (drawn over equipment) -->
+    <line x1="70" y1="176" x2="420" y2="176" stroke="#33424f" stroke-width="3"/>
+    <line x1="70" y1="336" x2="420" y2="336" stroke="#33424f" stroke-width="3"/>
+    <line x1="70" y1="516" x2="420" y2="516" stroke="#33424f" stroke-width="3.4"/>
+    <text x="78" y="58" font-size="14" font-weight="700">2nd Deck</text>
+    <text x="78" y="198" font-size="14" font-weight="700">3rd Deck</text>
+    <text x="78" y="358" font-size="14" font-weight="700">Floor</text>
+    <!-- Generator AFT 3rd -->
+    <g class="eq" transform="translate(83.6 280.0) scale(1.400)"><path d="M0 34H82V40H0Z" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 34V18H10V14H48V18H52V34Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M52 20H58V16H74L80 22V34H52Z" fill="#cfe0ea" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 14V5H18V14M22 14V5H28V14M32 14V5H38V14M42 14V5H48V14" fill="#f6c9a8" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 26H52M63 20V30M68 20V30M73 20V30" fill="none" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     
-    <path d="M78 238 L78 206 Q78 192 104 192 Q130 192 130 206 L130 238 Z" fill="#f2d7c9" stroke="#1d2733" stroke-width="2.2"/>
-    <rect x="96" y="176" width="16" height="18" fill="#8d99a6" stroke="#1d2733" stroke-width="1.8"/>
-    <text x="104" y="252" text-anchor="middle" font-size="10.5">보조 보일러</text>
-    <rect x="158" y="186" width="58" height="52" fill="#f2d7c9" stroke="#1d2733" stroke-width="2"/>
-    <path d="M166 196 L208 228 M208 196 L166 228" stroke="#c98a5e" stroke-width="2"/>
-    <text x="187" y="252" text-anchor="middle" font-size="10.5">배기가스 이코노마이저</text>
-    <rect x="244" y="212" width="64" height="34" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="276" y="262" text-anchor="middle" font-size="10.5">캐스케이드 탱크</text>
-    <path d="M104 192 L104 172 L340 172" fill="none" stroke="#c0392b" stroke-width="3.4"/>
-    <text x="356" y="176" font-size="11">스팀 메인 → 소비자</text>
-    <path d="M308 229 L244 229 M244 229 L130 229" fill="none" stroke="#33424f" stroke-width="3"/>
-    <text x="356" y="206" font-size="11">응축수 리턴</text>
-    <path d="M340 200 L308 220" fill="none" stroke="#33424f" stroke-width="2.6"/>
+    
+    <text x="140" y="266" text-anchor="middle" font-size="11.5">Generator (G/E)</text>
+    <!-- Aux Boiler FWD 3rd platform -->
+    <path d="M296 336 L296 268 Q296 240 340 240 Q384 240 384 268 L384 336 Z" fill="#f2d7c9" stroke="#1d2733" stroke-width="2.4"/>
+    <circle cx="340" cy="304" r="15" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <circle cx="340" cy="304" r="5" fill="#e07a1f"/>
+    <line x1="302" y1="290" x2="378" y2="290" stroke="#2f7fe0" stroke-width="2.4" stroke-dasharray="6 4"/>
+    <text x="340" y="228" text-anchor="middle" font-size="11.5">Aux. Boiler</text>
+    <!-- Cascade Tank FWD floor -->
+    <rect x="330" y="416" width="80" height="52" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <rect x="330" y="434" width="80" height="34" fill="#bcd6de"/>
+    <text x="370" y="406" text-anchor="middle" font-size="11">Cascade Tank</text>
+    <!-- Feed Pump floor -->
+    <circle cx="348" cy="516" r="0" fill="none"/>
+    <rect x="318" y="496" width="76" height="20" rx="6" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <circle cx="332" cy="506" r="7" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+    <text x="366" y="510" text-anchor="middle" font-size="9">Feed Pump</text>
+    <!-- M/E floor center -->
+    <g class="eq" transform="translate(172.0 414.0) scale(1.000)"><path d="M0 92H170V102H0ZM14 92L24 50H150L160 92ZM22 50V24H152V50Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M27 24V9H31V3H38V9H42V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M48 24V9H52V3H59V9H63V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M69 24V9H73V3H80V9H84V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M90 24V9H94V3H101V9H105V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M111 24V9H115V3H122V9H126V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M132 24V9H136V3H143V9H147V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M152 28H160a9 9 0 1 1 0 18H152Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M40 92L48 58H62L70 92M90 92L98 58H112L120 92" fill="none" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/></g>
+    
+    <text x="248" y="472" text-anchor="middle" font-size="13" font-weight="700">M/E</text>
+    <text x="248" y="540" text-anchor="middle" font-size="10.5">Tank Top</text>
   </svg></div>
-  <p class="note">스팀 메인은 기관실 상부를 따라 소비자에게 가고, 응축수는 낮은 쪽 배관으로 캐스케이드 탱크에 모입니다.</p>
+  <p class="note">Exhaust Gas Economizer는 Uptake 안 상부에 있어 M/E 배기가스 열을 받습니다. Aux. Boiler는 3rd Deck 상부 플랫폼, Cascade Tank와 Feed Pump는 Floor에 있고, M/E는 Floor 중앙에 높이 솟아 있습니다.</p>
 </div></section>
 
 <section class="page" id="p3">
@@ -116,11 +147,6 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <div class="simGrid">
     <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button id="tripA" style="flex:1">1번 고장</button>
-        <button id="tripB" style="flex:1">2번 고장</button>
-        <button id="resetBtn" style="flex:1">펌프 리셋</button>
-      </div>
       <div class="verdict" id="verdict"></div>
       <details><summary>자세히 보기</summary><p>급수 조절 밸브는 공압 구동이 흔해 7kg 컨트롤 에어와 연결됩니다. 피드 체크 밸브가 보일러 압력의 역류를 막습니다.</p><p>게이지 글라스는 2개 이상이며 하나는 직독식입니다. LT 지시와 다르면 게이지 글라스를 믿고 확인합니다.</p></details>
     </div>
@@ -164,20 +190,23 @@ const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
-let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+/* ① 목적: 전체 흐름 애니메이션 켜기/끄기 (기본 켜짐, ①탭 흐름만 제어합니다) */
+$('flowToggle').addEventListener('click',()=>{
+  const btn=$('flowToggle'),on=btn.getAttribute('aria-pressed')!=='true';
+  btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('on',on);
+  btn.textContent=on?'흐름 애니메이션 켜짐':'흐름 애니메이션 꺼짐';
+  document.querySelectorAll('#p1 .flow').forEach(f=>f.classList.toggle('on',on));
+});
+let pumpA=false,pumpB=false,notice='';
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
   return `<g class="vlv" data-v="${id}">
-    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
-    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
-function pumpSym(x,y,on,fault){
-  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
-    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
-    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
-    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+function pumpSym(x,y,on){
   return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
     <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
 }
@@ -190,9 +219,6 @@ function bindSwitches(suctionFn){
   pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
     const id=el.dataset.sw;
     if(id==='pumpA'||id==='pumpB'){
-      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
-        $('verdict').classList.add('bad');
-        $('verdict').textContent='고장 상태입니다. 펌프 리셋을 눌러야 다시 기동할 수 있습니다.';return;}
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
       if(turningOn&&!suctionFn()){notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA;else pumpB=!pumpB;
@@ -200,18 +226,6 @@ function bindSwitches(suctionFn){
     notice='';draw();}));
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
 }
-function trip(which){
-  if(which==='A'&&pumpA){pumpA=false;faultA=true;
-    if(!pumpB&&!faultB){pumpB=true;notice='펌프 A 고장 — 스탠바이 스타트로 펌프 B가 자동 기동했습니다.';}
-    else notice='펌프 A 고장 — 운전이 끊겼습니다.';}
-  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
-    if(!pumpA&&!faultA){pumpA=true;notice='펌프 B 고장 — 스탠바이 스타트로 펌프 A가 자동 기동했습니다.';}
-    else notice='펌프 B 고장 — 운전이 끊겼습니다.';}
-  else notice='운전 중인 펌프가 없습니다. 먼저 펌프를 기동하세요.';
-  draw();}
-$('tripA').addEventListener('click',()=>trip('A'));
-$('tripB').addEventListener('click',()=>trip('B'));
-$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
 
 const V={suc:false,feed:false,fo:false,coil:false};
 let drum=55,steamP=7.0;
@@ -232,16 +246,16 @@ function draw(){
   g+=`<rect x="26" y="268" width="92" height="64" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
       <rect x="28" y="286" width="88" height="44" fill="#7a5ea8" opacity="0.55"/>
       <path d="M34 268 L34 252 L110 252 L110 268" fill="none" stroke="#1d2733" stroke-width="2"/>
-      <text x="72" y="262" text-anchor="middle" font-size="11">캐스케이드 탱크</text>
-      <text x="72" y="350" text-anchor="middle" font-size="10.5">응축수 약 70~90°C</text>`;
+      <text x="72" y="312" text-anchor="middle" font-size="10.5">70~90°C</text>
+      <text x="72" y="350" text-anchor="middle" font-size="10.5">Cascade Tank</text>`;
   /* 펌프 */
-  g+=`<path class="pipe" d="M150 190 L168 190 M168 166 L168 214 M190 166 L212 166 L212 190 M190 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,pumpA,faultA)+pumpSym(179,214,pumpB,faultB);
-  g+=sw('pumpA',56,154,72,'펌프 A',pumpA);
-  g+=sw('pumpB',56,202,72,'펌프 B',pumpB);
-  g+=valve('suc',132,300,'흡입 밸브',6,30);
+  g+=`<path class="pipe" d="M150 166 L150 214 M150 166 L157 166 M150 214 L157 214 M201 166 L212 166 L212 190 M201 214 L212 214 L212 190"/>`;
+  g+=pumpSym(179,166,pumpA)+pumpSym(179,214,pumpB);
+  g+=sw('pumpA',28,154,100,'Feed Pump A',pumpA);
+  g+=sw('pumpB',28,202,100,'Feed Pump B',pumpB);
+  g+=valve('suc',132,300,'흡입',14,30);
   g+=`<rect x="120" y="258" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
-      <text x="104" y="252" text-anchor="middle" font-size="9.5">리미트 스위치</text>
+      <text x="104" y="244" text-anchor="middle" font-size="9.5">Limit Switch</text>
       <line x1="132" y1="272" x2="132" y2="288" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
   g+=valve('feed',268,190,'급수 조절 밸브',0,-22);
   /* 보일러 드럼 */
@@ -250,17 +264,22 @@ function draw(){
       <clipPath id="dc"><path d="M333 329 L333 212 Q333 171 382 171 Q431 171 431 212 L431 329 Z"/></clipPath>
       <rect x="333" y="${ly}" width="98" height="${330-ly}" fill="#4f9fd8" clip-path="url(#dc)"/>
       <line x1="330" y1="252" x2="434" y2="252" stroke="#e07a1f" stroke-width="2.4" stroke-dasharray="6 4"/>
-      <text x="352" y="160" text-anchor="middle" font-size="12">보조 보일러</text>
-      <text x="382" y="350" text-anchor="middle" font-size="11">수위 ${Math.round(drum)}% · ${steamP.toFixed(1)} bar</text>`;
+      <text x="382" y="196" text-anchor="middle" font-size="12">Aux. Boiler</text>
+      <text x="382" y="350" text-anchor="middle" font-size="11">Level ${Math.round(drum)}% · ${steamP.toFixed(1)} bar</text>`;
   if(drum>18)g+=`<path d="M382 330 Q364 312 376 296 Q382 308 388 296 Q400 312 382 330Z" fill="#e07a1f"/>`;
   else g+=`<text x="382" y="318" text-anchor="middle" font-size="11" fill="#d1493a">버너 트립</text>`;
   /* 스팀 메인 + 소비자 */
   g+=`<path d="M382 168 L382 120 L466 120" fill="none" stroke="#c0392b" stroke-width="4"/>
       <path class="flow ${consumers.length?'on':''}" style="stroke:#c0392b" d="M382 168 L382 120 L466 120"/>
-      <text x="404" y="112" text-anchor="middle" font-size="11">스팀 메인</text>`;
+      <text x="348" y="104" text-anchor="middle" font-size="11">스팀 메인</text>`;
   g+=`<path d="M452 120 L452 84 M452 120 L452 156" fill="none" stroke="#c0392b" stroke-width="3.4"/>`;
-  g+=valve('fo',452,96,'FO 히터',-58,-20);
-  g+=valve('coil',452,144,'탱크 코일',-46,34);
+  g+=valve('fo',452,96,'FO 히터',-58,-20,true);
+  g+=valve('coil',452,144,'탱크 코일',-46,-14,true);
+  /* 응축수 리턴: 소비자 -> Cascade Tank (① 회수 흐름) */
+  g+=`<path d="M466 156 L466 340 L72 340 L72 332" fill="none" stroke="#7a5ea8" stroke-width="3.2"/>
+      <path class="flow ${consumers.length?'on':''}" style="stroke:#7a5ea8" d="M466 156 L466 340 L72 340 L72 332"/>
+      <text x="255" y="328" text-anchor="middle" font-size="11">Condensate Return</text>`;
+  if(consumers.length)g+=arrow(255,340,180);
   $('pid').innerHTML=g;
   bindSwitches(()=>V.suc);
   const v=$('verdict');v.classList.toggle('bad',deadhead||drum<=18||!!notice);
@@ -289,4 +308,22 @@ lvl.addEventListener('input',lvlDraw);lvlDraw();
 
 if(location.hash)show(location.hash.slice(1));
 </script>
-</body></html>
+<script>(()=>{const mat=(e,s)=>{let m=s.createSVGMatrix();for(;e&&e!==s;e=e.parentNode){const t=e.transform&&e.transform.baseVal.consolidate();if(t&&!e.dataset.rot)m=t.matrix.multiply(m)}return m};
+const tr=(m,x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];
+function segs(svg,sel){const out=[];svg.querySelectorAll(sel).forEach(p=>{const m=mat(p,svg),t=(p.getAttribute('d')||'').match(/[MLHV]|-?\d+(\.\d+)?/g)||[];let c='M',x=0,y=0,i=0;while(i<t.length){if(/[MLHV]/.test(t[i])){c=t[i++];continue}let nx=x,ny=y;if(c==='H')nx=+t[i++];else if(c==='V')ny=+t[i++];else{nx=+t[i++];ny=+t[i++]}if(c!=='M')out.push([tr(m,x,y),tr(m,nx,ny)]);else c='L';x=nx;y=ny}});return out}
+const dist=(p,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const angle=([a,b])=>(Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*2/Math.PI)*90+360)%360;
+const turn=(el,a,x,y)=>{el.dataset.rot=1;el.setAttribute('transform',`rotate(${a} ${x} ${y})`)};
+function fix(){document.querySelectorAll('svg').forEach(svg=>{const flow=segs(svg,'path.flow'),all=flow.concat(segs(svg,'path.pipe'));
+svg.querySelectorAll('circle[r="22"].sym').forEach(c=>{const g=c.nextElementSibling;if(!g||g.tagName!=='polygon'||g.dataset.rot)return;const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),p=tr(mat(c,svg),x,y);
+const side=d=>all.some(s=>dist([p[0]+d,p[1]],s)<6);if([-23,-27,-31,-35].some(side)&&[23,27,31,35].some(side)){turn(g,0,x,y);return}for(const list of [flow,all]){const near=list.filter(s=>dist(p,s)<32);const s=near.find(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<34)||near[0];if(s){turn(g,angle(s),x,y);break}}});
+svg.querySelectorAll('.vlv[data-v]').forEach(v=>{const t=[...v.querySelectorAll('polygon')];if(t.length!==2||t[0].dataset.rot)return;const [x,y]=t[0].getAttribute('points').trim().split(/\s+/)[2].split(',').map(Number),p=tr(mat(t[0],svg),x,y),b=t[0].getAttribute('points').split(/[\s,]+/).map(Number);
+const br=all.some(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<4&&angle(s)===0&&s[1][0]-p[0]>=20)&&all.some(s=>dist(p,s)<4&&angle(s)%180===90);if(br&&b[0]===b[2]){t.forEach(e=>{e.dataset.rot=1;e.setAttribute('transform','translate(17 0)')});return}const near=all.map(s=>[dist(p,s),s]).filter(q=>q[0]<12).sort((a,b)=>a[0]-b[0])[0];if(!near)return;const vertPipe=angle(near[1])%180===90,vertSym=b[0]!==b[2];if(vertPipe!==vertSym)t.forEach(e=>turn(e,90,x,y))})})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
+</script><script>(()=>{const add=(e,h)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','eq');g.innerHTML=h;e.parentNode.insertBefore(g,e.nextSibling)};
+const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#1d2733" stroke-width="1.6"/>`;
+function fix(){document.querySelectorAll('svg path,svg rect').forEach(e=>{if(e.dataset.eq||e.closest('.eq')||e.classList.contains('pipe')||e.classList.contains('flow'))return;const st=e.getAttribute('stroke'),fl=e.getAttribute('fill');if(st!=='#1d2733'||!fl||fl==='none')return;let b;if(e.tagName==='rect')b={x:+e.getAttribute('x'),y:+e.getAttribute('y'),width:+e.getAttribute('width'),height:+e.getAttribute('height')};else{const n=(e.getAttribute('d').match(/-?\d+(\.\d+)?/g)||[]).map(Number);if(!/[QCA]/.test(e.getAttribute('d')))return;const X=n.filter((_,i)=>!(i%2)),Y=n.filter((_,i)=>i%2);b={x:Math.min(...X),y:Math.min(...Y),width:Math.max(...X)-Math.min(...X),height:Math.max(...Y)-Math.min(...Y)}}
+const{x,y,width:w,height:h}=b,B=y+h;const boiler='b'==='b'&&w>=60&&w<=110&&h>=50&&e.tagName==='path',tank='b'==='f'&&w>=44&&w<=66&&h>=75&&h<=140,fwg='b'==='f'&&e.tagName==='path'&&w>=65&&w<=75&&h>=60&&h<=75;if(!(boiler||tank||fwg))return;e.dataset.eq=1;
+if(boiler){const k=Math.min(1,h/150);add(e,P(`M${x+w/2-8} ${y+2}V${y-7}H${x+w/2+8}V${y+2}ZM${x+w/2-12} ${y-7}H${x+w/2+12}V${y-11}H${x+w/2-12}Z`,'#b9c7d1')+P(`M${x-14*k} ${B-36*k}H${x}V${B-14*k}H${x-14*k}ZM${x-22*k} ${B-31*k}H${x-14*k}V${B-19*k}H${x-22*k}Z`,'#e9b9b0')+P(`M${x+4} ${B}V${B+6}H${x+w-4}V${B}Z`,'#8c9aa6'))}
+else{add(e,P(`M${x+8} ${B-6}L${x+5} ${B+7}H${x+16}L${x+17} ${B}ZM${x+w-8} ${B-6}L${x+w-5} ${B+7}H${x+w-16}L${x+w-17} ${B}ZM${x+w/2-6} ${y+1}V${y-5}H${x+w/2+6}V${y+1}Z`,'#8c9aa6')+(fwg?P(`M${x-6} ${y+h/2-7}H${x}V${y+h/2+7}H${x-6}ZM${x+w} ${y+h/2-7}H${x+w+6}V${y+h/2+7}H${x+w}Z`,'#b9c7d1'):''))}})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>

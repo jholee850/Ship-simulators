@@ -27,7 +27,7 @@ svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
 .sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
 .tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
 .tag text{fill:#222;font-weight:800;font-size:10.5px;text-anchor:middle}
-.ctl{margin-top:8px}input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+.ctl{margin-top:8px}input[type=range]{width:100%;margin:0;height:34px;accent-color:var(--org)}
 button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
 button.on{background:var(--coil);color:#222}
 .verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45}
@@ -54,21 +54,51 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </nav>
 
 <section class="page on" id="p1"><div class="card">
+  <div class="intro-card" style="box-sizing:border-box;padding:20px 18px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:12px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin-bottom:8px">⑧ FRESH WATER GENERATOR SYSTEM</div>
+  <div style="font-size:clamp(21px,6vw,25px);line-height:1.22;font-weight:800;margin-bottom:9px">바닷물을 증발·응축시켜 담수를 만듭니다.</div>
+  <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">해수를 증발·응축해 선내 담수 생산</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">증발</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">응축</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">담수 생산</span></div>
+</div>
   <p class="lead">기관 폐열로 바닷물을 끓여 청수를 만들고, 압력을 유지해 선내에 공급합니다.</p>
   <div class="bigchain">제조: 바다 → 조수기 → <span class="hl">청수 탱크</span></div>
   <div class="bigchain">공급: 탱크 → 펌프 → <span class="hl">하이드로포어</span></div>
   <p class="note"><b>FW</b> = Fresh Water = 청수. <b>FWG</b> = Fresh Water Generator = 조수기입니다. 설계 목적은 항해 중 바닷물에서 생활·기관용 청수를 자급하고, 하이드로포어의 공기 쿠션으로 펌프가 쉬는 동안에도 공급 압력을 유지하는 것입니다.</p>
-  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 210" role="img" aria-label="진공에서 낮은 온도로 끓는 원리">
-    <text x="14" y="28" font-size="17" font-weight="700">진공이면 낮은 온도에서 끓습니다</text>
-    <path d="M60 170 L60 90 Q60 62 110 62 L190 62 Q240 62 240 90 L240 170 Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2.4"/>
-    <path d="M64 140 Q100 128 136 140 Q172 152 208 140 L236 140 L236 166 L64 166 Z" fill="#4f9fd8"/>
-    <g fill="#fff" stroke="#2f7fe0"><circle cx="105" cy="118" r="7"/><circle cx="150" cy="102" r="9"/><circle cx="195" cy="120" r="6"/></g>
-    <text x="150" y="192" text-anchor="middle" font-size="12">조수기 안: 진공 85~95%</text>
-    <text x="330" y="86" font-size="14">대기압: 100°C에서 끓습니다</text>
-    <text x="330" y="118" font-size="14" fill="#1d6fb8">진공: 약 40~60°C에서 끓습니다</text>
-    <text x="330" y="150" font-size="12.5">그래서 HT 폐열(약 80°C대)로</text>
-    <text x="330" y="172" font-size="12.5">충분히 증발시킬 수 있습니다</text>
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 215" role="img" aria-label="청수 전체 흐름: 바다에서 조수기, 청수 탱크, 펌프, 하이드로포어를 거쳐 선내 공급">
+    <path d="M121 30 L121 56" stroke="#c0392b" stroke-width="3.5" fill="none"/>
+    <polygon points="114,52 128,52 121,64" fill="#c0392b"/>
+    <text x="130" y="44" font-size="11.5">HT 폐열로 데웁니다</text>
+    <path class="pipe" d="M58 105 L86 105"/><path class="flow on" d="M58 105 L86 105"/>
+    <path class="pipe" d="M156 105 L186 105"/><path class="flow on" d="M156 105 L186 105"/>
+    <path class="pipe" d="M248 105 L258 105"/><path class="flow on" d="M248 105 L258 105"/>
+    <path class="pipe" d="M298 105 L322 105"/><path class="flow on" d="M298 105 L322 105"/>
+    <path class="pipe" d="M374 105 L408 105"/><path class="flow on" d="M374 105 L408 105"/>
+    <g fill="#1d6fb8"><polygon points="72,97 86,105 72,113"/><polygon points="172,97 186,105 172,113"/><polygon points="308,97 322,105 308,113"/><polygon points="394,97 408,105 394,113"/></g>
+    <path d="M8 132 L8 92 Q20 82 33 92 Q46 102 58 92 L58 132 Z" fill="#bcd6de" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="33" y="152" text-anchor="middle" font-size="11.5">바다 (해수)</text>
+    <path d="M86 132 L86 92 Q86 64 121 64 Q156 64 156 92 L156 132 Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2.4"/>
+    <path d="M90 118 Q105 110 121 118 Q137 126 152 118 L152 128 L90 128 Z" fill="#4f9fd8"/>
+    <g fill="#fff" stroke="#2f7fe0"><circle cx="108" cy="96" r="5"/><circle cx="130" cy="86" r="6"/></g>
+    <text x="121" y="146" text-anchor="middle" font-size="11">Fresh Water</text><text x="121" y="161" text-anchor="middle" font-size="11">Generator</text>
+    <rect x="186" y="78" width="62" height="54" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <rect x="188" y="98" width="58" height="32" fill="#4f9fd8"/>
+    <text x="217" y="146" text-anchor="middle" font-size="11">FW Storage</text><text x="217" y="161" text-anchor="middle" font-size="11">Tank</text>
+    <circle cx="278" cy="105" r="20" class="sym"/>
+    <polygon points="270,94 270,116 288,105" fill="#2e9e5b"/>
+    <text x="278" y="152" text-anchor="middle" font-size="11.5">FW Pump</text>
+    <rect x="322" y="58" width="52" height="84" rx="25" fill="#fff" stroke="#1d2733" stroke-width="2.4"/>
+    <clipPath id="p1hc"><rect x="324" y="60" width="48" height="80" rx="23"/></clipPath>
+    <rect x="324" y="98" width="48" height="42" fill="#4f9fd8" clip-path="url(#p1hc)"/>
+    <text x="348" y="84" text-anchor="middle" font-size="10">공기 쿠션</text>
+    <text x="348" y="146" text-anchor="middle" font-size="11">Hydrophore</text><text x="348" y="161" text-anchor="middle" font-size="11">Tank</text>
+    <rect x="408" y="76" width="64" height="58" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+    <text x="440" y="96" text-anchor="middle" font-size="11.5">선내 공급</text>
+    <text x="440" y="112" text-anchor="middle" font-size="10.5">거주구·갤리</text>
+    <text x="440" y="127" text-anchor="middle" font-size="10.5">온수</text>
+    <text x="440" y="152" text-anchor="middle" font-size="11.5">소비처</text>
+    <text x="240" y="196" text-anchor="middle" font-size="12.5" font-weight="700">만들어서 저장하고, 압력을 유지해 공급합니다</text>
   </svg></div>
+  <button id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션 켜짐</button>
   <details><summary>자세히 보기</summary>
     <p>기관이 멈추면 HT 폐열이 없어 조수기도 멈춥니다. 입항·저부하에서는 육상 급수나 저장량으로 버팁니다.</p>
     <p>하이드로포어(Hydrophore)는 물 위에 압축공기 쿠션을 얹은 탱크입니다. 수도꼭지를 열면 공기 쿠션이 물을 밀어내므로 펌프가 매번 돌지 않아도 됩니다.</p>
@@ -76,34 +106,61 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </div></section>
 
 <section class="page" id="p2"><div class="card">
-  <p class="lead">조수기와 펌프는 기관실, 청수 스토리지는 이중저, 하이드로포어는 기관실 상부 쪽입니다.</p>
-  <div class="pidwrap"><svg viewBox="0 0 480 320" role="img" aria-label="청수 장비 선박 내 위치">
-    <path d="M58 150 L58 226 Q60 252 92 260 L356 264 Q404 262 428 232 L458 176 Q462 166 452 164 L150 158 L150 150 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
-    <rect x="66" y="66" width="62" height="88" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
-    <rect x="60" y="56" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
-    <path d="M97 56 L97 30 M86 38 L108 38" stroke="#33424f" stroke-width="2.4"/>
-    <text x="97" y="92" text-anchor="middle" font-size="11">거주구</text>
-    <g fill="#c9d6de" stroke="#8d99a6"><rect x="160" y="118" width="52" height="36"/><rect x="216" y="104" width="52" height="50"/><rect x="272" y="118" width="52" height="36"/><rect x="328" y="132" width="44" height="24"/></g>
-    <line x1="20" y1="238" x2="466" y2="238" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
-    <text x="32" y="230" text-anchor="middle" class="m">흘수선</text>
-    <rect x="64" y="164" width="80" height="74" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="104" y="184" text-anchor="middle">기관실</text>
-    <text x="52" y="46" class="m">선미</text><text x="452" y="150" text-anchor="end" class="m">선수</text>
-    
-    <path d="M84 238 L84 214 M124 238 L124 214" stroke="#33424f" stroke-width="3"/>
-    <ellipse cx="104" cy="208" rx="26" ry="10" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <rect x="78" y="208" width="52" height="24" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="104" y="252" text-anchor="middle" font-size="10.5">조수기 FWG</text>
-    <rect x="170" y="222" width="72" height="38" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
-    <text x="206" y="245" text-anchor="middle" font-size="10.5">청수 스토리지</text>
-    <rect x="268" y="196" width="30" height="64" rx="14" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
-    <text x="283" y="276" text-anchor="middle" font-size="10.5">하이드로포어</text>
-    <path d="M130 226 L170 226 M242 232 L268 232 M298 214 L104 214 L104 154" fill="none" stroke="#33424f" stroke-width="3"/>
-    <text x="330" y="206" font-size="11">거주구·갤러리 공급</text>
-    <text x="330" y="240" font-size="11">칼로리파이어(온수)</text>
-    <path d="M298 232 L322 232" stroke="#33424f" stroke-width="3"/>
+  <p class="lead">Fresh Water Generator와 FW Pump는 기관실, FW Storage Tank는 이중저, Hydrophore Tank는 기관실 상부 쪽에 있습니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 205" role="img" aria-label="선박 내 Engine Room 위치">
+    <text x="14" y="24" class="m">선미</text><text x="466" y="24" text-anchor="end" class="m">선수</text>
+    <rect x="66" y="40" width="56" height="76" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
+    <rect x="60" y="30" width="68" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
+    <path d="M94 30 L94 14 M84 20 L104 20" stroke="#33424f" stroke-width="2.4"/>
+    <text x="94" y="66" text-anchor="middle" font-size="11">거주구</text>
+    <g fill="#c9d6de" stroke="#8d99a6"><rect x="196" y="84" width="52" height="32"/><rect x="252" y="72" width="52" height="44"/><rect x="308" y="84" width="52" height="32"/><rect x="364" y="94" width="42" height="22"/></g>
+    <path d="M58 116 L58 164 Q62 186 96 190 L358 192 Q406 190 428 166 L456 128 Q460 118 448 116 L140 116 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
+    <line x1="16" y1="172" x2="468" y2="172" stroke="#2f7fe0" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="30" y="164" text-anchor="middle" class="m">흘수선</text>
+    <rect x="64" y="120" width="114" height="68" fill="#ffd23f" fill-opacity="0.32" stroke="#b8860b" stroke-width="2.6" stroke-dasharray="7 5"/>
+    <text x="121" y="146" text-anchor="middle" font-size="12.5">Engine Room</text>
+    <text x="121" y="163" text-anchor="middle" font-size="10.5">기관실</text>
+    <rect x="196" y="176" width="150" height="15" fill="#bcd6de" stroke="#1d2733" stroke-width="1.8"/>
+    <text x="271" y="166" text-anchor="middle" font-size="10.5">FW Storage Tank (이중저)</text>
+
   </svg></div>
-  <p class="note">조수기는 HT(고온 냉각수) 배관 가까이에 있어 폐열을 받습니다. 하이드로포어는 거주구 공급 배관과 가까울수록 압력 손실이 적습니다.</p>
+  <div class="pidwrap" style="margin-top:8px"><svg viewBox="0 0 480 296" role="img" aria-label="청수 장비 Engine Room 확대 배치">
+    <rect x="8" y="8" width="464" height="280" fill="#fffdf4" stroke="#b8860b" stroke-width="2.6" stroke-dasharray="8 5"/>
+    <text x="20" y="34" font-size="15">Engine Room 확대</text>
+    <text x="462" y="44" text-anchor="end" font-size="11">Accommodation · Galley 공급 →</text>
+    <path d="M420 84 L420 56 L458 56" fill="none" stroke="#2f7fe0" stroke-width="3.2"/>
+    <polygon points="446,48 462,56 446,64" fill="#1d6fb8"/>
+    <path d="M16 96 L100 96 L100 150" fill="none" stroke="#e07a1f" stroke-width="3.2"/>
+    <polygon points="92,138 100,154 108,138" fill="#e07a1f"/>
+    <text x="16" y="86" font-size="11">HT Cooling Water (폐열) →</text>
+    <ellipse cx="106" cy="158" rx="62" ry="14" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <rect x="44" y="158" width="124" height="62" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M60 220 L60 244 M152 220 L152 244" stroke="#33424f" stroke-width="3.4"/>
+    <text x="106" y="188" text-anchor="middle" font-size="11">Fresh Water</text>
+    <text x="106" y="206" text-anchor="middle" font-size="11">Generator (FWG)</text>
+    <path d="M168 210 L190 210 L190 244" fill="none" stroke="#2f7fe0" stroke-width="3"/>
+    <text x="186" y="198" text-anchor="middle" font-size="10">증류수</text>
+    <g class="eq"><path d="M214.0 220.0L211.0 228.0H222.0V222.0M282.0 220.0L285.0 228.0H274.0V222.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M204.0 190.32Q204.0 178.0 248.0 178.0Q292.0 178.0 292.0 190.32V209.68Q292.0 222.0 248.0 222.0Q204.0 222.0 204.0 209.68Z" fill="#f2d7c9" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M204.0 190.32H292.0M204.0 209.68H292.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M243.0 178.0V173.0H253.0V178.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <text x="248" y="198" text-anchor="middle" font-size="11">Calorifier</text>
+    <text x="248" y="214" text-anchor="middle" font-size="10">(온수)</text>
+    <path d="M248 222 L248 244" stroke="#33424f" stroke-width="3"/>
+    <rect x="312" y="200" width="60" height="44" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <circle cx="330" cy="222" r="11" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="356" y="227" text-anchor="middle" font-size="10">FW</text>
+    <text x="342" y="282" text-anchor="middle" font-size="11">FW Pump</text>
+    <path d="M330 244 L330 262 L280 262" fill="none" stroke="#33424f" stroke-width="3"/>
+    <path d="M356 200 L356 162 L420 162 L420 180" fill="none" stroke="#2f7fe0" stroke-width="3"/>
+    <g class="eq"><path d="M396.0 178.0L393.0 186.0H404.0V180.0M444.0 178.0L447.0 186.0H436.0V180.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M386.0 98.0Q386.0 84.0 420.0 84.0Q454.0 84.0 454.0 98.0V166.0Q454.0 180.0 420.0 180.0Q386.0 180.0 386.0 166.0Z" fill="#d7ecf7" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M386.0 98.0H454.0M386.0 166.0H454.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M415.0 84.0V79.0H425.0V84.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
+    <text x="420" y="126" text-anchor="middle" font-size="10.5" style="font-size:10px">Hydrophore</text>
+    <text x="420" y="143" text-anchor="middle" font-size="10.5">Tank</text>
+    <line x1="356" y1="180" x2="464" y2="180" stroke="#8d99a6" stroke-width="3"/>
+    <text x="378" y="180" text-anchor="end" font-size="10">상부 Platform</text>
+    <line x1="16" y1="244" x2="464" y2="244" stroke="#33424f" stroke-width="3.4"/>
+    <rect x="28" y="244" width="252" height="38" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
+    <text x="154" y="268" text-anchor="middle" font-size="11">FW Storage Tank (이중저)</text>
+    <text x="462" y="268" text-anchor="end" font-size="10.5">Tank Top 아래</text>
+  </svg></div>
+  <p class="note">Fresh Water Generator는 HT Cooling Water 배관 가까이에 있어 폐열을 받습니다. 만든 증류수는 Tank Top 아래 이중저의 FW Storage Tank에 모이고, FW Pump가 상부 Platform의 Hydrophore Tank로 올려 압력을 유지합니다. Hydrophore Tank는 거주구 공급 배관과 가까울수록 압력 손실이 적습니다. Calorifier는 청수를 데워 온수로 거주구에 보냅니다.</p>
 </div></section>
 
 <section class="page" id="p3">
@@ -112,27 +169,22 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <div class="simGrid">
     <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button id="tripA" style="flex:1">1번 고장</button>
-        <button id="tripB" style="flex:1">2번 고장</button>
-        <button id="resetBtn" style="flex:1">펌프 리셋</button>
-      </div>
       <div class="verdict" id="verdict"></div>
-      <details><summary>자세히 보기</summary><p>실무에서는 하이드로포어 압력 스위치(PS = Pressure Switch = 압력 스위치)가 펌프를 자동으로 켜고 끕니다. 수위는 게이지 글라스 1/2~3/4를 유지합니다.</p><p>펌프가 짧게 자주 돌면 공기 쿠션이 사라진 신호입니다. 공기를 보충해야 합니다.</p></details>
+      <details><summary>자세히 보기</summary><p>Fresh Water Generator에서 만든 청수는 FW Storage Tank에 모이고, 이 화면은 거기서부터의 공급 라인업입니다.</p><p>실무에서는 하이드로포어 압력 스위치(PS = Pressure Switch = 압력 스위치)가 펌프를 자동으로 켜고 끕니다. 수위는 게이지 글라스 1/2~3/4를 유지합니다.</p><p>펌프가 짧게 자주 돌면 공기 쿠션이 사라진 신호입니다. 공기를 보충해야 합니다.</p></details>
     </div>
   </div>
 </section>
 
 <section class="page" id="p4"><div class="card">
   <p class="lead">염분계가 마지막 문지기입니다. 기준을 넘으면 자동으로 버립니다.</p>
-  <p class="note">조수기에서 나온 물은 염분계(Salinometer)로 검사합니다. 생산수 염분은 2 ppm 이하가 목표이고, 덤프(자동 배출) 설정은 선박별로 다릅니다(2~10 ppm 예시). <b>ppm</b> = parts per million = 백만분율입니다.</p>
+  <p class="note">조수기에서 나온 물은 염분계(Salinometer)로 검사합니다. 생산수 염분은 2 ppm 이하가 목표이고, 덤프(자동 배출) 설정은 선박별로 다릅니다(2~10 ppm 예시). 이 화면에서는 2 ppm을 기준으로 보여 드립니다. <b>ppm</b> = parts per million = 백만분율입니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 250" role="img" aria-label="염분계 덤프 흐름">
     <rect x="4" y="6" width="472" height="150" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="30" font-size="17" font-weight="700">조수기 생산수 검사 흐름</text>
     <path class="pipe" d="M30 92 L450 92"/><path class="flow on" d="M30 92 L450 92"/>
     <ellipse cx="92" cy="78" rx="34" ry="14" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
     <rect x="58" y="78" width="68" height="34" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
-    <text x="92" y="132" text-anchor="middle" font-size="11">조수기 FWG</text>
+    <text x="92" y="132" text-anchor="middle" font-size="10.5">Fresh Water Generator</text>
     <circle cx="216" cy="92" r="24" class="sym"/>
     <text x="216" y="89" text-anchor="middle" font-size="10.5">염분계</text>
     <text x="216" y="103" text-anchor="middle" font-size="10" id="ppmTxt">1.2 ppm</text>
@@ -140,7 +192,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
     <polygon points="202,132 230,132 216,144" fill="#d1493a" id="dumpVlv"/>
     <text x="216" y="168" text-anchor="middle" font-size="11">덤프 밸브 → 빌지/선외</text>
     <rect x="372" y="64" width="84" height="58" fill="#bcd6de" stroke="#1d2733" stroke-width="2"/>
-    <text x="414" y="97" text-anchor="middle" font-size="11">청수 탱크</text>
+    <text x="414" y="97" text-anchor="middle" font-size="10">FW Storage Tank</text>
     <polygon points="320,84 338,92 320,100" fill="#1d6fb8"/>
     <text id="dumpTxt" x="240" y="210" text-anchor="middle" font-size="14" font-weight="700"></text>
     <text x="240" y="234" text-anchor="middle" font-size="11.5">기준 초과 시 탱크를 오염시키지 않고 버립니다</text>
@@ -153,6 +205,19 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
     <tr><td><b>생산량 저하</b></td><td>증발기 스케일(물때)을 의심합니다. HT 입출구 온도차로 판단합니다</td></tr>
     <tr><td><b>펌프 잦은 기동</b></td><td>하이드로포어 공기 쿠션 소실입니다. 공기를 보충합니다</td></tr>
   </table>
+  <p class="lead" style="margin-top:16px">조수기는 왜 진공으로 끓입니까?</p>
+  <p class="note">진공이면 물이 낮은 온도에서 끓으므로, 기관 HT 폐열(약 80°C대)만으로 바닷물을 증발시킬 수 있습니다. 진공이 무너지면 증발이 멈추므로, 위 표의 진공 저하부터 확인하셔야 합니다.</p>
+  <div class="pidwrap" style="margin-top:8px"><svg viewBox="0 0 480 210" role="img" aria-label="진공에서 낮은 온도로 끓는 원리">
+    <text x="14" y="28" font-size="17" font-weight="700">진공이면 낮은 온도에서 끓습니다</text>
+    <path d="M60 170 L60 90 Q60 62 110 62 L190 62 Q240 62 240 90 L240 170 Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2.4"/>
+    <path d="M64 140 Q100 128 136 140 Q172 152 208 140 L236 140 L236 166 L64 166 Z" fill="#4f9fd8"/>
+    <g fill="#fff" stroke="#2f7fe0"><circle cx="105" cy="118" r="7"/><circle cx="150" cy="102" r="9"/><circle cx="195" cy="120" r="6"/></g>
+    <text x="150" y="192" text-anchor="middle" font-size="12">조수기 안: 진공 85~95%</text>
+    <text x="258" y="86" font-size="12.5">대기압: 100°C에서 끓습니다</text>
+    <text x="258" y="114" font-size="12.5" fill="#1d6fb8">진공: 약 40~60°C에서 끓습니다</text>
+    <text x="258" y="142" font-size="11.5">그래서 HT 폐열(약 80°C대)로</text>
+    <text x="258" y="164" font-size="11.5">충분히 증발시킬 수 있습니다</text>
+  </svg></div>
 </div></section>
 
 <section class="page" id="p6"><div class="card">
@@ -166,20 +231,23 @@ const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
-let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+/* ① 목적: 전체 흐름 애니메이션 켜기/끄기 (기본 켜짐, ①탭 흐름만 제어합니다) */
+$('flowToggle').addEventListener('click',()=>{
+  const btn=$('flowToggle'),on=btn.getAttribute('aria-pressed')!=='true';
+  btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('on',on);
+  btn.textContent=on?'흐름 애니메이션 켜짐':'흐름 애니메이션 꺼짐';
+  document.querySelectorAll('#p1 .flow').forEach(f=>f.classList.toggle('on',on));
+});
+let pumpA=false,pumpB=false,notice='';
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
   return `<g class="vlv" data-v="${id}">
-    <polygon points="${x-14},${y-10} ${x-14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
-    <polygon points="${x+14},${y-10} ${x+14},${y+10} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+    <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
-function pumpSym(x,y,on,fault){
-  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
-    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
-    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
-    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+function pumpSym(x,y,on){
   return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
     <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
 }
@@ -192,9 +260,6 @@ function bindSwitches(suctionFn){
   pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
     const id=el.dataset.sw;
     if(id==='pumpA'||id==='pumpB'){
-      if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
-        $('verdict').classList.add('bad');
-        $('verdict').textContent='고장 상태입니다. 펌프 리셋을 눌러야 다시 기동할 수 있습니다.';return;}
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
       if(turningOn&&!suctionFn()){notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA;else pumpB=!pumpB;
@@ -202,87 +267,80 @@ function bindSwitches(suctionFn){
     notice='';draw();}));
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
 }
-function trip(which){
-  if(which==='A'&&pumpA){pumpA=false;faultA=true;
-    if(!pumpB&&!faultB){pumpB=true;notice='펌프 A 고장 — 스탠바이 스타트로 펌프 B가 자동 기동했습니다.';}
-    else notice='펌프 A 고장 — 운전이 끊겼습니다.';}
-  else if(which==='B'&&pumpB){pumpB=false;faultB=true;
-    if(!pumpA&&!faultA){pumpA=true;notice='펌프 B 고장 — 스탠바이 스타트로 펌프 A가 자동 기동했습니다.';}
-    else notice='펌프 B 고장 — 운전이 끊겼습니다.';}
-  else notice='운전 중인 펌프가 없습니다. 먼저 펌프를 기동하세요.';
-  draw();}
-$('tripA').addEventListener('click',()=>trip('A'));
-$('tripB').addEventListener('click',()=>trip('B'));
-$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
 
 const V={suc:false,acc:false,gal:false,cal:false};
 let press=3.4,hydro=55;
 function draw(){
   const running=pumpA||pumpB;
   const dest=['acc','gal','cal'].filter(k=>V[k]);
-  const supplying=running&&V.suc&&dest.length;
-  const deadhead=running&&!supplying;
+  const charging=running&&V.suc;
+  const supplying=charging&&dest.length;
+  const destFlow=dest.length&&press>2.7;
+  const deadhead=running&&!V.suc;
   let g='';
   g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  const vsw=[['suc','흡입',V.suc],['acc','거주구',V.acc],['gal','갤러리',V.gal],['cal','온수',V.cal]];
+  const vsw=[['suc','흡입',V.suc],['acc','거주구',V.acc],['gal','갤리',V.gal],['cal','온수',V.cal]];
   vsw.forEach(([id,label,on],k)=>{g+=sw(id,14+k*80,40,76,label,on);});
   /* 배관: 탱크 -> 펌프 -> 하이드로포어 -> 공급 헤더 */
-  g+=`<path class="pipe" d="M84 300 L150 300 L150 190"/><path class="flow ${supplying?'on':''}" d="M84 300 L150 300 L150 190"/>`;
+  g+=`<path class="pipe" d="M84 300 L150 300 L150 190"/><path class="flow ${charging?'on':''}" d="M84 300 L150 300 L150 190"/>`;
   g+=`<path class="pipe" d="M212 190 L300 190 L300 150"/>
-      <path class="flow ${supplying?'on':''}" d="M212 190 L300 190 L300 150"/>`;
+      <path class="flow ${charging?'on':''}" d="M212 190 L300 190 L300 150"/>`;
   g+=`<path class="pipe" d="M332 150 L430 150 L430 300"/>
-      <path class="flow ${supplying?'on':''}" d="M332 150 L430 150"/>`;
+      <path class="flow ${destFlow?'on':''}" d="M332 150 L430 150"/>`;
   const dy={acc:200,gal:248,cal:296};
-  dest.forEach(k=>{g+=`<path class="flow on" d="M430 150 L430 ${dy[k]}"/>`;});
-  if(supplying)g+=arrow(150,240,270)+arrow(255,190,0)+arrow(385,150,0);
+  if(destFlow)dest.forEach(k=>{g+=`<path class="flow on" d="M430 150 L430 ${dy[k]}"/>`;});
+  if(charging)g+=arrow(150,240,270)+arrow(255,190,0);
+  if(destFlow)g+=arrow(385,150,0);
   /* 청수 스토리지 탱크 */
   g+=`<rect x="30" y="268" width="86" height="64" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
       <rect x="32" y="288" width="82" height="42" fill="#4f9fd8"/>
-      <text x="73" y="262" text-anchor="middle" font-size="11">청수 스토리지</text>
-      <text x="73" y="314" text-anchor="middle" font-size="10.5">LT 수위</text>`;
+      <text x="73" y="350" text-anchor="middle" font-size="10.5">FW Storage Tank</text>
+      <text x="73" y="314" text-anchor="middle" font-size="10.5">LT</text>`;
   /* 펌프 A/B */
-  g+=`<path class="pipe" d="M150 190 L168 190 M168 166 L168 214 M190 166 L212 166 L212 190 M190 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,pumpA,faultA)+pumpSym(179,214,pumpB,faultB);
-  g+=sw('pumpA',56,154,72,'펌프 A',pumpA);
-  g+=sw('pumpB',56,202,72,'펌프 B',pumpB);
+  g+=`<path class="pipe" d="M150 166 L150 214 M150 166 L157 166 M150 214 L157 214 M201 166 L212 166 L212 190 M201 214 L212 214 L212 190"/>`;
+  g+=pumpSym(179,166,pumpA)+pumpSym(179,214,pumpB);
+  g+=sw('pumpA',28,154,100,'FW Pump A',pumpA);
+  g+=sw('pumpB',28,202,100,'FW Pump B',pumpB);
   /* 흡입 밸브 + 리미트 스위치 */
-  g+=valve('suc',132,300,'흡입 밸브',6,30);
+  g+=valve('suc',132,300,'흡입',14,30);
   g+=`<rect x="120" y="258" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
-      <text x="104" y="252" text-anchor="middle" font-size="9.5">리미트 스위치</text>
+      <text x="104" y="252" text-anchor="middle" font-size="9.5">Limit Switch</text>
       <line x1="132" y1="272" x2="132" y2="288" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
   /* 하이드로포어: 세로 원통 + 공기 쿠션 */
   const hy=252-hydro/100*96;
   g+=`<rect x="300" y="120" width="64" height="136" rx="30" fill="#fff" stroke="#1d2733" stroke-width="2.4"/>
       <clipPath id="hc"><rect x="302" y="122" width="60" height="132" rx="28"/></clipPath>
       <rect x="302" y="${hy}" width="60" height="${254-hy}" fill="#4f9fd8" clip-path="url(#hc)"/>
-      <text x="332" y="112" text-anchor="middle" font-size="11.5">하이드로포어</text>
-      <text x="332" y="146" text-anchor="middle" font-size="10">공기 쿠션</text>
-      <text x="332" y="276" text-anchor="middle" font-size="10.5">수위 ${Math.round(hydro)}%</text>`;
+      <text x="332" y="112" text-anchor="middle" font-size="11">Hydrophore Tank</text>
+      <text x="332" y="148" text-anchor="middle" font-size="9.5" style="font-size:10.5px">Air Cushion</text>
+      <text x="326" y="276" text-anchor="end" font-size="10.5">Level ${Math.round(hydro)}%</text>`;
   /* 압력 게이지 */
   g+=`<circle cx="332" cy="316" r="22" class="sym"/>
       <text x="332" y="313" text-anchor="middle" font-size="11">${press.toFixed(1)} bar</text>
-      <text x="332" y="327" text-anchor="middle" font-size="9">PS 압력</text>
+      <text x="332" y="327" text-anchor="middle" font-size="9">PS</text>
       <line x1="332" y1="256" x2="332" y2="294" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
   /* 목적지 */
-  const destInfo=[['acc','거주구',200],['gal','갤러리',248],['cal','온수',296]];
+  const destInfo=[['acc','거주구',200],['gal','갤리',248],['cal','온수',296]];
   destInfo.forEach(([k,label,y])=>{
-    g+=valve(k,430,y,label,-44,4);
+    g+=valve(k,430,y,label,-44,4,true);
     g+=`<path class="pipe" d="M430 ${y} L466 ${y}"/>`;
-    if(supplying&&V[k])g+=arrow(452,y,0);
+    if(destFlow&&V[k])g+=arrow(452,y,0);
   });
   $('pid').innerHTML=g;
   bindSwitches(()=>V.suc);
   const v=$('verdict');v.classList.toggle('bad',deadhead||!!notice);
-  v.textContent=notice?notice:!running?'라인업부터 하세요. 흡입 밸브와 공급 목적지를 열고 펌프를 기동하세요.'
-    :deadhead?'펌프는 도는데 갈 곳이 없습니다. 흡입과 목적지 밸브를 확인하세요 — 무유량 운전입니다.'
-    :'공급 중입니다. 하이드로포어 압력이 약 5 bar에 닿으면 펌프가 자동 정지합니다.';
-  return {supplying,dest};
+  v.textContent=notice?notice:deadhead?'흡입 밸브가 닫혀 펌프가 물을 못 빨아들입니다. 흡입 밸브부터 여세요.'
+    :supplying?'공급 중입니다. Hydrophore Tank 압력이 약 5 bar에 닿으면 펌프가 자동 정지합니다.'
+    :charging?'Hydrophore Tank를 충전 중입니다. 공급 목적지 밸브를 열면 선내로 공급됩니다.'
+    :destFlow?'펌프는 쉬고, Air Cushion이 물을 밀어내 공급 중입니다. 압력이 약 3 bar로 떨어지면 펌프가 다시 기동합니다.'
+    :'라인업부터 하세요. 흡입 밸브와 공급 목적지를 열고 펌프를 기동하세요.';
+  return {charging,dest};
 }
 setInterval(()=>{const r=draw();const running=pumpA||pumpB;
-  if(r.supplying){press=Math.min(5.4,press+0.12);hydro=Math.min(78,hydro+1.2);
-    if(press>=5.0&&(pumpA||pumpB)){pumpA=pumpB=false;notice='압력 약 5 bar 도달 — PS가 펌프를 자동 정지시켰습니다. 공기 쿠션이 공급을 이어갑니다.';}}
-  else if(r.dest.length&&press>2.6){press=Math.max(2.6,press-0.08);hydro=Math.max(30,hydro-0.8);
-    if(press<=3.0&&!running&&!faultA){pumpA=true;notice='압력 약 3 bar 저하 — PS가 펌프 A를 자동 기동했습니다.';}}
+  if(r.charging){press=Math.min(5.4,press+0.12);hydro=Math.min(78,hydro+1.2);
+    if(press>=5.0&&(pumpA||pumpB)){pumpA=pumpB=false;notice='압력 약 5 bar 도달 — PS가 펌프를 자동 정지시켰습니다. Air Cushion이 공급을 이어갑니다.';}}
+  if(r.dest.length&&press>2.6){press=Math.max(2.6,press-(r.charging?0.04:0.08));hydro=Math.max(30,hydro-(r.charging?0.4:0.8));}
+  if(press<=3.0&&!running&&V.suc&&r.dest.length){pumpA=true;notice='압력 약 3 bar 저하 — PS가 FW Pump A를 자동 기동했습니다.';}
 },600);
 draw();
 const ppm=$('ppmSlider');
@@ -296,4 +354,22 @@ ppm.addEventListener('input',ppmDraw);ppmDraw();
 
 if(location.hash)show(location.hash.slice(1));
 </script>
-</body></html>
+<script>(()=>{const mat=(e,s)=>{let m=s.createSVGMatrix();for(;e&&e!==s;e=e.parentNode){const t=e.transform&&e.transform.baseVal.consolidate();if(t&&!e.dataset.rot)m=t.matrix.multiply(m)}return m};
+const tr=(m,x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];
+function segs(svg,sel){const out=[];svg.querySelectorAll(sel).forEach(p=>{const m=mat(p,svg),t=(p.getAttribute('d')||'').match(/[MLHV]|-?\d+(\.\d+)?/g)||[];let c='M',x=0,y=0,i=0;while(i<t.length){if(/[MLHV]/.test(t[i])){c=t[i++];continue}let nx=x,ny=y;if(c==='H')nx=+t[i++];else if(c==='V')ny=+t[i++];else{nx=+t[i++];ny=+t[i++]}if(c!=='M')out.push([tr(m,x,y),tr(m,nx,ny)]);else c='L';x=nx;y=ny}});return out}
+const dist=(p,[a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const angle=([a,b])=>(Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*2/Math.PI)*90+360)%360;
+const turn=(el,a,x,y)=>{el.dataset.rot=1;el.setAttribute('transform',`rotate(${a} ${x} ${y})`)};
+function fix(){document.querySelectorAll('svg').forEach(svg=>{const flow=segs(svg,'path.flow'),all=flow.concat(segs(svg,'path.pipe'));
+svg.querySelectorAll('circle[r="22"].sym').forEach(c=>{const g=c.nextElementSibling;if(!g||g.tagName!=='polygon'||g.dataset.rot)return;const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),p=tr(mat(c,svg),x,y);
+const side=d=>all.some(s=>dist([p[0]+d,p[1]],s)<6);if([-23,-27,-31,-35].some(side)&&[23,27,31,35].some(side)){turn(g,0,x,y);return}for(const list of [flow,all]){const near=list.filter(s=>dist(p,s)<32);const s=near.find(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<34)||near[0];if(s){turn(g,angle(s),x,y);break}}});
+svg.querySelectorAll('.vlv[data-v]').forEach(v=>{const t=[...v.querySelectorAll('polygon')];if(t.length!==2||t[0].dataset.rot)return;const [x,y]=t[0].getAttribute('points').trim().split(/\s+/)[2].split(',').map(Number),p=tr(mat(t[0],svg),x,y),b=t[0].getAttribute('points').split(/[\s,]+/).map(Number);
+const br=all.some(s=>Math.hypot(s[0][0]-p[0],s[0][1]-p[1])<4&&angle(s)===0&&s[1][0]-p[0]>=20)&&all.some(s=>dist(p,s)<4&&angle(s)%180===90);if(br&&b[0]===b[2]){t.forEach(e=>{e.dataset.rot=1;e.setAttribute('transform','translate(17 0)')});return}const near=all.map(s=>[dist(p,s),s]).filter(q=>q[0]<12).sort((a,b)=>a[0]-b[0])[0];if(!near)return;const vertPipe=angle(near[1])%180===90,vertSym=b[0]!==b[2];if(vertPipe!==vertSym)t.forEach(e=>turn(e,90,x,y))})})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
+</script><script>(()=>{const add=(e,h)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','eq');g.innerHTML=h;e.parentNode.insertBefore(g,e.nextSibling)};
+const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#1d2733" stroke-width="1.6"/>`;
+function fix(){document.querySelectorAll('svg path,svg rect').forEach(e=>{if(e.dataset.eq||e.closest('.eq')||e.classList.contains('pipe')||e.classList.contains('flow'))return;const st=e.getAttribute('stroke'),fl=e.getAttribute('fill');if(st!=='#1d2733'||!fl||fl==='none')return;let b;if(e.tagName==='rect')b={x:+e.getAttribute('x'),y:+e.getAttribute('y'),width:+e.getAttribute('width'),height:+e.getAttribute('height')};else{const n=(e.getAttribute('d').match(/-?\d+(\.\d+)?/g)||[]).map(Number);if(!/[QCA]/.test(e.getAttribute('d')))return;const X=n.filter((_,i)=>!(i%2)),Y=n.filter((_,i)=>i%2);b={x:Math.min(...X),y:Math.min(...Y),width:Math.max(...X)-Math.min(...X),height:Math.max(...Y)-Math.min(...Y)}}
+const{x,y,width:w,height:h}=b,B=y+h;const boiler='f'==='b'&&w>=60&&w<=110&&h>=50&&e.tagName==='path',tank='f'==='f'&&w>=44&&w<=66&&h>=75&&h<=140,fwg='f'==='f'&&e.tagName==='path'&&w>=65&&w<=75&&h>=60&&h<=75;if(!(boiler||tank||fwg))return;e.dataset.eq=1;
+if(boiler){const k=Math.min(1,h/150);add(e,P(`M${x+w/2-8} ${y+2}V${y-7}H${x+w/2+8}V${y+2}ZM${x+w/2-12} ${y-7}H${x+w/2+12}V${y-11}H${x+w/2-12}Z`,'#b9c7d1')+P(`M${x-14*k} ${B-36*k}H${x}V${B-14*k}H${x-14*k}ZM${x-22*k} ${B-31*k}H${x-14*k}V${B-19*k}H${x-22*k}Z`,'#e9b9b0')+P(`M${x+4} ${B}V${B+6}H${x+w-4}V${B}Z`,'#8c9aa6'))}
+else{add(e,P(`M${x+8} ${B-6}L${x+5} ${B+7}H${x+16}L${x+17} ${B}ZM${x+w-8} ${B-6}L${x+w-5} ${B+7}H${x+w-16}L${x+w-17} ${B}ZM${x+w/2-6} ${y+1}V${y-5}H${x+w/2+6}V${y+1}Z`,'#8c9aa6')+(fwg?P(`M${x-6} ${y+h/2-7}H${x}V${y+h/2+7}H${x-6}ZM${x+w} ${y+h/2-7}H${x+w+6}V${y+h/2+7}H${x+w}Z`,'#b9c7d1'):''))}})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>
