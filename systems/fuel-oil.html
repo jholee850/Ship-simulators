@@ -205,15 +205,15 @@ const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
   <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
   <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
 function pumpSym(x,y,on,id){
-  return `<g class="vlv" data-sw="${id}"><circle cx="${x}" cy="${y}" r="27" fill="transparent"/>
-    <circle cx="${x}" cy="${y}" r="22" class="sym"/>
-    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
-    <circle cx="${x+19}" cy="${y-19}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
+  return `<g class="vlv" data-sw="${id}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
+    <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
 }
 
 let pumpA=false,pumpB=false,notice='';
 let pur=false,level=72,setLevel=55;
-const V={fill:false,trans:false,setSuc:false,recirc:false,qcv:true,me:false,ge:false,ret:true};
+const V={fill:false,trans:false,tpump:false,setSuc:false,recirc:false,qcv:true,me:false,ge:false,ret:true};
 function valve(id,x,y,label,dx,dy,ledDx,ledDy){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
   return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/>
@@ -250,7 +250,7 @@ function draw(){
   g+=P('p','M248 120 L300 120 L300 150 M300 178 L300 196 L392 196 L392 150');
   g+=P('p','M212 168 L212 196 L300 196');
   g+=P('p','M428 92 L428 76 L264 76 L264 120');
-  if(V.trans)g+=W('t',`<path class="flow on" style="stroke-width:6" d="M84 120 L176 120"/>`+arrow(158,120,0));
+  if(V.trans&&V.tpump)g+=W('t',`<path class="flow on" style="stroke-width:6" d="M84 120 L176 120"/>`);
   if(purifying){
     g+='<g class="it" data-l="p">';
     g+=`<path class="flow on" style="stroke-width:6" d="M300 196 L392 196 L392 150"/>`+arrow(350,196,0);
@@ -276,7 +276,7 @@ function draw(){
   g+=`<g class="vlv" data-sw="pur"><rect x="272" y="124" width="58" height="66" fill="transparent"/><circle cx="268" cy="140" r="4.5" fill="${pur?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
   g+='</g>';
   g+=W('p s',tank(392,92,72,64,level,'LFO Service Tank'));
-  g+=W('t',valve('trans',134,120,'이송',0,-20));
+  g+=W('t',valve('trans',102,120,'이송',0,-20,0,16)+pumpSym(146,120,V.tpump,'tpump')+'<text x="146" y="152" text-anchor="middle" font-size="10">Trans Pump</text>');
   g+=W('p',valve('setSuc',256,196,'세틀링',6,-12,0,16));
   g+=W('p',valve('recirc',350,76,'재순환',0,-16,0,16));
   /* ===== 아래: 공급 라인 ===== */
@@ -332,7 +332,7 @@ function draw(){
   v.textContent=notice?notice:
     feeding?('공급 중입니다. '+(V.me&&V.ge?'M/E와 G/E 양쪽으로':V.me?'M/E로':'G/E로')+' 기름이 갑니다. Heater가 점도를 약 12 cSt로 맞춥니다.'):
     purifying?(V.recirc&&!V.setSuc?'LFO Service Tank 기름을 다시 Purifier로 돌리는 중입니다.':'LFO Settling Tank에서 침전시킨 기름을 청정해 LFO Service Tank로 보내는 중입니다.'):
-    V.trans?'LFO Storage Tank에서 LFO Settling Tank로 이송 중입니다. 침전 후 청정하세요.':
+    V.trans&&V.tpump?'Trans Pump로 LFO Storage Tank에서 LFO Settling Tank로 이송 중입니다. 침전 후 청정하세요.':
     deadhead?'펌프는 도는데 기름이 기관으로 못 갑니다. M/E·G/E 공급 밸브를 확인하세요.':
     '라인업해 보세요. 이송 → 침전 → 청정 → LFO Service Tank, 그다음 M/E·G/E로 공급합니다.';
   pid.innerHTML=g;
@@ -344,13 +344,14 @@ function draw(){
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
       if(turningOn&&!V.qcv){notice='인터록: QCV가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브부터 여세요.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
+    } else if(id==='tpump'&&!V.tpump&&!V.trans){notice='인터록: 이송 밸브가 닫혀 있어 Trans Pump가 기동하지 않습니다.';draw();return;
     } else if(id==='pur'){
       if(!pur&&!V.setSuc&&!V.recirc){notice='인터록: Purifier 흡입이 닫혀 있습니다. 세틀링 흡입이나 서비스 재순환을 여세요.';draw();return;}
       pur=!pur;
     } else V[id]=!V[id];
     notice='';draw();}));
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
-  return {feeding,purifying,trans:V.trans};
+  return {feeding,purifying,trans:V.trans&&V.tpump};
 }
 function pick(k){sel=k===sel?'all':k;document.querySelectorAll('#lsel3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));draw();}
 $('lsel3').addEventListener('click',e=>{if(e.target.dataset.k)pick(e.target.dataset.k);});

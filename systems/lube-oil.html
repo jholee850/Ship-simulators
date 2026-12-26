@@ -198,10 +198,10 @@ function valve(id,x,y,label,dx,dy,ledDy){
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label} ${open?'열림':'닫힘'}</text></g>`;
 }
 function pumpSym(x,y,on,id){
-  return `<g class="vlv" data-op="${id}"><circle cx="${x}" cy="${y}" r="27" fill="transparent"/>
-    <circle cx="${x}" cy="${y}" r="22" class="sym"/>
-    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
-    <circle cx="${x+19}" cy="${y-19}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
+  return `<g class="vlv" data-op="${id}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
+    <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
 }
 function bindPid(){
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
@@ -274,8 +274,8 @@ function draw(){
   g+=`<g class="vlv" data-op="purifier"><rect x="290" y="112" width="64" height="72" fill="transparent"/><circle cx="300" cy="116" r="4.5" fill="${purifier?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
   g+='</g>';
   g+=W('p s',tank(356,196,72,44,'LO Sump Tank',sump));
-  g+=W('t',valve('transfer',104,150,'이송',-6,26));
-  g+=W('t',pumpSym(148,150,tpump,'tpump')+'<text x="148" y="192" text-anchor="middle" font-size="10">Trans Pump</text>');
+  g+=W('t',valve('transfer',104,150,'이송',0,-20,16));
+  g+=W('t',pumpSym(148,150,tpump,'tpump')+'<text x="148" y="180" text-anchor="middle" font-size="10">Trans Pump</text>');
   g+=W('p',valve('settleSuct',268,150,'세틀링',0,24));
   g+=W('p',valve('recirc',340,218,'섬프',-4,28));
   /* 공급: 섬프 -> 펌프 -> 쿨러 -> Filter -> M/E·G/E, 중력 복귀 */
