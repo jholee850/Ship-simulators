@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plate Type Cooler</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
+*{box-sizing:border-box}html,body{word-break:keep-all;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:560px;margin:0 auto;padding:10px 8px 36px}
+h1{font-size:21px;margin:0}h1 small{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:2px}
+.lead{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.5}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);padding:8px 0 6px}
+.tabs button{font-size:11px;padding:8px 0;border-radius:9px;white-space:nowrap}
+.tabs button.on{background:var(--coil);color:#222}
+.page{display:none}.page.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
+.bigchain{font-size:clamp(17px,5vw,26px);font-weight:800;line-height:1.4;margin:10px 0;white-space:nowrap;letter-spacing:-1px}
+.bigchain .hl{background:var(--coil);color:#222;padding:0 6px;border-radius:6px}
+.pidwrap{background:#f7f5ef;border-radius:10px;padding:6px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:#1d2733;font-size:12px;font-weight:700}
+svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
+button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--fg);border-radius:10px;background:var(--panel);color:var(--fg);padding:9px;cursor:pointer;width:100%}
+button.on{background:var(--coil);color:#222}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.btnrow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.btnrow button,.btnrow3 button{font-size:13px;padding:8px 2px}
+.verdict{margin-top:10px;border:2px solid var(--fg);border-radius:12px;padding:10px;font-weight:700;font-size:15px;line-height:1.45;background:var(--panel);color:var(--fg)}
+.note{font-size:13px;color:var(--mut);font-weight:600;margin-top:8px;line-height:1.55}
+.ctl{margin-top:8px}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+input[type=range]{width:100%;height:34px;accent-color:var(--org)}
+.coolers{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+.coolers div{border:2px solid var(--line);border-radius:12px;padding:9px 11px;font-weight:700;font-size:14px}
+.coolers small{display:block;color:var(--mut);font-weight:600;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+th{border-top:none;font-size:12px;color:var(--mut)}
+.refcard{margin-top:10px;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px;font-weight:700;line-height:1.5}
+.refcard a{color:var(--blue)}
+.refcard .vid{position:relative;padding-top:56.25%;margin:8px 0;border-radius:10px;overflow:hidden;background:#000}
+.refcard .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.refcard small{display:block;color:var(--mut);font-weight:600;margin-top:2px}
+details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;cursor:pointer}
+.flowline{fill:none;stroke-width:5;stroke-dasharray:8 7;stroke-linecap:round;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-15}}
+@media(min-width:900px){main{max-width:860px}h1{font-size:28px}.tabs button{font-size:14px;padding:11px 0}.lead{font-size:18px}}
+</style></head>
+<body><main>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><h1>Plate Type Cooler<small>Gasketed Plate Heat Exchanger (GPHE) · 가스켓식 판형 열교환기</small></h1></div>
+<nav class="tabs" id="tabs">
+<button data-p="p1" class="on">① 뼈대</button>
+<button data-p="p2">② 장비 구성</button>
+<button data-p="p3">③ 가스켓·유로</button>
+<button data-p="p5">④ 약자·용어</button>
+</nav>
+
+<section class="page on" id="p1"><div class="card">
+<p class="lead">얇은 주름판(Chevron Plate)을 사이에 두고 두 유체가 번갈아 흐릅니다.</p>
+<div class="bigchain"><span style="color:var(--red)">뜨거운 유체</span> → 얇은 판 → <span style="color:var(--blue)">차가운 유체</span></div>
+<p class="lead"><span class="hl" style="background:var(--coil);color:#222;padding:0 6px;border-radius:6px">유체는 섞이지 않고, 열만 이동합니다.</span></p>
+<p class="note" style="font-size:14px;color:var(--fg)">열역학적으로도 열은 뜨거운 쪽에서 차가운 쪽으로만 갑니다.</p>
+<div class="coolers">
+<div>Central Cooler<small>LT FW = Low Temperature Fresh Water = 저온 청수를 SW = Sea Water = 해수로 식힙니다. 엔진룸 중앙 냉각의 핵심입니다.</small></div>
+<div>HT Cooler<small>HT FW = High Temperature Fresh Water = 고온 청수를 LT FW로 식힙니다. 주기관·발전기 자켓 냉각입니다.</small></div>
+<div>LO Cooler<small>LO = Lube Oil = 윤활유를 LT FW로 식혀 적정 점도를 유지합니다.</small></div>
+</div>
+<p class="note">용도별 이름만 다를 뿐, Frame·Plate·Gasket의 기본 원리는 모두 같습니다.</p>
+<details><summary>자세히 보기 (열전달의 원리)</summary>
+<p><span class="hl"><b>열역학적으로 열은 뜨거운 쪽에서 차가운 쪽으로만 갑니다.</b></span> 거꾸로 가게 하려면 냉장고처럼 일을 해줘야 합니다.</p>
+<p>그리고 열은 세 가지가 클수록 더 잘 건너갑니다.</p>
+<p>① <span class="hl"><b>온도차</b>가 클수록</span><br>
+② <span class="hl"><b>닿는 면적</b>이 넓을수록</span><br>
+③ 판이 <span class="hl"><b>얇을수록</b></span></p>
+<p>그래서 Plate Type Cooler는 이렇게 생겼습니다. <span class="hl"><b>얇고 넓은 판을 여러 장 겹쳐 면적을 최대한 넓히고</b></span>, 그 사이 좁은 틈으로 두 유체를 번갈아 통과시켜 <span class="hl">열이 건너갈 거리를 짧게</span> 만든 것입니다.</p>
+<p>판의 주름(Chevron)은 <span class="hl">유체를 마구 섞어줘서</span>, 판에 붙어 열을 막는 얇은 막까지 흔들어 버립니다. 같은 크기인데 열교환이 훨씬 잘 되는 이유입니다.</p>
+<p>반대로 판에 때(Fouling)가 끼면 그만큼 <span class="hl">두꺼운 벽이 하나 더 생긴 셈</span>이라, 열이 잘 안 건너갑니다.</p>
+</details>
+</div></section>
+
+<section class="page" id="p2"><div class="card">
+<p class="lead">부품을 눌러 장비 구성을 보고, 슬라이더로 열어 보세요.</p>
+<div class="pidwrap"><svg id="structSvg" viewBox="0 0 360 380" role="img" aria-label="Plate Type Cooler 구조와 개방"></svg></div>
+<div class="ctl"><label><span>개방 정도 (정비·세척 시)</span><span id="openVal">0% · 완전 압착 (A-dim 기준)</span></label>
+<input type="range" id="openRange" min="0" max="100" value="0"></div>
+<div id="partChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+<button class="chip on" data-part="all" style="width:auto;padding:7px 12px;border-radius:999px">전체 보기</button>
+<button class="chip" data-part="frame" style="width:auto;padding:7px 12px;border-radius:999px">Frame Plate</button>
+<button class="chip" data-part="pressure" style="width:auto;padding:7px 12px;border-radius:999px">Pressure Plate</button>
+<button class="chip" data-part="pack" style="width:auto;padding:7px 12px;border-radius:999px">Plate Pack</button>
+<button class="chip" data-part="bars" style="width:auto;padding:7px 12px;border-radius:999px">Carrying / Guide Bar</button>
+<button class="chip" data-part="bolts" style="width:auto;padding:7px 12px;border-radius:999px">Tightening Bolts</button>
+<button class="chip" data-part="support" style="width:auto;padding:7px 12px;border-radius:999px">Support Column</button>
+</div>
+<div class="verdict" id="structVerdict">완전 압착 상태입니다. 매뉴얼의 규정 압착 치수(A-dimension)까지 Tightening Bolt를 균일하게 조여 누설을 방지합니다.</div>
+<details><summary>자세히 보기 (현장 분해·조립 포인트)</summary>
+<p>Frame Plate는 고정 프레임, Pressure Plate는 판 묶음을 눌러 주는 이동 프레임입니다. Carrying Bar는 판을 매달아 이동시키는 위쪽 봉, Guide Bar는 아래쪽 안내봉, Tightening Bolt는 판 묶음을 조이는 볼트입니다.</p>
+<p>점검할 때는 볼트를 풀고 Pressure Plate를 뒤로 밀어 판을 한 장씩 벌립니다. 이때 판 표면의 Chevron Pattern, Port, Gasket 홈과 오염 상태를 직접 볼 수 있습니다.</p>
+</details>
+</div></section>
+
+<section class="page" id="p3"><div class="card">
+<p class="lead">핵심은 두 판의 Gasket 길이 서로 반대라는 것입니다.</p>
+<div class="btnrow" style="grid-template-columns:1.05fr 1.05fr 1.2fr">
+<button id="modeCompare" class="on">1. 한 장씩 넘기기</button>
+<button id="modeStack">2. 합쳐서 보기</button>
+<button id="modeIso">3. IN/OUT 확인</button>
+</div>
+<div class="pidwrap" style="margin-top:8px"><svg id="coreSvg" viewBox="0 0 360 420" role="img" aria-label="가스켓이 두 유체를 나누는 원리"></svg></div>
+<div class="btnrow" id="flipRow" style="grid-template-columns:1fr 1.2fr 1fr">
+<button id="flipPrev">◀ 이전 판</button>
+<button id="flipLabel" disabled>1번 판 (A) / 6</button>
+<button id="flipNext">다음 판 ▶</button>
+</div>
+<div class="btnrow">
+<button id="traceHot">뜨거운 유체 따라가기</button>
+<button id="traceCold">차가운 유체 따라가기</button>
+</div>
+<div class="verdict" id="coreVerdict">한 장 넘길 때마다 Gasket이 막는 Port가 반대가 됩니다. 그래서 채널이 붉은 쪽·파란 쪽으로 교차합니다.</div>
+<details><summary>자세히 보기 (Port 관통과 Gasket 분리 원리)</summary>
+<p>Port 구멍은 네 곳 모두 판을 관통합니다. 차이는 Gasket이 그 구멍을 채널 안쪽으로 열어 주는지, 구멍 둘레를 감싸 채널과 분리하는지입니다.</p>
+<p>분리된 Port에서는 유체가 구멍을 통해 다음 판 쪽으로 지나가지만, 이 채널 안으로는 들어오지 못합니다. 그래서 Gasket이 구멍을 막는 것이 아니라, 유체의 길을 나누는 것입니다.</p>
+<p>A판·B판은 이해를 돕기 위한 교육용 이름입니다. 실제 판 명칭과 Port 위치는 모델과 배관 arrangement에 따라 달라질 수 있습니다.</p>
+</details>
+<div class="refcard">메이커 참고자료 · Alfa Laval 공식 애니메이션
+<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/uEInVVcc6Sc" title="Alfa Laval Liquid/Liquid GPHE working principle" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<small>GPHE = Gasketed Plate Heat Exchanger = 가스켓식 판형 열교환기의 실제 흐름 영상입니다. 영상은 복사한 것이 아니라 Alfa Laval 공식 YouTube에서 불러와 재생합니다.</small>
+<a href="https://www.alfalaval.co.uk/products/heat-transfer/plate-heat-exchangers/gasketed-plate-and-frame-heat-exchangers/how-plate-heat-exchangers-work/" target="_blank" rel="noopener">메이커 페이지에서 보기 ↗</a></div>
+</div></section>
+
+<section class="page" id="p5"><div class="card">
+<p class="lead">자주 쓰는 약자와 핵심 용어를 검색해 보세요.</p>
+<input id="termSearch" type="search" placeholder="예: LT, FW, A-dim, Chevron, 가스켓..." style="width:100%;font:inherit;font-size:15px;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);margin:8px 0">
+<table>
+<tr><th>약자</th><th>영문 전체 표기</th><th>쉬운 뜻</th></tr>
+<tr><td><b>LT</b></td><td>Low Temperature</td><td>저온</td></tr>
+<tr><td><b>HT</b></td><td>High Temperature</td><td>고온</td></tr>
+<tr><td><b>FW</b></td><td>Fresh Water</td><td>청수</td></tr>
+<tr><td><b>SW</b></td><td>Sea Water</td><td>해수</td></tr>
+<tr><td><b>LO</b></td><td>Lube Oil</td><td>윤활유</td></tr>
+<tr><td><b>PHE / GPHE</b></td><td>(Gasketed) Plate Heat Exchanger</td><td>(가스켓식) 판형 열교환기</td></tr>
+<tr><td><b>A-dim</b></td><td>Tightening Dimension (A)</td><td>판 묶음의 규정 압착 길이</td></tr>
+<tr><td><b>Port</b></td><td>Port Hole</td><td>유체가 드나드는 모서리 구멍</td></tr>
+<tr><td><b>Channel</b></td><td>Flow Channel</td><td>판과 판 사이의 유체 통로</td></tr>
+<tr><td><b>Chevron</b></td><td>Chevron / Herringbone Pattern</td><td>열전달·강도를 높이는 물결무늬</td></tr>
+<tr><td><b>Counter-current</b></td><td>Counter-current Flow</td><td>두 유체가 반대 방향으로 흐르는 방식</td></tr>
+</table>
+<details><summary>자세히 보기</summary>
+<p>Port는 유체가 드나드는 구멍, Channel은 판과 판 사이 공간, Gasket은 그 공간의 둘레와 Port 주위를 막아 길을 나누는 고무 패킹입니다.</p>
+<p>Chevron Pattern은 판 표면의 물결무늬입니다. 흐름을 흔들어 열전달을 돕고, 판이 압력을 견디는 강도도 높입니다.</p>
+</details>
+</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('#tabs button').forEach(b=>b.onclick=()=>{
+  $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+  window.scrollTo(0,0);
+});
+const RED='#d1493a', BLUE='#2f7fe0', DARK='#26313c', STEEL='#c9d4dc';
+
+function chevron(x,y,w,h,id){
+  let s='<clipPath id="'+id+'"><rect x="'+(x+14)+'" y="'+(y+14)+'" width="'+(w-28)+'" height="'+(h-28)+'" rx="8"/></clipPath><g clip-path="url(#'+id+')" stroke="#8fa5b3" stroke-width="2" fill="none" opacity=".65">';
+  for(let yy=y+34; yy<y+h-20; yy+=24){
+    s+='<path d="M'+(x+16)+' '+yy+' L'+(x+w/2)+' '+(yy-13)+' L'+(x+w-16)+' '+yy+'"/>';
+  }
+  return s+'</g>';
+}
+function plateFront(x,y,w,h,type,trace,id){
+  const hot = type==='A';
+  const tint = hot?'rgba(209,73,58,.16)':'rgba(47,127,224,.16)';
+  const dim = (trace && ((trace==='hot')!==hot)) ? .32 : 1;
+  const ports={TL:[x+29,y+36],TR:[x+w-29,y+36],BL:[x+29,y+h-36],BR:[x+w-29,y+h-36]};
+  const open = hot?['TL','BL']:['TR','BR'];
+  const sealed = hot?['TR','BR']:['TL','BL'];
+  let s='<g opacity="'+dim+'">';
+  s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="'+STEEL+'" stroke="'+DARK+'" stroke-width="2.6"/>';
+  s+='<rect x="'+(x+10)+'" y="'+(y+10)+'" width="'+(w-20)+'" height="'+(h-20)+'" rx="10" fill="'+tint+'"/>';
+  s+=chevron(x,y,w,h,id);
+  // gasket perimeter
+  s+='<rect x="'+(x+10)+'" y="'+(y+10)+'" width="'+(w-20)+'" height="'+(h-20)+'" rx="10" fill="none" stroke="'+DARK+'" stroke-width="5"/>';
+  // sealed ports: gasket ring + branch to perimeter
+  sealed.forEach(k=>{
+    const [cx,cy]=ports[k];
+    const top = k[0]==='T';
+    const edgeY = top? y+10 : y+h-10;
+    const edgeX = k[1]==='L'? x+10 : x+w-10;
+    s+='<path d="M'+cx+' '+cy+' L'+edgeX+' '+edgeY+'" stroke="'+DARK+'" stroke-width="5" fill="none"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="#f7f5ef" stroke="'+DARK+'" stroke-width="5"/>';
+  });
+  // flow spreads across the whole channel between the two open ports
+  [0.30,0.50,0.70].forEach(f=>{
+    const fx=x+w*f;
+    if(hot){
+      s+='<path class="flowline" d="M'+fx+' '+(y+72)+' L'+fx+' '+(y+h-84)+'" stroke="'+RED+'" opacity=".85"/>';
+      s+='<polygon points="'+(fx-7)+','+(y+h-90)+' '+(fx+7)+','+(y+h-90)+' '+fx+','+(y+h-72)+'" fill="'+RED+'"/>';
+    }else{
+      s+='<path class="flowline" d="M'+fx+' '+(y+h-72)+' L'+fx+' '+(y+84)+'" stroke="'+BLUE+'" opacity=".85"/>';
+      s+='<polygon points="'+(fx-7)+','+(y+90)+' '+(fx+7)+','+(y+90)+' '+fx+','+(y+72)+'" fill="'+BLUE+'"/>';
+    }
+  });
+  // ports
+  Object.entries(ports).forEach(([k,[cx,cy]])=>{
+    const isHotPort = k==='TL'||k==='BL';
+    const col = isHotPort?RED:BLUE;
+    const isOpen = open.includes(k);
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="14" fill="'+col+'" stroke="'+DARK+'" stroke-width="2.4"/>';
+    if(!isOpen){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="none" stroke="#fff" stroke-width="3.2"/>';
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#fff"/>';
+    }else{
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#fff"/>';
+    }
+  });
+  s+='<text x="'+(x+w/2)+'" y="'+(y-10)+'" text-anchor="middle" font-size="15">'+type+'판</text>';
+  s+='<text x="'+(x+w/2)+'" y="'+(y+h+22)+'" text-anchor="middle" font-size="12" fill="'+(hot?RED:BLUE)+'">'+(hot?'뜨거운 유체가 들어오는 면':'차가운 유체가 들어오는 면')+'</text>';
+  return s+'</g>';
+}
+let coreMode='compare', trace=null, flipIdx=0;
+function drawCore(){
+  const svg=$('#coreSvg');
+
+  if(coreMode==='iso'){
+    svg.setAttribute('viewBox','0 0 360 440');
+    const dimH=(trace==='cold')?.18:1, dimC=(trace==='hot')?.18:1;
+    let s='<defs>'
+      +'<linearGradient id="hotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d1493a"/><stop offset="1" stop-color="#eda13f"/></linearGradient>'
+      +'<linearGradient id="coldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79b8c9"/><stop offset="1" stop-color="#2f7fe0"/></linearGradient></defs>';
+    // plate pack depth faces with alternating channel bands
+    const fx=70,fy=92,fw=165,fh=250,dx=78,dy=-42,nb=8;
+    for(let i=0;i<nb;i++){
+      const t0=i/nb,t1=(i+1)/nb,hot=i%2===0;
+      const col=hot?'#e8a49a':'#a9cdf2',op=(hot?dimH:dimC)*.95;
+      // top face band
+      s+='<polygon points="'+(fx+dx*t0)+','+(fy+dy*t0)+' '+(fx+fw+dx*t0)+','+(fy+dy*t0)+' '+(fx+fw+dx*t1)+','+(fy+dy*t1)+' '+(fx+dx*t1)+','+(fy+dy*t1)+'" fill="'+col+'" opacity="'+op+'" stroke="#8fa3b3" stroke-width=".7"/>';
+      // right face band
+      s+='<polygon points="'+(fx+fw+dx*t0)+','+(fy+dy*t0)+' '+(fx+fw+dx*t1)+','+(fy+dy*t1)+' '+(fx+fw+dx*t1)+','+(fy+fh+dy*t1)+' '+(fx+fw+dx*t0)+','+(fy+fh+dy*t0)+'" fill="'+col+'" opacity="'+op+'" stroke="#8fa3b3" stroke-width=".7"/>';
+    }
+    // back plate outline
+    s+='<rect x="'+(fx+dx)+'" y="'+(fy+dy)+'" width="'+fw+'" height="'+fh+'" fill="none" stroke="#5b7183" stroke-width="2"/>';
+    // front frame plate
+    s+='<rect x="'+fx+'" y="'+fy+'" width="'+fw+'" height="'+fh+'" rx="8" fill="#eef3f7" stroke="#43586a" stroke-width="2.5"/>';
+    s+='<rect x="86" y="108" width="133" height="218" rx="6" fill="#ffffff" opacity=".8" stroke="#9db2c2"/>';
+    // chevron hint
+    for(let r=0;r<6;r++){const yy=140+r*32;s+='<path d="M96 '+yy+' L152 '+(yy+14)+' L209 '+yy+'" fill="none" stroke="#c3d2de" stroke-width="3"/>';}
+    // internal flows with temperature colour change
+    s+='<g opacity="'+dimH+'"><rect x="100" y="122" width="44" height="190" rx="8" fill="url(#hotGrad)" opacity=".55"/>';
+    [160,215,270].forEach(yy=>{s+='<path d="M122 '+(yy-16)+' L122 '+(yy+14)+' M114 '+(yy+4)+' L122 '+(yy+16)+' L130 '+(yy+4)+'" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>';});
+    s+='</g><g opacity="'+dimC+'"><rect x="162" y="122" width="44" height="190" rx="8" fill="url(#coldGrad)" opacity=".55"/>';
+    [160,215,270].forEach(yy=>{s+='<path d="M184 '+(yy+16)+' L184 '+(yy-14)+' M176 '+(yy-4)+' L184 '+(yy-16)+' L192 '+(yy-4)+'" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>';});
+    s+='</g>';
+    // ports S1 S4 / S2 S3
+    const port=(cx,cy,lab,col,dim)=>'<g opacity="'+dim+'"><circle cx="'+cx+'" cy="'+cy+'" r="18" fill="'+col+'" stroke="#fff" stroke-width="3"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">'+lab+'</text></g>';
+    s+=port(100,122,'S1',RED,dimH)+port(206,122,'S4','#3d87a0',dimC)+port(100,312,'S2','#e07a1f',dimH)+port(206,312,'S3',BLUE,dimC);
+    // external IN/OUT arrows and labels
+    const lab=(x,y,txt,col,anchor,dim)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+col+'" font-size="14" font-weight="800" opacity="'+dim+'">'+txt+'</text>';
+    const arr=(x1,y1,x2,y2,col,dim)=>'<g opacity="'+dim+'" stroke="'+col+'" stroke-width="4" fill="none" stroke-linecap="round"><path d="M'+x1+' '+y1+' L'+x2+' '+y2+'"/><path d="M'+(x2+(x2>x1?-9:9))+' '+(y2-6)+' L'+x2+' '+y2+' L'+(x2+(x2>x1?-9:9))+' '+(y2+6)+'"/></g>';
+    s+=lab(8,84,'HOT IN',RED,'start',dimH)+arr(14,104,76,116,RED,dimH);
+    s+=lab(352,84,'COLD OUT','#3d87a0','end',dimC)+arr(230,116,300,104,'#3d87a0',dimC);
+    s+=lab(8,378,'HOT OUT','#b45f16','start',dimH)+arr(76,318,14,330,'#e07a1f',dimH);
+    s+=lab(352,378,'COLD IN',BLUE,'end',dimC)+arr(300,330,230,318,BLUE,dimC);
+    s+='<text x="180" y="414" text-anchor="middle" class="m">S1 → S2 뜨거운 쪽 · S3 → S4 차가운 쪽 · 서로 반대 방향 Counter-current</text>';
+    svg.innerHTML=s;
+  }else if(coreMode==='compare'){
+    svg.setAttribute('viewBox','0 0 360 440');
+    const type=flipIdx%2===0?'A':'B', hot=type==='A';
+    let s='';
+    // remaining plates behind, offset to upper right
+    for(let i=5;i>flipIdx;i--){
+      const o=(i-flipIdx)*7;
+      s+='<rect x="'+(96+o)+'" y="'+(60-o)+'" width="168" height="292" rx="14" fill="#d7e0e8" stroke="#7d93a5" stroke-width="1.6"/>';
+    }
+    s+=plateFront(96,60,168,292,type,trace,'clipF');
+    // sequence chips A B A B A B
+    for(let i=0;i<6;i++){
+      const cx=105+i*30, cur=i===flipIdx, done=i<flipIdx;
+      s+='<circle cx="'+cx+'" cy="412" r="12" fill="'+(cur?(i%2===0?RED:BLUE):done?'#b9c7d2':'#eef3f7')+'" stroke="#43586a" stroke-width="'+(cur?2.6:1.4)+'"/>';
+      s+='<text x="'+cx+'" y="417" text-anchor="middle" font-size="12" font-weight="800" fill="'+(cur?'#fff':'#43586a')+'">'+(i%2===0?'A':'B')+'</text>';
+    }
+    s+='<text x="180" y="392" text-anchor="middle" class="m">'+(flipIdx+1)+'번 판 · '+(hot?'붉은 Port는 열리고, 파란 Port는 Gasket이 감싸 막습니다':'파란 Port는 열리고, 붉은 Port는 Gasket이 감싸 막습니다')+'</text>';
+    svg.innerHTML=s;
+    $('#flipLabel').textContent=(flipIdx+1)+'번 판 ('+type+') / 6';
+    $('#flipPrev').disabled=flipIdx===0;
+    $('#flipNext').disabled=flipIdx===5;
+  }else{
+    svg.setAttribute('viewBox','0 0 360 440');
+    let s='<defs>'
+      +'<linearGradient id="hotGrad" x1="0" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="#d1493a"/><stop offset=".55" stop-color="#e07a1f"/><stop offset="1" stop-color="#eda13f"/></linearGradient>'
+      +'<linearGradient id="coldGrad" x1="0" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="#79b8c9"/><stop offset=".45" stop-color="#4d97c9"/><stop offset="1" stop-color="#2f7fe0"/></linearGradient></defs>';
+    const n=7, x0=52, dx=42, y0=104, ph=232;
+    const chanX=i=>x0+i*dx+8, cw=dx-8;
+    // channels with temperature colour change along flow
+    for(let i=0;i<n-1;i++){
+      const hot=i%2===0;
+      const dim=(trace&&((trace==='hot')!==hot))?.22:1;
+      const cx=chanX(i), mid=cx+cw/2;
+      s+='<g opacity="'+dim+'">';
+      s+='<rect x="'+cx+'" y="'+y0+'" width="'+cw+'" height="'+ph+'" fill="url(#'+(hot?'hotGrad':'coldGrad')+')" opacity=".62"/>';
+      if(hot){
+        s+='<path class="flowline" d="M'+mid+' '+(y0+34)+' L'+mid+' '+(y0+ph-40)+'" stroke="'+RED+'"/>';
+        s+='<polygon points="'+(mid-8)+','+(y0+ph-46)+' '+(mid+8)+','+(y0+ph-46)+' '+mid+','+(y0+ph-28)+'" fill="#e07a1f"/>';
+        s+='<polygon points="'+(mid-8)+','+(y0+ph+30)+' '+(mid+8)+','+(y0+ph+30)+' '+mid+','+(y0+ph+48)+'" fill="#eda13f"/>';
+      }else{
+        s+='<path class="flowline" d="M'+mid+' '+(y0+ph-34)+' L'+mid+' '+(y0+40)+'" stroke="'+BLUE+'"/>';
+        s+='<polygon points="'+(mid-8)+','+(y0+46)+' '+(mid+8)+','+(y0+46)+' '+mid+','+(y0+28)+'" fill="#4d9db3"/>';
+        s+='<polygon points="'+(mid-8)+','+(y0-30)+' '+(mid+8)+','+(y0-30)+' '+mid+','+(y0-48)+'" fill="#79b8c9"/>';
+      }
+      s+='</g>';
+    }
+    // plates
+    for(let i=0;i<n;i++){
+      const x=x0+i*dx;
+      s+='<rect x="'+x+'" y="'+(y0-8)+'" width="8" height="'+(ph+16)+'" rx="3" fill="'+STEEL+'" stroke="'+DARK+'" stroke-width="1.8"/>';
+    }
+    // port passages: solid in own channel, translucent only crossing the other channel
+    function passage(bandY,hotBand){
+      const col=hotBand?RED:BLUE;
+      const dim=(trace&&((trace==='hot')!==hotBand))?.25:1;
+      let g='<g opacity="'+dim+'">';
+      let cursor=18;
+      for(let i=0;i<n-1;i++){
+        const cx=chanX(i), own=(i%2===0)===hotBand;
+        if(own){
+          g+='<rect x="'+cursor+'" y="'+bandY+'" width="'+(cx+cw-cursor)+'" height="18" fill="'+col+'"/>';
+          cursor=cx+cw;
+        }else{
+          if(cx>cursor) g+='<rect x="'+cursor+'" y="'+bandY+'" width="'+(cx-cursor)+'" height="18" fill="'+col+'"/>';
+          g+='<rect x="'+cx+'" y="'+bandY+'" width="'+cw+'" height="18" fill="'+col+'" opacity=".30"/>';
+          cursor=cx+cw;
+        }
+      }
+      if(cursor<336) g+='<rect x="'+cursor+'" y="'+bandY+'" width="'+(336-cursor)+'" height="18" fill="'+col+'" opacity=".55"/>';
+      g+='<path class="flowline" d="M24 '+(bandY+9)+' L330 '+(bandY+9)+'" stroke="#fff" opacity=".85"/>';
+      // gasket rings where passage crosses the other channel
+      for(let i=0;i<n-1;i++){
+        const own=(i%2===0)===hotBand;
+        if(!own) g+='<rect x="'+(chanX(i)+2)+'" y="'+(bandY-4)+'" width="'+(cw-4)+'" height="26" rx="8" fill="none" stroke="'+DARK+'" stroke-width="4"/>';
+      }
+      return g+'</g>';
+    }
+    s+=passage(88,true);          // hot inlet passage, top
+    s+=passage(y0+ph-18,false);   // cold inlet passage, bottom
+    s+='<text x="18" y="48" fill="'+RED+'" font-size="13">뜨거운 입구 →</text>';
+    s+='<text x="342" y="48" text-anchor="end" fill="#3d87a0" font-size="13">차가운 출구 ↑ 데워짐</text>';
+    s+='<text x="18" y="402" fill="#b45f16" font-size="13">뜨거운 출구 ↓ 식음</text>';
+    s+='<text x="342" y="402" text-anchor="end" fill="'+BLUE+'" font-size="13">차가운 입구 →</text>';
+    s+='<text x="180" y="428" text-anchor="middle" class="m">선명하면 내 채널 · 반투명이면 Gasket에 감싸여 통과 중</text>';
+    svg.innerHTML=s;
+  }
+}
+function setCore(mode){
+  coreMode=mode;
+  $('#modeCompare').classList.toggle('on',mode==='compare');
+  $('#modeStack').classList.toggle('on',mode==='stack');
+  $('#modeIso').classList.toggle('on',mode==='iso');
+  $('#coreVerdict').textContent = mode==='compare'
+    ? '한 장 넘길 때마다 Gasket이 막는 Port가 반대가 됩니다. 그래서 채널이 붉은 쪽·파란 쪽으로 교차합니다.'
+    : mode==='iso'
+    ? 'S1·S2가 뜨거운 쪽, S3·S4가 차가운 쪽입니다. 옆면의 붉은·파란 띠가 번갈아 놓인 채널입니다.'
+    : '선명한 구간은 내 채널, 반투명 구간은 Gasket에 감싸여 통과 중입니다. 색이 변하는 만큼 열이 이동합니다.';
+  $('#flipRow').style.display=mode==='compare'?'grid':'none';
+  drawCore();
+}
+$('#modeCompare').onclick=()=>setCore('compare');
+$('#modeStack').onclick=()=>setCore('stack');
+$('#modeIso').onclick=()=>setCore('iso');
+$('#flipPrev').onclick=()=>{if(flipIdx>0){flipIdx--;drawCore();}};
+$('#flipNext').onclick=()=>{if(flipIdx<5){flipIdx++;drawCore();}};
+function setTrace(t){
+  trace = trace===t? null : t;
+  $('#traceHot').classList.toggle('on',trace==='hot');
+  $('#traceCold').classList.toggle('on',trace==='cold');
+  if(trace==='hot') $('#coreVerdict').textContent='뜨거운 유체는 위쪽 Port 통로로 가다가 붉은 채널에서만 아래로 꺾이고, 파란 채널에서는 반투명으로 통과합니다. 내려가며 붉은색에서 주황색으로 식습니다.';
+  else if(trace==='cold') $('#coreVerdict').textContent='차가운 유체는 아래쪽 Port 통로로 가다가 파란 채널에서만 위로 꺾이고, 붉은 채널에서는 반투명으로 통과합니다. 올라가며 파란색에서 옅은 청록색으로 데워집니다.';
+  else setCore(coreMode);
+  drawCore();
+}
+$('#traceHot').onclick=()=>setTrace('hot');
+$('#traceCold').onclick=()=>setTrace('cold');
+drawCore();
+
+// structure
+let partSel='all';
+function drawStruct(){
+  const v=+$('#openRange').value, t=v/100;
+  $('#openVal').textContent = v===0?'0% · 완전 압착 (A-dim 기준)':(v===100?'100% · 완전 개방':v+'%');
+  const op=k=>(partSel==='all'||partSel===k)?1:.18;
+  let s='';
+  const frameX=34, plateY=78, plateH=238, plateW=104;
+  const dx0=7.2+(14.6-7.2)*t, pressX=62+13*dx0+7+1+18*t;
+  // bars and rods
+  s+='<g opacity="'+op('bars')+'"><rect x="28" y="58" width="304" height="12" rx="6" fill="#7d8b96" stroke="'+DARK+'" stroke-width="2"/>';
+  s+='<rect x="28" y="322" width="304" height="10" rx="5" fill="#7d8b96" stroke="'+DARK+'" stroke-width="2"/>';
+  const boltOp=op('bolts');
+  s+='</g><g opacity="'+boltOp+'">';
+  [104,286].forEach(y=>{ s+='<line x1="30" y1="'+y+'" x2="292" y2="'+y+'" stroke="#a33b2e" stroke-width="5" stroke-linecap="round"/><rect x="22" y="'+(y-7)+'" width="10" height="14" rx="2" fill="#7c2d22" stroke="'+DARK+'" stroke-width="1.6"/><rect opacity="'+Math.max(0,1-t*3)+'" x="'+(pressX+25)+'" y="'+(y-7)+'" width="10" height="14" rx="2" fill="#7c2d22" stroke="'+DARK+'" stroke-width="1.6"/>'; });
+  s+='</g><g opacity="'+op('frame')+'">';
+  // frame plate
+  s+='<rect x="'+frameX+'" y="66" width="26" height="262" rx="6" fill="#31556e" stroke="'+DARK+'" stroke-width="2.4"/>';
+  [[47,104],[47,286]].forEach(([cx,cy])=>{ s+='<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#f7f5ef" stroke="'+DARK+'" stroke-width="2.2"/>'; });
+  s+='</g><g opacity="'+op('pack')+'">';
+  // plates spread
+  const n=14, startX=62, closedDx=7.2, openDx=14.6;
+  for(let i=0;i<n;i++){
+    const x=startX+i*(closedDx+(openDx-closedDx)*t);
+    s+='<rect x="'+x+'" y="'+plateY+'" width="7" height="'+plateH+'" rx="3" fill="'+STEEL+'" stroke="'+DARK+'" stroke-width="1.5"/>';
+    s+='<path d="M'+(x+1)+' '+(plateY+28)+' L'+(x+6)+' '+(plateY+52)+' L'+(x+1)+' '+(plateY+76)+' L'+(x+6)+' '+(plateY+100)+' L'+(x+1)+' '+(plateY+124)+' L'+(x+6)+' '+(plateY+148)+' L'+(x+1)+' '+(plateY+172)+' L'+(x+6)+' '+(plateY+196)+'" fill="none" stroke="#8fa5b3" stroke-width="1.3"/>';
+  }
+  s+='</g><g opacity="'+op('pressure')+'"><rect x="'+pressX+'" y="66" width="24" height="262" rx="6" fill="#31556e" stroke="'+DARK+'" stroke-width="2.4"/>';
+  s+='</g><g opacity="'+op('support')+'"><rect x="306" y="58" width="24" height="274" rx="6" fill="#5d6a78" stroke="'+DARK+'" stroke-width="2.2"/>';
+  s+='</g>';
+  // A-dim dimension line
+  s+='<g opacity="'+Math.max(0,1-t*2.2)+'" stroke="#0b5d9a" stroke-width="2"><line x1="62" y1="26" x2="'+pressX+'" y2="26"/><line x1="62" y1="20" x2="62" y2="32"/><line x1="'+pressX+'" y1="20" x2="'+pressX+'" y2="32"/></g>';
+  s+='<text opacity="'+Math.max(0,1-t*2.2)+'" x="'+((62+pressX)/2)+'" y="16" text-anchor="middle" fill="#0b5d9a">A-dim (압착 치수)</text>';
+  // labels
+  s+='<text x="47" y="46" text-anchor="middle">Frame Plate</text>';
+  s+='<text x="180" y="46" text-anchor="middle">Carrying Bar</text>';
+  s+='<line x1="'+(pressX+12)+'" y1="330" x2="252" y2="346" stroke="#46545f" stroke-width="1.6"/>';
+  s+='<text x="231" y="360" text-anchor="middle">Pressure Plate</text>';
+  s+='<text x="140" y="360" text-anchor="middle">Plate Pack</text>';
+  s+='<text x="318" y="46" text-anchor="middle" class="m">지지대</text>';
+  s+='<line opacity="'+boltOp+'" x1="292" y1="292" x2="300" y2="346" stroke="#46545f" stroke-width="1.6"/>';
+  s+='<text x="352" y="360" text-anchor="end" class="m">Tightening Bolt</text>';
+  $('#structSvg').innerHTML=s;
+  $('#structVerdict').textContent = v===0
+    ? '완전 압착 상태입니다. 매뉴얼의 규정 압착 치수(A-dimension)까지 Tightening Bolt를 균일하게 조여 누설을 방지합니다.'
+    : 'Pressure Plate가 밀리면 판이 Carrying Bar를 따라 한 장씩 벌어져 점검할 수 있습니다.';
+}
+$('#openRange').oninput=drawStruct;
+document.querySelectorAll('#partChips .chip').forEach(c=>c.onclick=()=>{partSel=c.dataset.part;document.querySelectorAll('#partChips .chip').forEach(x=>x.classList.toggle('on',x===c));drawStruct();});
+$('#termSearch').oninput=e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#p5 table tr').forEach((r,i)=>{if(i===0)return;r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';});};
+drawStruct();
+
+</script>
+</body></html>
