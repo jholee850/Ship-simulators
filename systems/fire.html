@@ -14,7 +14,7 @@ h1{font-size:21px;margin:0}h1 small{display:block;font-size:11px;color:var(--mut
 .tabs button.on{background:var(--coil);color:#222}
 .page{display:none}.page.on{display:block}
 .card{background:var(--panel);border-radius:14px;padding:12px;margin-top:8px}
-.bigchain{font-size:clamp(16px,4.9vw,32px);font-weight:800;line-height:1.35;margin:8px 0 2px;white-space:nowrap}
+.bigchain{font-size:clamp(15px,4.4vw,32px);font-weight:800;line-height:1.35;margin:8px 0 2px}
 .bigchain .hl{background:var(--coil);color:#222;padding:0 6px;border-radius:6px}
 .pidwrap{background:#f7f5ef;border-radius:10px;padding:6px}
 svg{display:block;width:100%;height:auto}
@@ -47,7 +47,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 <h1>Fire System</h1>
 <nav class="tabs" id="tabs">
   <button data-p="p1" class="on">① 목적</button>
-  <button data-p="p2">② 위치</button>
+  <button data-p="p2">② 장비 배치</button>
   <button data-p="p3">③ P&amp;ID</button>
   <button data-p="p4">④ 비상 펌프</button>
   <button data-p="p6">⑤ 약자</button>
@@ -61,19 +61,22 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">가압</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">공급</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">소화</span></div>
 </div>
   <p class="lead">바닷물을 파이어 메인에 채워, 화재 때 어디서든 호스로 물을 쏠 수 있게 합니다.</p>
-  <div class="bigchain">급수: 바다 → 파이어 펌프 → <span class="hl">파이어 메인</span></div>
+  <div class="bigchain">급수: 바다 → Bilge/GS/Fire Pump → <span class="hl">파이어 메인</span></div>
   <div class="bigchain">방수: 하이드런트 → 호스 → <span class="hl">화재 지점</span></div>
-  <p class="note">설계 목적은 화재 시 즉시 소화수를 공급하는 것입니다. 기관실 펌프가 못 돌 때를 대비해 기관실 밖에 비상 파이어 펌프를 따로 둡니다.</p>
+  <p class="note">기관실 펌프는 <b>Bilge/GS/Fire Pump</b> 2대가 병렬로 설치되어 빌지·잡용수·소화를 공용으로 맡습니다. <b>GS</b> = General Service = 잡용수입니다. 기관실 펌프가 못 돌 때를 대비해 기관실 밖에 비상 파이어 펌프를 따로 둡니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 206" role="img" aria-label="바다에서 하이드런트까지 전체 흐름">
     <text x="14" y="28" font-size="17" font-weight="700">바다에서 하이드런트까지 한 흐름입니다</text>
-    <path d="M82 150 L450 150" stroke="#c0392b" stroke-width="6" fill="none"/>
+    <path d="M82 150 L100 150 M100 122 L100 178 M100 122 L113 122 M100 178 L113 178" stroke="#2b78c5" stroke-width="4" fill="none"/>
+    <path d="M143 122 L160 122 L160 178 L143 178 M160 150 L450 150" stroke="#c0392b" stroke-width="5" fill="none"/>
     <g stroke="#c0392b" stroke-width="4"><path d="M210 150 L210 108"/><path d="M300 150 L300 108"/><path d="M390 150 L390 108"/></g>
     <path class="flow on" d="M82 150 L390 150 L390 104"/>
     <rect x="18" y="128" width="64" height="44" fill="#bfe0f2" stroke="#1d2733" stroke-width="2"/>
     <text x="50" y="147" text-anchor="middle" font-size="11.5">바다</text>
     <text x="50" y="163" text-anchor="middle" font-size="9.5">Sea Chest</text>
-    <circle cx="128" cy="150" r="20" class="sym"/><polygon points="120,139 120,161 139,150" fill="#1d2733"/>
-    <text x="128" y="190" text-anchor="middle" font-size="11">Fire Pump</text>
+    <circle cx="128" cy="122" r="15" class="sym"/><polygon points="122,114 122,130 136,122" fill="#1d2733"/>
+    <circle cx="128" cy="178" r="15" class="sym"/><polygon points="122,170 122,186 136,178" fill="#1d2733"/>
+    <text x="128" y="104" text-anchor="middle" font-size="10.5">No.1</text>
+    <text x="128" y="200" text-anchor="middle" font-size="10.5" style="font-size:9.5px">Bilge/GS/Fire Pump</text><text x="128" y="213" text-anchor="middle" font-size="10.5" style="font-size:9.5px">No.2</text>
     <text x="290" y="190" text-anchor="middle" font-size="12">Fire Main 파이어 메인 (압력 유지)</text>
     <g fill="#c0392b"><circle cx="210" cy="102" r="7"/><circle cx="300" cy="102" r="7"/><circle cx="390" cy="102" r="7"/></g>
     <text x="210" y="86" text-anchor="middle" font-size="11.5">Hydrant</text>
@@ -91,33 +94,24 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   </details>
 </div></section>
 
-<section class="page" id="p2"><div class="card efp"><div style="display:flex;gap:6px"><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">평상시</button><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">E/R 화재 (단독 공급)</button></div><svg viewBox="0 0 480 348" style="width:100%" role="img" aria-label="Fire Pump와 Emergency Fire Pump 계통"></svg><p class="efm" aria-live="polite"></p></div></section>
+<section class="page" id="p2"><div class="card efp2"><div style="display:flex;gap:6px"><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">Normal</button><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">Emergency</button></div><svg viewBox="0 -60 480 570" style="width:100%" role="img" aria-label="Bilge GS Fire Pump와 Emergency Fire Pump 장비 배치"></svg><p class="efm" aria-live="polite"></p></div></section>
 
-<section class="page" id="p3"><div class="card efp"><div style="display:flex;gap:6px"><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">평상시</button><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">E/R 화재 (단독 공급)</button></div><svg viewBox="0 0 480 348" style="width:100%" role="img" aria-label="Fire Pump와 Emergency Fire Pump 계통"></svg><p class="efm" aria-live="polite"></p></div>
-  <div class="card"><p class="lead">스위치로 라인업하고, 파이어 펌프를 돌려 보세요.</p>
-  <p class="note">순서: ① 방수할 하이드런트 밸브 열기 ② 씨체스트 흡입 밸브 열기 ③ 펌프 기동. 메인 압력이 떨어지면 펌프 자동 기동을 확인하세요.</p></div>
-  <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
-    <div class="card">
-      <div class="verdict" id="verdict"></div>
-      <details><summary>자세히 보기</summary><p>하이드런트 압력은 선박 크기별로 약 0.27~0.40 MPa 예시가 있습니다. 기관실 경계에는 차단 밸브가 있어 기관실 구간을 분리할 수 있습니다.</p></details>
-    </div>
-  </div>
+<section class="page" id="p3"><div class="card efp"><div style="display:flex;gap:6px"><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">Normal</button><button type="button" style="flex:1;padding:10px;border:2px solid #1d2733;border-radius:10px;font-weight:800;color:#1d2733">Emergency</button></div><svg viewBox="0 0 480 364" style="width:100%" role="img" aria-label="Fire Pump와 Emergency Fire Pump 계통"></svg><p class="efm" aria-live="polite"></p><div class="verdict" id="verdict"></div><p class="note">밸브·펌프를 직접 누르세요. 초록 LED가 열림/운전입니다. 순서: ① 방수할 하이드런트 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 메인 압력이 떨어지면 자동 기동을 확인하세요.</p><details><summary>자세히 보기</summary><p>하이드런트 압력은 선박 크기별로 약 0.27~0.40 MPa 예시가 있습니다. 기관실 경계에는 차단 밸브가 있어 기관실 구간을 분리할 수 있습니다.</p></details></div>
 </section>
 
 <section class="page" id="p4"><div class="card">
-  <p class="lead">비상 파이어 펌프는 마지막 보루입니다. 기관실이 죽어도 돌아야 합니다.</p>
+  <p class="lead">비상 파이어 펌프는 마지막 보루입니다. 주 펌프를 쓸 수 없는 비상시에 단독으로 공급합니다.</p>
   <p class="note"><b>SOLAS</b> = Safety of Life at Sea = 해상인명안전협약. SOLAS II-2/10에서 파이어 펌프와 비상 파이어 펌프를 요구합니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 300" role="img" aria-label="주 펌프와 비상 펌프 비교">
     <rect x="4" y="6" width="472" height="128" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="30" font-size="17" font-weight="700">평상시 — 기관실 파이어 펌프</text>
+    <text x="14" y="30" font-size="17" font-weight="700">Normal — 기관실 파이어 펌프</text>
     <path class="pipe" d="M30 86 L450 86"/><path class="flow on" d="M30 86 L450 86"/>
     <text x="52" y="76" text-anchor="middle" font-size="11">Sea Chest</text>
     <circle cx="200" cy="86" r="22" class="sym"/><polygon points="191,75 191,97 211,86" fill="#2e9e5b"/>
-    <text x="200" y="126" text-anchor="middle" font-size="11">Fire Pump (기관실)</text>
+    <text x="200" y="126" text-anchor="middle" font-size="11">Bilge/GS/Fire Pump No.1·No.2 (기관실)</text>
     <text x="392" y="80" text-anchor="middle" font-size="11">Fire Main</text>
     <rect x="4" y="146" width="472" height="128" rx="10" fill="none" stroke="#d1493a" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="170" font-size="17" font-weight="700">기관실 화재 — 비상 파이어 펌프</text>
+    <text x="14" y="170" font-size="17" font-weight="700">Emergency — 비상 파이어 펌프</text>
     <path class="pipe" d="M30 226 L450 226"/><path class="flow on" style="stroke:#d1493a" d="M30 226 L450 226"/>
     <text x="52" y="216" text-anchor="middle" font-size="11">독립 해수 흡입</text>
     <circle cx="200" cy="226" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="2.4"/>
@@ -137,7 +131,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 
 <section class="page" id="p6"><div class="card">
   <p class="lead">이 시스템에서 새로 나온 약자입니다.</p>
-  <table><tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr><tr><td><b>SOLAS</b></td><td>Safety of Life at Sea</td><td>해상인명안전협약</td></tr><tr><td><b>PSL</b></td><td>Pressure Switch Low</td><td>압력 저 스위치, 펌프 자동 기동</td></tr><tr><td><b>PT</b></td><td>Pressure Transmitter</td><td>압력 전송기</td></tr><tr><td><b>MPa</b></td><td>megapascal</td><td>압력 단위, 0.1 MPa가 약 1 bar입니다</td></tr><tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr></table>
+  <table><tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr><tr><td><b>SOLAS</b></td><td>Safety of Life at Sea</td><td>해상인명안전협약</td></tr><tr><td><b>GS</b></td><td>General Service</td><td>잡용수, 빌지·소화와 펌프 공용</td></tr><tr><td><b>PSL</b></td><td>Pressure Switch Low</td><td>압력 저 스위치, 펌프 자동 기동</td></tr><tr><td><b>PT</b></td><td>Pressure Transmitter</td><td>압력 전송기</td></tr><tr><td><b>MPa</b></td><td>megapascal</td><td>압력 단위, 0.1 MPa가 약 1 bar입니다</td></tr><tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr></table>
 </div></section>
 
 </main>
@@ -156,8 +150,8 @@ function valve(id,x,y,label,dx,dy,short){
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
 function pumpSym(x,y,on){
-  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
-    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
 }
 function sw(id,x,y,w,label,on){return `<g class="vlv" data-sw="${id}">
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
@@ -175,69 +169,6 @@ function bindSwitches(suctionFn){
     notice='';noticeBad=false;draw();}));
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';noticeBad=false;draw();}));
 }
-
-const V={suc:false,deck:false,er:false,acc:false};
-let mainP=6.0;
-function draw(){
-  const running=pumpA||pumpB;
-  const dest=['deck','er','acc'].filter(k=>V[k]);
-  const spraying=running&&V.suc&&dest.length;
-  const deadhead=running&&!spraying;
-  let g='';
-  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  const vsw=[['suc','흡입',V.suc],['deck','갑판',V.deck],['er','기관실',V.er],['acc','거주구',V.acc]];
-  vsw.forEach(([id,label,on],k)=>{g+=sw(id,56+k*92,40,88,label,on);});
-  /* 흡입 + 메인 */
-  g+=`<path class="pipe" d="M84 300 L150 300 L150 190"/><path class="flow ${spraying?'on':''}" d="M84 300 L150 300 L150 190"/>`;
-  g+=`<path class="pipe" d="M212 190 L430 190 L430 300"/>
-      <path class="flow ${spraying?'on':''}" style="stroke:#c0392b" d="M212 190 L430 190"/>`;
-  const dy={deck:214,er:252,acc:290};
-  dest.forEach(k=>{g+=`<path class="flow on" style="stroke:#c0392b" d="M430 190 L430 ${dy[k]}"/>`;});
-  if(spraying)g+=arrow(150,240,270)+arrow(320,190,0);
-  /* 씨체스트 */
-  g+=`<rect x="52" y="282" width="56" height="36" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
-      <path d="M52 282 L108 318 M108 282 L52 318" stroke="#8d99a6" stroke-width="1.6"/>
-      <text x="88" y="334" text-anchor="middle" font-size="11">씨체스트 Sea Chest</text>
-      <text x="24" y="356" text-anchor="middle">바다</text>`;
-  /* 펌프 */
-  g+=`<path class="pipe" d="M150 166 L150 214 M150 166 L157 166 M150 214 L157 214 M201 166 L212 166 L212 190 M201 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,pumpA)+pumpSym(179,214,pumpB);
-  g+=sw('pumpA',56,154,72,'펌프 A',pumpA);
-  g+=sw('pumpB',56,202,72,'펌프 B',pumpB);
-  g+=valve('suc',132,300,'흡입 밸브',76,4);
-  g+=`<rect x="120" y="258" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
-      <text x="104" y="252" text-anchor="middle" font-size="9.5">리미트 스위치</text>
-      <line x1="132" y1="272" x2="132" y2="288" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  /* 메인 압력 */
-  g+=`<circle cx="320" cy="150" r="24" class="sym"/>
-      <text x="320" y="147" text-anchor="middle" font-size="11">${mainP.toFixed(1)} bar</text>
-      <text x="320" y="161" text-anchor="middle" font-size="9" style="font-size:10px">PT 메인 압력</text>
-      <line x1="320" y1="174" x2="320" y2="190" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>
-      <text x="276" y="216" text-anchor="middle" font-size="11">Fire Main 파이어 메인</text>`;
-  /* 하이드런트 */
-  const destInfo=[['deck','갑판',214],['er','기관실',252],['acc','거주구',290]];
-  destInfo.forEach(([k,label,y])=>{
-    g+=valve(k,430,y,label,-54,4);
-    g+=`<path class="pipe" d="M430 ${y} L466 ${y}"/>`;
-    if(spraying&&V[k])g+=`<path d="M466 ${y} q10 -8 12 2" fill="none" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/>`;
-  });
-  $('pid').innerHTML=g;
-  bindSwitches(()=>V.suc);
-  const v=$('verdict');v.classList.toggle('bad',deadhead||noticeBad);
-  v.textContent=notice?notice:!running?'라인업부터 하세요. 흡입 밸브와 하이드런트를 열고 펌프를 기동하세요.'
-    :deadhead?'펌프는 도는데 방수가 안 됩니다. 흡입과 하이드런트 밸브를 확인하세요 — 무유량 운전입니다.'
-    :'방수 중입니다. 메인 압력을 보면서 하이드런트 개수를 조절하세요.';
-  return {spraying,dest};
-}
-setInterval(()=>{const r=draw();const running=pumpA||pumpB;
-  if(r.spraying)mainP=Math.min(8.5,mainP+0.25-r.dest.length*0.18);
-  else if(r.dest.length)mainP=Math.max(2.5,mainP-0.3);
-  else mainP=Math.min(6.0,mainP+0.1);
-  if(mainP<=4.0&&!running&&r.dest.length){
-    if(V.suc){pumpA=true;noticeBad=false;notice='메인 압력 저(PSL) — 파이어 펌프 A가 자동 기동했습니다.';}
-    else{noticeBad=true;notice='메인 압력이 낮지만 흡입 밸브가 닫혀 있어 펌프가 자동 기동하지 않습니다. 흡입 밸브를 열어 주세요.';}}
-},600);
-draw();
 
 let p1Flow=true;
 $('flowToggle').addEventListener('click',()=>{p1Flow=!p1Flow;
@@ -264,12 +195,80 @@ V=(x,y,shut)=>P(`M${x-6} ${y-10.4}H${x+6}L${x-6} ${y+10.4}H${x+6}Z`,'#1d2733',1.
 PU=(x,y,off)=>`<circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${off?'#98a2ab':'#1d2733'}" stroke-width="2.4"/>`+P(`M${x} ${y-19}L${x+16} ${y+10}H${x-16}Z`,'none',0,off?'#98a2ab':'#1d2733'),
 L=(d,on)=>P(d,on?'#d1493a':'#98a2ab',4)+(on?P(d,'#fff',1.6,'none','class="efl"'):''),
 SC=(x,y,w,h)=>P(`M${x} ${y}h${w}v${h}h${-w}Z`,'#33424f',1.5)+P(`M${x} ${y}l${w} ${h}M${x+w} ${y}l${-w} ${h}`,'#33424f',1.3,'none','stroke-dasharray="5 4"');
-const draw=fire=>P('M10 90H472M12 90L32 214L140 230Q196 244 166 262L166 276L204 318H466M22 160H204M204 90V318M455 90V318M204 288H455','#5b6b78',1.8)
+const draw=fire=>`<g transform="scale(1.26)">
+<polygon points="110,14 360,14 360,284 110,284" fill="#eef2f5" stroke="#1d2733" stroke-width="1.4"/>
+<polygon points="30,70 110,14 110,284 30,340" fill="#e2e8ed" stroke="#1d2733" stroke-width="1.4"/>
+<polygon points="30,340 280,340 360,284 110,284" fill="#d8e0e6" stroke="#1d2733" stroke-width="1.4"/>
+<polygon points="30,250 280,250 360,194 110,194" fill="#c9d4dd" stroke="#1d2733" stroke-width="1.4" fill-opacity="0.6"/>
+<path d="M30 160L110 104H360" fill="none" stroke="#33424f" stroke-width="1.5"/>
+<text x="32" y="118" font-size="10" font-weight="700">2nd Deck</text>
+<text x="32" y="228" font-size="10" font-weight="700">3rd Deck</text>
+<text x="32" y="302" font-size="10" font-weight="700">Floor</text>
+<rect x="118" y="22" width="92" height="82" fill="#dfe6ec" stroke="#33424f" stroke-width="1.6"/>
+<text x="150" y="38" text-anchor="middle" font-size="10" font-weight="700">S/G Room</text>
+${L('M164 96V316',fire)}${L('M164 52V34H330',fire)}
+${PU(164,74,!fire)}
+<text x="164" y="118" text-anchor="middle" font-size="10">Emergency</text>
+<text x="164" y="133" text-anchor="middle" font-size="10">Fire Pump</text>
+${SC(140,316,48,24)}<text x="164" y="356" text-anchor="middle" font-size="10">E/S/C</text>
+${L('M330 34V58',true)}${L('M278 262V58',!fire)}
+${V(278,86,fire)}
+<text x="286" y="82" font-size="10">Isolating Valve</text>
+<text x="286" y="97" font-size="10">${fire?'CLOSE':'OPEN'}</text>
+<path d="M250 34H356" stroke="#c0392b" stroke-width="4"/>
+<text x="236" y="27" text-anchor="end" font-size="10.5">Fire Main</text>
+${[268,338].map(x=>`<path d="M${x} 34V22" stroke="#c0392b" stroke-width="4"/><path d="M${x-7} 22V13Q${x} 6 ${x+7} 13V22Z" fill="#e9786a" stroke="#1d2733" stroke-width="1.5"/>`).join('')}
+<text x="303" y="48" text-anchor="middle" font-size="10">Hydrant</text>
+${L('M278 330H250M278 330H306M250 330V316M306 330V316',!fire)}
+${L('M250 284V262H306M306 284V262',!fire)}
+${PU(250,300,fire)}${PU(306,300,fire)}
+<text x="278" y="238" text-anchor="middle" font-size="10.5">Bilge/GS/Fire Pump</text>
+<text x="250" y="254" text-anchor="middle" font-size="10">No.1</text>
+<text x="306" y="254" text-anchor="middle" font-size="10">No.2</text>
+${SC(252,330,52,18)}<text x="278" y="362" text-anchor="middle" font-size="10">S/C</text>
+</g>`;
+const drawOld=(fire,S)=>P('M10 90H472M12 90L32 214L140 230Q196 244 166 262L166 276L204 318H466M22 160H204M204 90V318M455 90V318M204 288H455','#5b6b78',1.8)
 +P('M46 236H104V310H60Z','#5b6b78',1.8)+P('M136 270Q122 232 136 232Q150 232 136 270Q122 308 136 308Q150 308 136 270ZM136 270H166','#5b6b78',1.8)
-+L('M175 265V40',fire)+L('M175 40H470',true)+L('M345 288V240L340 232V72',!fire)+L('M340 58V40',!fire)
-+V(175,252)+V(345,275)+V(340,65,fire)+PU(175,125,!fire)+PU(340,195,fire)+SC(156,265,40,35)+SC(312,288,68,30)
++L('M175 265V40',fire)+L('M175 40H470',S.up||fire)+L('M346 303V288M318 288V234M368 288V234M318 288H368',S.up)+L('M318 196V160H368M368 196V160M343 160V40',S.up)+L('M340 58V40',S.up)
++V(175,252)+V(346,275)+V(340,65,false)+PU(175,125,!fire)+PU(318,215,!S.pa)+PU(368,215,!S.pb)+SC(156,265,40,35)+SC(312,288,68,30)
 +[250,430].map(x=>P(`M${x} 40V22`,'#d1493a',4)+P(`M${x-8} 22V12Q${x} 4 ${x+8} 12V22ZM${x+8} 13H${x+15}V20H${x+8}`,'#1d2733',1.8,'#e9786a')).join('')
-+T(20,80,'S/G Room','start',13)+T(448,110,'E/R','end',13)+T(150,122,"Em'cy",'end')+T(150,137,'F/P','end')+T(367,200,'Fire Pumps','start')+T(360,70,'Isolating Valve','start')+T(360,85,fire?'CLOSE':'OPEN','start',11)
-+T(262,56,'Fire Main')+T(340,18,'Hydrant')+T(176,338,'E/S/C')+T(346,338,'S/C')+T(14,338,'◀ 선미','start',11)+T(468,338,'선수 ▶','end',11);
-document.querySelectorAll('.efp').forEach(c=>{const set=f=>{c.querySelector('svg').innerHTML=draw(f);c.querySelectorAll('button').forEach((b,i)=>{b.style.background=(i===1)===f?'#ffd23f':'#fff'});c.querySelector('.efm').textContent=f?'Isolating Valve를 닫고 Emergency Fire Pump가 E/S/C에서 흡입해 Fire Main에 단독으로 공급합니다.':'평상시에는 E/R의 Fire Pumps가 S/C에서 흡입해 Fire Main에 공급합니다. Emergency Fire Pump는 대기합니다.'};c.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>set(i===1));set(false)})})();</script>
++T(20,80,'S/G Room','start',13)+T(448,134,'E/R','end',13)+T(150,122,"Em'cy",'end')+T(150,137,'F/P','end')+T(343,140,'Bilge/GS/Fire Pump','middle',11)+T(343,252,'No.1 · No.2 병렬','middle',11)+T(336,66,'Isolating Valve','end')+T(336,81,S.iso?'OPEN':'CLOSE','end',11)
++`<circle cx="408" cy="168" r="23" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="408" y="165" text-anchor="middle" font-size="11">${S.p.toFixed(1)} bar</text><text x="408" y="179" text-anchor="middle" font-size="9" style="font-size:10px">PT</text><line x1="385" y1="168" x2="343" y2="168" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`+`<circle cx="122" cy="168" r="23" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="122" y="165" text-anchor="middle" font-size="11">${(S.fire?6.5:0).toFixed(1)} bar</text><text x="122" y="179" text-anchor="middle" font-size="9" style="font-size:10px">PT</text><line x1="145" y1="168" x2="175" y2="168" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`
++[['deck','갑판',390,98],['er','기관실',422,114],['acc','거주구',454,98]].map(([k,lb,x,ly])=>`<g data-op="${k}" style="cursor:pointer"><rect x="${x-17}" y="38" width="34" height="52" fill="transparent"/>${V(x,58,!S[k])}<circle cx="${x+13}" cy="42" r="4.5" fill="${S[k]?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/><text x="${x}" y="${ly}" text-anchor="middle" font-size="10">${lb}</text>${S.spray&&S[k]?`<path d="M${x} 46 q2 -12 12 -14" fill="none" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/>`:''}</g>`).join('')
++`<g data-op="suc" style="cursor:pointer"><rect x="322" y="252" width="48" height="48" fill="transparent"/>${V(346,275,!S.suc)}<circle cx="362" cy="258" r="4.5" fill="${S.suc?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/><text x="392" y="280" font-size="10">흡입 밸브</text></g>`
++`<rect x="262" y="246" width="22" height="13" fill="${S.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/><text x="262" y="240" text-anchor="middle" font-size="9.5" style="font-size:10px">리미트 스위치</text><line x1="284" y1="259" x2="340" y2="270" stroke="#1d2733" stroke-width="1.4" stroke-dasharray="3 3"/>`
++[['pumpA',318,S.pa],['pumpB',368,S.pb]].map(([k,x,on])=>`<g data-op="${k}" style="cursor:pointer"><circle cx="${x}" cy="215" r="27" fill="transparent"/><circle cx="${x+17}" cy="198" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`).join('')+`<g data-op="iso" style="cursor:pointer"><rect x="322" y="50" width="44" height="44" fill="transparent"/><circle cx="362" cy="56" r="4.5" fill="${S.iso?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
++T(262,56,'Fire Main')+T(340,18,'Hydrant')+T(176,334,'Emergency', 'middle',11)+T(176,347,'Sea Chest','middle',11)+T(346,340,'Sea Chest','middle',11)+T(14,338,'◀ 선미','start',11)+T(468,338,'선수 ▶','end',11);
+document.querySelectorAll('.efp2').forEach(c=>{const set=f=>{c.querySelector('svg').innerHTML=draw(f);c.querySelectorAll('button').forEach((b,i)=>{b.style.background=(i===1)===f?'#ffd23f':'#fff'});c.querySelector('.efm').textContent=f?'주 펌프를 쓸 수 없는 비상시에는 Isolating Valve로 기관실 구간을 분리하고, Emergency Fire Pump가 E/S/C에서 흡입해 Fire Main에 단독으로 공급합니다.':'Normal에서는 Floor의 Bilge/GS/Fire Pump No.1·No.2가 공통 흡입·토출 라인으로 병렬 운전해 Fire Main에 공급합니다. Emergency Fire Pump는 S/G Room에서 대기합니다.'};c.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>set(i===1));set(false)});
+const S={iso:true,suc:false,deck:false,er:false,acc:false,pa:false,pb:false,p:6.0,spray:false,fire:false,notice:'',bad:false};
+document.querySelectorAll('.efp').forEach(c=>{
+ const render=()=>{const dest=['deck','er','acc'].filter(k=>S[k]);
+  S.spray=!S.fire&&S.iso&&(S.pa||S.pb)&&S.suc&&dest.length>0; S.up=!S.fire&&S.iso&&(S.pa||S.pb)&&S.suc;
+  c.querySelector('svg').innerHTML=drawOld(S.fire,S);
+  c.querySelectorAll('button').forEach((bt,i)=>{bt.style.background=(i===1)===S.fire?'#ffd23f':'#fff'});
+  c.querySelector('.efm').textContent=S.fire?'주 펌프를 쓸 수 없는 비상시에는 Isolating Valve로 기관실 구간을 분리하고, Emergency Fire Pump가 E/S/C에서 흡입해 Fire Main에 단독으로 공급합니다.':'Normal에서는 E/R의 Bilge/GS/Fire Pump No.1·No.2가 공통 흡입·토출 라인으로 병렬 운전해 Fire Main에 공급합니다. Emergency Fire Pump는 대기합니다.';
+  const v=document.getElementById('verdict');const running=S.pa||S.pb;
+  v.classList.toggle('bad',S.bad||(running&&!S.spray&&!S.fire));
+  v.textContent=S.notice?S.notice:S.fire?'Emergency 모드입니다. Emergency Fire Pump가 Fire Main에 단독 공급 중입니다.'
+   :!running?'라인업부터 하세요. 흡입 밸브와 하이드런트를 열고 펌프를 기동하세요.'
+   :!S.spray?'펌프는 도는데 방수가 안 됩니다. 흡입과 하이드런트 밸브를 확인하세요 — 무유량 운전입니다.'
+   :'방수 중입니다. 메인 압력을 보면서 하이드런트 개수를 조절하세요.';};
+ c.querySelectorAll('button').forEach((bt,i)=>bt.onclick=()=>{S.fire=i===1;S.iso=!S.fire;S.notice='';S.bad=false;render();});
+ c.querySelector('svg').addEventListener('click',e=>{const g=e.target.closest('[data-op]');if(!g)return;const k=g.dataset.op;
+  if(k==='pumpA'||k==='pumpB'){const key=k==='pumpA'?'pa':'pb';
+   if(!S[key]&&!S.suc){S.bad=true;S.notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';render();return;}
+   S[key]=!S[key];}
+  else S[k]=!S[k];
+  S.notice='';S.bad=false;render();});
+ render();
+ setInterval(()=>{const dest=['deck','er','acc'].filter(k=>S[k]);const running=S.pa||S.pb;
+  const target=S.fire?6.5:S.up?7.8-dest.length*0.5:dest.length?2.5:3.8;
+  const rate=target>S.p?0.25:dest.length?0.3:0.05;
+  S.p+=Math.max(-rate,Math.min(rate,target-S.p));
+  if(!S.fire&&S.p<=4.0&&!running){
+   if(S.suc){S.pa=true;S.bad=false;S.notice='메인 압력 저(PSL) — Bilge/GS/Fire Pump No.1이 자동 기동했습니다.';}
+   else{S.bad=true;S.notice='메인 압력이 낮지만 흡입 밸브가 닫혀 있어 펌프가 자동 기동하지 않습니다. 흡입 밸브를 열어 주세요.';}}
+  render();},600);
+});
+})();</script>
 <style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style><style>.efp svg{background:#f7f5ef;border-radius:10px}</style></body></html>

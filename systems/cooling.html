@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cooling System</title>
+<title>Central Cooling System</title>
 <style>
 :root{--bg:#f3f1ec;--fg:#1d2733;--line:#6b7785;--panel:#fff;--mut:#5d6a78;--ok:#2e9e5b;--coil:#ffd23f;--red:#d1493a;--org:#e07a1f;--blue:#2f7fe0}
 @media(prefers-color-scheme:dark){:root{--bg:#12181f;--fg:#e6ebf0;--line:#8d99a6;--panel:#1b242d;--mut:#9aa7b4}}
@@ -51,7 +51,7 @@ a{color:var(--blue);font-weight:700}
 .simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
 </style></head>
 <body><main>
-<h1>Cooling System</h1>
+<h1>Central Cooling System</h1>
 <nav class="tabs" id="tabs">
   <button data-p="p1" class="on">① 목적</button>
   <button data-p="p2">② HT P&amp;ID</button>
@@ -415,11 +415,11 @@ function valve(id,x,y,label,dx,dy,lx,ly){
     ${led(x+(lx===undefined?22:lx),y+(ly===undefined?-16:ly),open)}</g>`;
 }
 function pumpSym(x,y,on){
-  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
-    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
 }
 function pumpCtl(id,x,y,r,on,dir,ledx,ledy){
-  const pts=dir==='up'?`${x-9},${y+10} ${x+9},${y+10} ${x},${y-12}`:`${x-8},${y-9} ${x-8},${y+9} ${x+10},${y}`;
+  const pts=dir==='up'?`${x-6},${y+7} ${x+6},${y+7} ${x},${y-8}`:`${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}`;
   return `<g class="pumpctl" data-pump="${id}" role="button" aria-label="펌프 ${on?'정지':'기동'}">
     <circle class="hit" cx="${x}" cy="${y}" r="${r+12}"/>
     <circle cx="${x}" cy="${y}" r="${r}" class="sym"/>
@@ -529,7 +529,7 @@ function draw(){
       <polygon points="66,254 78,254 72,266" fill="${ltCirc?(cooled?'#e8933a':'#d1493a'):'#b6bec7'}"/>
       <text x="86" y="196" style="font-size:9.5px">LT 공급</text>
       <path d="M82 220 L76 220" stroke="#33424f" stroke-width="1.4"/><text x="86" y="224" style="font-size:9.5px">LT 복귀</text>
-      ${pumpCtl('pumpB',40,272,14,pumpB,'up',64,256)}
+      ${pumpCtl('pumpB',40,272,15,pumpB,'up',64,256)}
       <text x="86" y="276" style="font-size:10px">LT Pump</text>
       ${coolerBox(14,336,68,84,'#dcebf0')}
       <text x="48" y="358" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Central</text><text x="48" y="370" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Cooler</text><text x="48" y="410" text-anchor="middle" style="font-size:9px;paint-order:stroke;stroke:#dcebf0;stroke-width:4px">Plate Type</text>
@@ -537,8 +537,8 @@ function draw(){
       ${F(swOn,'M90 553 L207 553 L207 523','#2f7fe0')}${F(V.sw&&pump1,'M207 523 L170 523 L170 505','#2f7fe0')}${F(V.sw&&pump2,'M207 523 L245 523 L245 505','#2f7fe0')}
       <path class="pipe" d="M170 461 L170 433 M245 461 L245 433 M245 433 L28 433 L28 420"/>
       ${F(V.sw&&pump1,'M170 461 L170 433','#2f7fe0')}${F(V.sw&&pump2,'M245 461 L245 433','#2f7fe0')}${F(swOn,'M245 433 L28 433 L28 420','#2f7fe0')}
-      ${pumpCtl('pump1',170,483,22,pump1,'up',190,464)}
-      ${pumpCtl('pump2',245,483,22,pump2,'up',265,464)}
+      ${pumpCtl('pump1',170,483,15,pump1,'up',190,464)}
+      ${pumpCtl('pump2',245,483,15,pump2,'up',265,464)}
       <text x="300" y="478" font-size="10.5">Central Cooling Pump</text>
       <text x="170" y="452" text-anchor="middle" font-size="10">No.1</text>
       <text x="245" y="452" text-anchor="middle" font-size="10">No.2</text>
@@ -565,7 +565,7 @@ function draw(){
       ${F(ltCirc&&anyLT,'M48 116 L48 80 L128 80','#2f7fe0')}${F(ltTo(128),'M128 80 L188 80','#2f7fe0')}${F(ltTo(188),'M188 80 L248 80','#2f7fe0')}${F(ltTo(248),'M248 80 L308 80','#2f7fe0')}${F(ltTo(308),'M308 80 L368 80','#2f7fe0')}${F(ltTo(368),'M368 80 L428 80','#2f7fe0')}
       <polygon points="398,73 398,87 412,80" fill="${ltTo(368)?'#2f7fe0':'#b6bec7'}"/>
       <text x="300" y="68" text-anchor="middle" font-size="12" fill="${ltSupply>40?'#d1493a':'#2f7fe0'}">LT 공급 약 ${ltSupply}°C</text>
-      ${pumpCtl('pumpB',98,80,14,pumpB,'right',122,64)}
+      ${pumpCtl('pumpB',98,80,15,pumpB,'right',122,64)}
       <text x="92" y="63" text-anchor="middle" style="font-size:10px">LT Pump</text>
       <path class="pipe" d="M428 238 L96 238 L96 180 L82 180"/>
       ${F(ltTo(368),'M428 238 L368 238','#e8933a')}${F(ltTo(308),'M368 238 L308 238','#e8933a')}${F(ltTo(248),'M308 238 L248 238','#e8933a')}${F(ltTo(188),'M248 238 L188 238','#e8933a')}${F(ltTo(128),'M188 238 L128 238','#e8933a')}${F(ltCirc&&anyLT,'M128 238 L96 238 L96 180 L82 180','#e8933a')}
@@ -593,8 +593,8 @@ function draw(){
     ${F(swOn,'M90 489 L207 489 L207 459','#2f7fe0')}${F(V.sw&&pump1,'M207 459 L170 459 L170 441','#2f7fe0')}${F(V.sw&&pump2,'M207 459 L245 459 L245 441','#2f7fe0')}
     <path class="pipe" d="M170 397 L170 369 M245 397 L245 369 M245 369 L12 369 L12 214 L28 214 L28 198"/>
     ${F(V.sw&&pump1,'M170 397 L170 369','#2f7fe0')}${F(V.sw&&pump2,'M245 397 L245 369','#2f7fe0')}${F(swOn,'M245 369 L12 369 L12 214 L28 214 L28 198','#2f7fe0')}
-    ${pumpCtl('pump1',170,419,22,pump1,'up',190,400)}
-    ${pumpCtl('pump2',245,419,22,pump2,'up',265,400)}
+    ${pumpCtl('pump1',170,419,15,pump1,'up',190,400)}
+    ${pumpCtl('pump2',245,419,15,pump2,'up',265,400)}
     <text x="300" y="414" font-size="10.5">Central Cooling Pump</text>
     <text x="170" y="388" text-anchor="middle" font-size="10">No.1</text>
     <text x="245" y="388" text-anchor="middle" font-size="10">No.2</text>

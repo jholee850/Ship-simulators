@@ -23,6 +23,7 @@ svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
 .pipe{fill:none;stroke:#33424f;stroke-width:3.2;stroke-linejoin:round}
 .flow{fill:none;stroke:var(--blue);stroke-width:5;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .flow.on{opacity:1;animation:dash .7s linear infinite}
+#p1.flowoff .p1arrows{opacity:.12}
 @keyframes dash{to{stroke-dashoffset:-17}}
 .sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
 .tag circle{fill:var(--coil);stroke:#1d2733;stroke-width:2}
@@ -47,7 +48,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 <h1>Fresh Water System</h1>
 <nav class="tabs" id="tabs">
   <button data-p="p1" class="on">① 목적</button>
-  <button data-p="p2">② 위치</button>
+  <button data-p="p2">② 장비 배치</button>
   <button data-p="p3">③ P&amp;ID</button>
   <button data-p="p4">④ 조수기</button>
   <button data-p="p6">⑤ 약자</button>
@@ -73,7 +74,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
     <path class="pipe" d="M248 105 L258 105"/><path class="flow on" d="M248 105 L258 105"/>
     <path class="pipe" d="M298 105 L322 105"/><path class="flow on" d="M298 105 L322 105"/>
     <path class="pipe" d="M374 105 L408 105"/><path class="flow on" d="M374 105 L408 105"/>
-    <g fill="#1d6fb8"><polygon points="72,97 86,105 72,113"/><polygon points="172,97 186,105 172,113"/><polygon points="308,97 322,105 308,113"/><polygon points="394,97 408,105 394,113"/></g>
+    <g class="p1arrows" fill="#1d6fb8"><polygon points="72,97 86,105 72,113"/><polygon points="172,97 186,105 172,113"/><polygon points="308,97 322,105 308,113"/><polygon points="394,97 408,105 394,113"/></g>
     <path d="M8 132 L8 92 Q20 82 33 92 Q46 102 58 92 L58 132 Z" fill="#bcd6de" stroke="#1d2733" stroke-width="2.2"/>
     <text x="33" y="152" text-anchor="middle" font-size="11.5">바다 (해수)</text>
     <path d="M86 132 L86 92 Q86 64 121 64 Q156 64 156 92 L156 132 Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2.4"/>
@@ -237,6 +238,7 @@ $('flowToggle').addEventListener('click',()=>{
   btn.setAttribute('aria-pressed',String(on));btn.classList.toggle('on',on);
   btn.textContent=on?'흐름 애니메이션 켜짐':'흐름 애니메이션 꺼짐';
   document.querySelectorAll('#p1 .flow').forEach(f=>f.classList.toggle('on',on));
+  $('p1').classList.toggle('flowoff',!on);
 });
 let pumpA=false,pumpB=false,notice='';
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
@@ -248,8 +250,8 @@ function valve(id,x,y,label,dx,dy,short){
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
 function pumpSym(x,y,on){
-  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
-    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
 }
 function sw(id,x,y,w,label,on){return `<g class="vlv" data-sw="${id}">
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>

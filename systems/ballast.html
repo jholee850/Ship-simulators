@@ -52,7 +52,7 @@ a{color:var(--blue);font-weight:700}
 <h1>Ballast System</h1>
 <nav class="tabs" id="tabs">
   <button data-p="p1" class="on">① 목적</button>
-  <button data-p="p2">② 위치</button>
+  <button data-p="p2">② 장비 배치</button>
   <button data-p="p3">③ P&amp;ID</button>
   <button data-p="p4">④ BWTS</button>
   <button data-p="p5">⑤ 약자</button>
@@ -305,12 +305,12 @@ function valve(id,x,y,label,dx,dy,short){
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
 function pumpSym(x,y,name,on,fault){
-  if(fault)return `<circle cx="${x}" cy="${y}" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
-    <polygon points="${x},${y-13} ${x-12},${y+10} ${x+12},${y+10}" fill="#d1493a"/>
-    <text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">!</text>
-    <text x="${x}" y="${y+38}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
-  return `<circle cx="${x}" cy="${y}" r="22" class="sym"/>
-    <polygon points="${x-9},${y-11} ${x-9},${y+11} ${x+11},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
+  if(fault)return `<circle cx="${x}" cy="${y}" r="15" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
+    <polygon points="${x},${y-9} ${x-8},${y+7} ${x+8},${y+7}" fill="#d1493a"/>
+    <text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">!</text>
+    <text x="${x}" y="${y+30}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
+  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
     `;
 }
 function draw(){
