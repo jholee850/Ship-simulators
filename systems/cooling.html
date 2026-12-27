@@ -24,6 +24,8 @@ svg .m{fill:#46545f;font-size:9.5px;font-weight:600}
 .flow{fill:none;stroke:var(--blue);stroke-width:6;stroke-dasharray:9 8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .flow.on{opacity:1;animation:dash .7s linear infinite}
 .flow.seg{opacity:.5}.flow.seg.on{opacity:1}
+#p2 .pipe,#p3 .pipe{stroke-width:4}
+#p2 .flow,#p3 .flow{stroke:#fff!important;stroke-width:1.6px!important;stroke-dasharray:3 7}
 @keyframes dash{to{stroke-dashoffset:-17}}
 .sym{fill:#fff;stroke:#1d2733;stroke-width:2.2}
 .vlv,.pumpctl{cursor:pointer}.hit{fill:transparent;stroke:none}
@@ -463,7 +465,7 @@ function draw(){
   const open=CONS.filter(c=>V[c[0]]);
   const htCirc=pumpA&&(V.me||V.geHT), ltCirc=pumpB;
   const geF=pumpA&&V.geHT, meF=pumpA&&V.me, fwgF=meF&&V.fwg;
-  const F=(cond,d,c)=>`<path class="flow seg ${cond?'on':''}" d="${d}" style="stroke:${cond?c:'#b6bec7'}"/>`;
+  const F=(cond,d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path class="flow seg ${cond?'on':''}" d="${d}"/>`;
   const anyLT=open.length>0, ltTo=sx=>ltCirc&&open.some(c=>c[1]>sx);
   const swOn=V.sw&&(pump1||pump2);const cooled=swOn&&ltCirc;
   const ltSupply=(cooled||!open.length)?36:36+open.length*3;
