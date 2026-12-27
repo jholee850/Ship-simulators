@@ -124,11 +124,11 @@ a{color:var(--blue);font-weight:700}
   <div class="card"><p class="lead">밸브를 눌러 라인업하고, 펌프를 돌려 보세요.</p>
   <p class="note">위쪽은 이송·청정 라인, 아래쪽은 공급 라인입니다. Purifier 흡입은 LFO Settling Tank/서비스 재순환 중 선택하고, 공급처는 M/E·G/E 밸브로 고릅니다. 밸브·펌프를 직접 누르세요. 초록 LED가 열림/운전입니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="lsel" id="lsel3"><button type="button" data-k="all" aria-pressed="true" style="--c:#33424f">전체</button><button type="button" data-k="f" aria-pressed="false" style="--c:#a83279">Filling</button><button type="button" data-k="t" aria-pressed="false" style="--c:#d9780f">Transfer</button><button type="button" data-k="p" aria-pressed="false" style="--c:#2b78c5">Purifier</button><button type="button" data-k="s" aria-pressed="false" style="--c:#1f8a4c">Service</button></div><div class="pidwrap"><svg id="pid" viewBox="0 -60 480 684" role="img" aria-label="연료유 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="lsel" id="lsel3"><button type="button" id="mode3" aria-pressed="false" title="Auto / Manual" style="position:relative;flex:0 0 96px;min-height:28px;border:1.5px solid #33424f;border-radius:999px;background:#eef2f5;color:#33424f;font-weight:700;font-size:10px;letter-spacing:-.3px;padding:0;cursor:pointer;overflow:hidden"><span id="modeKnob" style="position:absolute;top:2px;left:calc(38% + 2px);width:calc(62% - 4px);height:calc(100% - 4px);border-radius:999px;background:#33424f;transition:left .28s ease-out,width .28s ease-out"></span><span style="position:relative;display:flex;align-items:center;height:100%"><span id="modeAuto" style="flex:42;text-align:center;color:#8a97a3">Auto</span><span id="modeMan" style="flex:58;text-align:center;color:#fff">Manual</span></span></button><button type="button" data-k="all" aria-pressed="true" style="--c:#33424f">전체</button><button type="button" data-k="f" aria-pressed="false" style="--c:#a83279">Filling</button><button type="button" data-k="t" aria-pressed="false" style="--c:#d9780f">Transfer</button><button type="button" data-k="p" aria-pressed="false" style="--c:#2b78c5">Purifier</button><button type="button" data-k="s" aria-pressed="false" style="--c:#1f8a4c">Service</button></div><div class="pidwrap"><svg id="pid" viewBox="0 -58 480 622" role="img" aria-label="연료유 P&ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div class="verdict" id="verdict">라인업부터 하세요. 기관 공급 밸브를 열고 Supply Pump와 Circulating Pump를 기동하세요.</div>
       <details><summary>자세히 보기</summary>
-        <p>Supply Pump A/B가 LFO Service Tank에서 기름을 밀어 Filter·Heater를 거치고, Circulating Pump A/B가 Mixing Tank를 거쳐 기관까지 압력을 유지하는 2단 구성입니다. 리턴 기름은 Mixing Tank로 돌아와 다시 순환합니다. LFO Settling Tank는 가열해 물과 슬러지를 가라앉히고 아래쪽 드레인으로 빼냅니다.</p>
+        <p>Supply Pump A/B가 LFO Service Tank에서 기름을 밀어 Filter·Heater를 거치고, Circulating Pump A/B가 Mixing Tank를 거쳐 기관까지 압력을 유지하는 2단 구성입니다. 리턴 기름은 Service Tank로 돌아갑니다. LFO Settling Tank는 가열해 물과 슬러지를 가라앉히고 아래쪽 드레인으로 빼냅니다.</p>
       </details>
     </div>
   </div>
@@ -243,26 +243,26 @@ function draw(){
   /* ===== 위: 이송·청정 라인 ===== */
   g+='<g class="it" data-l="t p f">';
   g+=`<rect x="4" y="6" width="472" height="196" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
-      <text x="14" y="197" font-size="12" font-weight="700">이송·청정 라인</text>`;
+      <text x="14" y="24" font-size="12" font-weight="700">이송·청정 라인</text>`;
   g+='</g>';
   /* 배관 */
-  g+=P('t','M68 156 L68 188 L92 188 L92 120 L131 120 M161 120 L168 120 L168 76 L196 76 L196 92');
-  g+=P('p','M248 120 L264 120 L264 72 L300 72 L300 100 M300 140 L300 196 L470 196 L470 76 L428 76 L428 92');
-  g+=P('p','M212 168 L212 196 L300 196');
-  g+=P('p','M444 156 L444 174 L307 174 A7 7 0 0 0 293 174 L264 174 L264 120');
-  if(V.trans&&V.tpump)g+=W('t',`<path class="flow on" style="stroke-width:6" d="M68 156 L68 188 L92 188 L92 120 L168 120 L168 76 L196 76 L196 92"/>`);
+  g+=P('t','M84 150 L92 150 L92 120 L131 120 M161 120 L168 120 L168 76 L196 76 L196 92');
+  g+=P('p','M310 120 L356 120 L356 76 L428 76 L428 92');
+  g+=P('p','M212 168 L212 186 L264 186 L264 120 L292 120');
+  g+=P('p','M444 156 L444 186 L264 186');
+  if(V.trans&&V.tpump)g+=W('t',`<path class="flow on" style="stroke-width:6" d="M84 150 L92 150 L92 120 L168 120 L168 76 L196 76 L196 92"/>`);
   if(purifying){
     g+='<g class="it" data-l="p">';
-    g+=`<path class="flow on" style="stroke-width:6" d="M264 120 L264 72 L300 72 L300 100 M300 140 L300 196 L470 196 L470 76 L428 76 L428 92"/>`+arrow(350,196,0);
-    if(V.setSuc)g+=`<path class="flow on" style="stroke-width:6" d="M212 168 L212 196 L300 196"/>`;
-    if(V.recirc)g+=`<path class="flow on" style="stroke-width:6" d="M444 156 L444 174 L307 174 A7 7 0 0 0 293 174 L264 174 L264 120"/>`;
+    g+=`<path class="flow on" style="stroke-width:6" d="M310 120 L356 120 L356 76 L428 76 L428 92"/>`+arrow(390,76,0);
+    if(V.setSuc)g+=`<path class="flow on" style="stroke-width:6" d="M212 168 L212 186 L264 186 L264 120 L292 120"/>`;
+    if(V.recirc)g+=`<path class="flow on" style="stroke-width:6" d="M444 156 L444 186 L264 186 L264 120 L292 120"/>`;
     g+='</g>';
   }
   g+=W('t f',tank(16,92,68,64,80,'LFO Storage Tank'));
-  let fl=P('f','M50 -18V92')+P('f','M160 -18V-2H50');
-  if(V.fill)fl+=`<path class="flow on" d="M50 -18V92"/><path class="flow on" d="M160 -18V-2H50"/>`+arrow(50,50,90);
-  for(const [x,n] of [[50,'P'],[160,'S']])fl+=`<g transform="translate(${x} -10)" stroke="#1d2733" stroke-width="1.5" stroke-linejoin="round"><path d="M-18 -8H18V-4H-18Z" fill="#8c9aa6"/><path d="M-10 -23H10V-14H-10Z" fill="#e9c3da"/><path d="M-14 -26V-11M14 -26V-11M0 -23V-30M-6 -30H6M-10 -8V-14M10 -8V-14" fill="none"/></g><text x="${n==='P'?54:168}" y="-46" text-anchor="middle" font-size="10">Bunker Station (${n})</text>`;
-  g+=W('f',fl+`<text x="95" y="-8" text-anchor="middle" font-size="10">Filling Line</text><g class="vlv" data-sw="fill"><rect x="20" y="-44" width="172" height="46" fill="transparent"/><circle cx="174" cy="-12" r="4.5" fill="${V.fill?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`);
+  let fl=P('f','M150 -18V-2H270V-18')+P('f','M210 -2V40H70V92');
+  if(V.fill)fl+=`<path class="flow on" d="M150 -18V-2H210"/><path class="flow on" d="M270 -18V-2H210V40H70V92"/>`+arrow(70,50,90);
+  for(const [x,n] of [[150,'P'],[270,'S']])fl+=`<g transform="translate(${x} -10)" stroke="#1d2733" stroke-width="1.5" stroke-linejoin="round"><path d="M-18 -8H18V-4H-18Z" fill="#8c9aa6"/><path d="M-10 -23H10V-14H-10Z" fill="#e9c3da"/><path d="M-14 -26V-11M14 -26V-11M0 -23V-30M-6 -30H6M-10 -8V-14M10 -8V-14" fill="none"/></g><text x="${n==='P'?154:278}" y="-46" text-anchor="middle" font-size="10">Bunker Station (${n})</text>`;
+  g+=W('f',fl+`<text x="210" y="-8" text-anchor="middle" font-size="10">Filling Line</text><g class="vlv" data-sw="fill"><rect x="20" y="-44" width="172" height="46" fill="transparent"/><circle cx="174" cy="-12" r="4.5" fill="${V.fill?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`);
   g+='<g class="it" data-l="t p">';
   g+=tank(176,92,72,64,setLevel,'LFO Settling Tank');
   g+=`<text x="212" y="86" text-anchor="middle" font-size="10" style="paint-order:stroke;stroke:#f7f5ef;stroke-width:3px">침전·드레인</text>
@@ -275,64 +275,64 @@ function draw(){
   g+='</g>';
   g+=W('p s',tank(392,92,72,64,level,'LFO Service Tank'));
   g+=W('t',valve('trans',102,120,'이송',0,-20,0,16)+pumpSym(146,120,V.tpump,'tpump')+'<text x="146" y="152" text-anchor="middle" font-size="10">Trans Pump</text>');
-  g+=W('p',valve('setSuc',256,196,'세틀링',6,-12,0,16));
-  g+=W('p',valve('recirc',350,174,'재순환',0,-16,0,14));
+  g+=W('p',valve('setSuc',238,186,'세틀링',6,-12,0,16));
+  g+=W('p',valve('recirc',350,186,'재순환',0,-16,0,14));
   /* ===== 아래: 공급 라인 (Supply Pump → Filter·Heater → Circulating Pump → Mixing Tank) ===== */
   g+='<g class="it" data-l="s">';
   g+=`<rect x="4" y="210" width="472" height="398" rx="10" fill="none" stroke="#c9a34a" stroke-width="1.6" stroke-dasharray="6 4"/>
-      <text x="14" y="234" font-size="15" font-weight="700">공급 라인</text>
-      <rect x="116" y="242" width="284" height="282" rx="10" fill="none" stroke="#7a5aa6" stroke-width="1.8" stroke-dasharray="7 4"/>
-      <text x="126" y="262" font-size="13" font-weight="700" fill="#5b4390" style="fill:#5b4390">FO Supply Unit</text>`;
+      <text x="14" y="226" font-size="12" font-weight="700">공급 라인</text>
+      <rect x="96" y="242" width="344" height="202" rx="10" fill="none" stroke="#7a5aa6" stroke-width="1.8" stroke-dasharray="7 4"/>
+      <text x="106" y="262" font-size="13" font-weight="700" fill="#5b4390" style="fill:#5b4390">FO Supply Unit</text>`;
   /* 배관: 흡입 헤더 x132, Supply A/B y300·365, 토출 헤더 x184, Filter·Heater y332, Circulating 흡입 x282, A/B y300·365, 토출 x334, Mixing Tank x342~370 */
-  g+=`<path class="pipe ln" style="stroke:#1f8a4c" d="M112 512 L132 512 L132 290 L143 290 M132 378 L143 378 M173 290 L184 290 L184 378 L173 378 M184 334 L282 334 M282 290 L282 378 M282 290 L293 290 M282 378 L293 378 M323 290 L334 290 L334 378 L323 378 M334 334 L342 334 M370 334 L380 334 L380 324 L404 324 M380 334 L380 432 L404 432"/>`;
-  g+=`<path class="pipe ln" style="stroke:#1f8a4c" d="M430 356 L430 512 L356 512 L356 354 M430 464 L430 512"/>`;
+  g+=`<path class="pipe ln" style="stroke:#1f8a4c" d="M50 308 L50 334 L120 334 L120 284 L137 284 M120 334 L120 384 L137 384 M167 284 L184 284 L184 384 L167 384 M184 334 L292 334 M292 284 L292 384 M292 284 L303 284 M292 384 L303 384 M333 284 L344 284 L344 384 L333 384 M344 334 L366 334 M394 334 L416 334 L416 513 M416 480 L114 480 M416 513 L354 513"/>`;
+  g+=`<path class="pipe ln" style="stroke:#1f8a4c" d="M114 540 L452 540 L452 238 L50 238 L50 252 M317 517 L317 540"/>`;
   /* 흐름 인터록: 구간별로 열린 라인업만 */
   const F=d=>`<path class="flow on" style="stroke-width:6" d="${d}"/>`;
-  if(V.qcv&&supply)g+=F('M112 512 L132 512 L132 378');
-  if(V.qcv&&pumpA)g+=F('M132 378 L132 290 L184 290 L184 334');
-  if(V.qcv&&pumpB)g+=F('M132 378 L184 378 L184 334');
-  if(V.qcv&&supply)g+=F('M184 334 L282 334');
-  if(V.qcv&&supply&&circA)g+=F('M282 334 L282 290 L334 290 L334 334');
-  if(V.qcv&&supply&&circB)g+=F('M282 334 L282 378 L334 378 L334 334');
+  if(V.qcv&&supply)g+=F('M50 308 L50 334 L120 334');
+  if(V.qcv&&pumpA)g+=F('M120 334 L120 284 L184 284 L184 334');
+  if(V.qcv&&pumpB)g+=F('M120 334 L120 384 L184 384 L184 334');
+  if(V.qcv&&supply)g+=F('M184 334 L292 334');
+  if(V.qcv&&supply&&circA)g+=F('M292 334 L292 284 L344 284 L344 334');
+  if(V.qcv&&supply&&circB)g+=F('M292 334 L292 384 L344 384 L344 334');
   if(feeding){
-    g+=F('M334 334 L380 334');
-    if(V.me)g+=F('M380 334 L380 324 L404 324')+arrow(392,324,0);
-    if(V.ge)g+=F('M380 334 L380 432 L404 432')+arrow(392,432,0);
-    if(V.ret)g+=F('M430 512 L356 512 L356 354');
+    g+=F('M344 334 L416 334');
+    if(V.me)g+=F('M416 334 L416 480 L114 480')+arrow(300,480,180);
+    if(V.ge)g+=F('M416 480 L416 513 L354 513')+arrow(392,513,180);
+    if(V.ret)g+=F('M114 540 L452 540 L452 238 L50 238 L50 252 M317 517 L317 540');
   }
   g+='</g>';
-  g+=W('p s',tank(28,456,84,72,level,'LFO Service Tank'));
+  g+=W('p s',tank(16,252,68,56,level,'LFO Service Tank'));
   g+='<g class="it" data-l="s">';
-  g+=pumpSym(158,290,pumpA,'pumpA')+pumpSym(158,378,pumpB,'pumpB');
-  g+=pumpSym(308,290,circA,'circA')+pumpSym(308,378,circB,'circB');
-  g+=`<text x="158" y="318" text-anchor="middle" font-size="9.5">Supply</text><text x="158" y="330" text-anchor="middle" font-size="9.5">Pump A</text>
-      <text x="158" y="406" text-anchor="middle" font-size="9.5">Supply</text><text x="158" y="418" text-anchor="middle" font-size="9.5">Pump B</text>
-      <text x="308" y="318" text-anchor="middle" font-size="9.5">Circulating</text><text x="308" y="330" text-anchor="middle" font-size="9.5">Pump A</text>
-      <text x="308" y="406" text-anchor="middle" font-size="9.5">Circulating</text><text x="308" y="418" text-anchor="middle" font-size="9.5">Pump B</text>
+  g+=pumpSym(152,284,pumpA,'pumpA')+pumpSym(152,384,pumpB,'pumpB');
+  g+=pumpSym(318,284,circA,'circA')+pumpSym(318,384,circB,'circB');
+  g+=`<text x="152" y="312" text-anchor="middle" font-size="9.5">Supply</text><text x="152" y="324" text-anchor="middle" font-size="9.5">Pump No.1</text>
+      <text x="152" y="412" text-anchor="middle" font-size="9.5">Supply</text><text x="152" y="424" text-anchor="middle" font-size="9.5">Pump No.2</text>
+      <text x="318" y="312" text-anchor="middle" font-size="9.5">Circulating</text><text x="318" y="324" text-anchor="middle" font-size="9.5">Pump No.1</text>
+      <text x="318" y="412" text-anchor="middle" font-size="9.5">Circulating</text><text x="318" y="424" text-anchor="middle" font-size="9.5">Pump No.2</text>
       <path d="M198 334H210M204 322L216 346M216 322L204 346" stroke="#1d2733" stroke-width="2" fill="none"/>
       <text x="207" y="362" text-anchor="middle" font-size="10">Filter</text>
       <circle cx="232" cy="274" r="11" fill="#fff" stroke="#1d2733" stroke-width="2"/>
       <text x="232" y="278" text-anchor="middle" font-size="10">FT</text>
       <text x="232" y="256" text-anchor="middle" font-size="9.5">Flow Meter</text>
       <path d="M232 285 L232 320" stroke="#1d2733" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
-      <rect x="342" y="314" width="28" height="40" rx="9" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-      <text x="356" y="300" text-anchor="middle" font-size="9.5">Mixing</text>
-      <text x="356" y="311" text-anchor="middle" font-size="9.5">Tank</text>
-      <rect x="286" y="258" width="64" height="20" rx="4" fill="#fff" stroke="#1d2733" stroke-width="1.8"/>
-      <text x="318" y="271" text-anchor="middle" font-size="8" style="font-size:8px">Viscotherm</text>
-      <path d="M350 278 V314" stroke="#1d2733" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>`;
+      <rect x="366" y="314" width="28" height="40" rx="9" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+      <text x="380" y="300" text-anchor="middle" font-size="9.5">Mixing</text>
+      <text x="380" y="311" text-anchor="middle" font-size="9.5">Tank</text>
+      <rect x="348" y="258" width="64" height="20" rx="4" fill="#fff" stroke="#1d2733" stroke-width="1.8"/>
+      <text x="380" y="271" text-anchor="middle" font-size="8" style="font-size:8px">Viscotherm</text>
+      <path d="M380 278 V314" stroke="#1d2733" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>`;
   g+=`<g class="eq" transform="translate(228.4 322.6) scale(0.6)"><path d="M14 34L10 40H22M62 34L66 40H54" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 6H62V34H14Z" fill="#fdecea" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4H6Q0 8 0 20Q0 32 6 36H14ZM62 4H70Q76 8 76 20Q76 32 70 36H62Z" fill="#e9b9b0" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 6V0H30V6M46 34V40H52V34" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 14H58M18 20H58M18 26H58" fill="none" stroke="#1d2733" stroke-width="1.1" stroke-linejoin="round"/></g>
       <text x="251" y="362" text-anchor="middle" font-size="10">Heater</text>
       <text x="251" y="375" text-anchor="middle" font-size="10">118~130°C</text>`;
-  g+=`<g class="eq" transform="translate(401.0 301.6) scale(0.376)"><path d="M0 92H170V102H0ZM14 92L24 50H150L160 92ZM22 50V24H152V50Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M27 24V9H31V3H38V9H42V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M48 24V9H52V3H59V9H63V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M69 24V9H73V3H80V9H84V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M90 24V9H94V3H101V9H105V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M111 24V9H115V3H122V9H126V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M132 24V9H136V3H143V9H147V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M152 28H160a9 9 0 1 1 0 18H152Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M40 92L48 58H62L70 92M90 92L98 58H112L120 92" fill="none" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/></g>
-      <text x="433" y="353" text-anchor="middle" font-size="11">M/E</text>`;
-  g+=`<g class="eq" transform="translate(400.0 431.8) scale(0.805)"><path d="M0 34H82V40H0Z" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 34V18H10V14H48V18H52V34Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M52 20H58V16H74L80 22V34H52Z" fill="#cfe0ea" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 14V5H18V14M22 14V5H28V14M32 14V5H38V14M42 14V5H48V14" fill="#f6c9a8" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 26H52M63 20V30M68 20V30M73 20V30" fill="none" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
-      <text x="446" y="420" text-anchor="middle" font-size="11">G/E</text>`;
-  g+=`<polygon points="111.6,506 111.6,518 122,512" fill="#fff" stroke="#1d2733" stroke-width="2"/><polygon points="132.4,506 132.4,518 122,512" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="122" y="494" text-anchor="middle" font-size="10">QCV</text>`;
-  g+=valve('me',392,324,'M/E',14,-28);
-  g+=valve('ge',392,432,'G/E',0,28);
-  g+=valve('ret',398,512,'리턴',0,26,24,0);
-  g+=`<text x="398" y="494" text-anchor="middle" font-size="10.5">리턴 → Mixing Tank</text>`;
+  g+=`<g class="eq" transform="translate(40 452) scale(0.9)"><path d="M0 92H170V102H0ZM14 92L24 50H150L160 92ZM22 50V24H152V50Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M27 24V9H31V3H38V9H42V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M48 24V9H52V3H59V9H63V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M69 24V9H73V3H80V9H84V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M90 24V9H94V3H101V9H105V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M111 24V9H115V3H122V9H126V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M132 24V9H136V3H143V9H147V24Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M152 28H160a9 9 0 1 1 0 18H152Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M40 92L48 58H62L70 92M90 92L98 58H112L120 92" fill="none" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/></g>
+      <text x="117" y="490" text-anchor="middle" font-size="11">M/E</text>`;
+  g+=`<g class="eq" transform="translate(280 491) scale(0.9)"><path d="M0 34H82V40H0Z" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 34V18H10V14H48V18H52V34Z" fill="#f6c9a8" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M52 20H58V16H74L80 22V34H52Z" fill="#cfe0ea" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 14V5H18V14M22 14V5H28V14M32 14V5H38V14M42 14V5H48V14" fill="#f6c9a8" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 26H52M63 20V30M68 20V30M73 20V30" fill="none" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
+      <text x="317" y="517" text-anchor="middle" font-size="11">G/E</text>`;
+  g+=`<polygon points="79.6,328 79.6,340 90,334" fill="#fff" stroke="#1d2733" stroke-width="2"/><polygon points="100.4,328 100.4,340 90,334" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="90" y="322" text-anchor="middle" font-size="10">QCV</text>`;
+  g+=valve('me',300,480,'M/E',0,-20);
+  g+=valve('ge',392,513,'G/E',0,-20);
+  g+=valve('ret',240,540,'리턴',0,24,0,-18);
+  g+=``;
   g+='</g>';
   const v=$('verdict');v.classList.toggle('bad',deadhead||!!notice);
   v.textContent=notice?notice:
@@ -362,7 +362,11 @@ function draw(){
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';const started=[];if(V.trans&&pend.tpump){V.tpump=true;delete pend.tpump;started.push('Trans Pump');}if((V.setSuc||V.recirc)&&pend.pur){pur=true;delete pend.pur;started.push('Purifier');}if(started.length)notice='밸브가 열려 '+started.join('·')+'가 기동합니다.';draw();}));
   return {feeding,purifying,trans:V.trans&&V.tpump};
 }
-function pick(k){sel=k===sel?'all':k;document.querySelectorAll('#lsel3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));draw();}
+let autoMode=false;
+const AUTO={all:{},f:{fill:1},t:{trans:1,tpump:1},p:{setSuc:1,pur:1},s:{qcv:1,me:1,ret:1,pumpA:1,circA:1}};
+function applyAuto(k){for(const key in V)V[key]=false;pur=pumpA=pumpB=circA=circB=false;notice='';const a=AUTO[k]||{};for(const key in a){if(key in V)V[key]=true;else if(key==='pur')pur=true;else if(key==='pumpA')pumpA=true;else if(key==='circA')circA=true;}}
+function pick(k){sel=k===sel?'all':k;document.querySelectorAll('#lsel3 button[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));if(autoMode)applyAuto(sel);draw();}
+document.getElementById('mode3').addEventListener('click',()=>{autoMode=!autoMode;const kb=document.getElementById('modeKnob');kb.style.left=autoMode?'2px':'calc(38% + 2px)';kb.style.width=autoMode?'calc(42% - 4px)':'calc(62% - 4px)';document.getElementById('modeAuto').style.color=autoMode?'#fff':'#8a97a3';document.getElementById('modeMan').style.color=autoMode?'#8a97a3':'#fff';document.getElementById('mode3').setAttribute('aria-pressed',autoMode);if(autoMode){applyAuto(sel);draw();}});
 $('lsel3').addEventListener('click',e=>{if(e.target.dataset.k)pick(e.target.dataset.k);});
 setInterval(()=>{const r=draw();if(r.feeding)level=Math.max(5,level-0.15);if(r.purifying&&V.setSuc){level=Math.min(95,level+0.3);setLevel=Math.max(5,setLevel-0.3);}if(r.trans)setLevel=Math.min(95,setLevel+0.3);},500);
 draw();
