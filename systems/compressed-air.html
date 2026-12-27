@@ -263,7 +263,7 @@ const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
   <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
   <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
 
-let pumpA=false,pumpB=false,pumpC=false,notice='';
+let pumpA=false,pumpB=false,pumpC=false,notice=''; const pend={};
 let press=24,safetyOpen=false;
 const V={dis:false,res1:true,res2:true,start:false,ctrl:false,bypass:false,work:false,emg:false};
 function valve(id,x,y,label,dx,dy,short){
@@ -444,12 +444,12 @@ function draw(){
     const id=el.dataset.sw;
     if(id==='pumpA'||id==='pumpB'){
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
-      if(turningOn&&!V.dis){notice='인터록: 토출 밸브가 닫혀 있어 컴프레서가 기동하지 않습니다. 토출 밸브부터 여세요.';draw();return;}
+      if(turningOn&&!V.dis){pend[id]=true;notice='인터록: 토출 밸브가 닫혀 있어 컴프레서가 기동하지 않습니다. 토출 밸브를 열면 눌러 둔 컴프레서가 기동합니다.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
     } else if(id==='pumpC'){pumpC=!pumpC;}
     else V[id]=!V[id];
     notice='';draw();}));
-  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';if(V.dis){const started=[];if(pend.pumpA){pumpA=true;delete pend.pumpA;started.push('Air Compressor A');}if(pend.pumpB){pumpB=true;delete pend.pumpB;started.push('Air Compressor B');}if(started.length)notice='토출 밸브가 열려 '+started.join('·')+'가 기동합니다.';}draw();}));
   return {charging,using,resOpen};
 }
 setInterval(()=>{const r=draw();

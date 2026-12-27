@@ -211,7 +211,7 @@ function pumpSym(x,y,on,id){
     <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
 }
 
-let pumpA=false,pumpB=false,circA=false,circB=false,notice='';
+let pumpA=false,pumpB=false,circA=false,circB=false,notice=''; const pend={};
 let pur=false,level=72,setLevel=55;
 const V={fill:false,trans:false,tpump:false,setSuc:false,recirc:false,qcv:true,me:false,ge:false,ret:true};
 function valve(id,x,y,label,dx,dy,ledDx,ledDy){
@@ -350,16 +350,16 @@ function draw(){
     const id=el.dataset.sw;
     if(id==='pumpA'||id==='pumpB'||id==='circA'||id==='circB'){
       const turningOn=id==='pumpA'?!pumpA:id==='pumpB'?!pumpB:id==='circA'?!circA:!circB;
-      if(turningOn&&!V.qcv){notice='인터록: QCV가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브부터 여세요.';draw();return;}
+      if(turningOn&&!V.qcv){pend[id]=true;notice='인터록: QCV가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브부터 여세요.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA; else if(id==='pumpB')pumpB=!pumpB;
       else if(id==='circA')circA=!circA; else circB=!circB;
-    } else if(id==='tpump'&&!V.tpump&&!V.trans){notice='인터록: 이송 밸브가 닫혀 있어 Trans Pump가 기동하지 않습니다.';draw();return;
+    } else if(id==='tpump'&&!V.tpump&&!V.trans){pend.tpump=true;notice='인터록: 이송 밸브가 닫혀 있어 Trans Pump가 기동하지 않습니다. 밸브를 열면 눌러 둔 펌프가 기동합니다.';draw();return;
     } else if(id==='pur'){
-      if(!pur&&!V.setSuc&&!V.recirc){notice='인터록: Purifier 흡입이 닫혀 있습니다. 세틀링 흡입이나 서비스 재순환을 여세요.';draw();return;}
+      if(!pur&&!V.setSuc&&!V.recirc){pend.pur=true;notice='인터록: Purifier 흡입이 닫혀 있습니다. 세틀링 흡입이나 서비스 재순환을 열면 Purifier가 기동합니다.';draw();return;}
       pur=!pur;
     } else V[id]=!V[id];
     notice='';draw();}));
-  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';const started=[];if(V.trans&&pend.tpump){V.tpump=true;delete pend.tpump;started.push('Trans Pump');}if((V.setSuc||V.recirc)&&pend.pur){pur=true;delete pend.pur;started.push('Purifier');}if(started.length)notice='밸브가 열려 '+started.join('·')+'가 기동합니다.';draw();}));
   return {feeding,purifying,trans:V.trans&&V.tpump};
 }
 function pick(k){sel=k===sel?'all':k;document.querySelectorAll('#lsel3 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sel));draw();}

@@ -208,7 +208,7 @@ $('flowToggle').addEventListener('click',()=>{
   btn.textContent=on?'흐름 애니메이션 켜짐':'흐름 애니메이션 꺼짐';
   document.querySelectorAll('#p1 .flow').forEach(f=>f.classList.toggle('on',on));
 });
-let pumpA=false,pumpB=false,notice='';
+let pumpA=false,pumpB=false,notice=''; const pend={};
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
@@ -234,11 +234,11 @@ function bindSwitches(suctionFn){
     const id=el.dataset.sw;
     if(id==='pumpA'||id==='pumpB'){
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
-      if(turningOn&&!suctionFn()){notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
+      if(turningOn&&!suctionFn()){pend[id]=true;notice='인터록: 흡입 밸브가 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다. 밸브를 열면 눌러 둔 펌프가 기동합니다.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA;else pumpB=!pumpB;
     }else V[id]=!V[id];
     notice='';draw();}));
-  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';if(V.suc){const started=[];if(pend.pumpA){pumpA=true;delete pend.pumpA;started.push('Feed Pump A');}if(pend.pumpB){pumpB=true;delete pend.pumpB;started.push('Feed Pump B');}if(started.length)notice='흡입 밸브가 열려 '+started.join('·')+'가 기동합니다.';}draw();}));
 }
 
 const V={suc:false,feed:false,fo:false,coil:false,blow:false,makeup:false};

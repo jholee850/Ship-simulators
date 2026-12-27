@@ -336,7 +336,7 @@ function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.togg
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
 
 let pumpA=false,pumpA2=false,pumpB=false,pumpB2=false,pump1=false,pump2=false,notice='';
-let autoHT=false,autoLT=false;
+let autoHT=false,autoLT=false; const pend={};
 function arrow(x,y,deg){return `<polygon points="0,-7 13,0 0,7" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function led(x,y,on){return `<circle cx="${x}" cy="${y}" r="6" fill="${on?'#2e9e5b':'#9aa5b1'}" stroke="#1d2733" stroke-width="1.8"/>${on?`<circle cx="${x-2}" cy="${y-2}" r="2" fill="#c9f2d8"/>`:''}`;}
 function valve(id,x,y,label,dx,dy,lx,ly){
@@ -381,11 +381,11 @@ function bindPid(){
     }
     else if(id==='pump1'||id==='pump2'){
       const turningOn=id==='pump1'?!pump1:!pump2;
-      if(turningOn&&!V.sw){notice='Sea Water 밸브를 먼저 여세요.';}
+      if(turningOn&&!V.sw){pend[id]=true;notice='Sea Water 밸브를 먼저 여세요. 밸브를 열면 눌러 둔 펌프가 기동합니다.';}
       else if(id==='pump1')pump1=!pump1; else pump2=!pump2;
     }
     draw();}));
-  document.querySelectorAll('#pidHT .vlv[data-v],#pidLT .vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  document.querySelectorAll('#pidHT .vlv[data-v],#pidLT .vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';if(el.dataset.v==='sw'&&V.sw){let started=false;if(pend.pump1){pump1=true;delete pend.pump1;started=true;}if(pend.pump2){pump2=true;delete pend.pump2;started=true;}if(started)notice='Sea Water 밸브가 열려 Central Cooling Pump가 기동합니다.';}draw();}));
 }
 const pidHT=$('pidHT'),pidLT=$('pidLT');
 

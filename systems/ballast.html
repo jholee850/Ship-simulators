@@ -299,7 +299,7 @@ const $=id=>document.getElementById(id);
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
-let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
+let pumpA=false,pumpB=false,faultA=false,faultB=false,notice=''; const pend={};
 let tanks=[35,50,20,65,40];
 const V={sea:false,over:false,t1:false,t2:false,t3:false,t4:false,t5:false,strip:false};
 let troHigh=false;
@@ -440,11 +440,11 @@ function draw(){
         $('verdict').textContent='고장 상태입니다. Pump Reset을 누르세요.';
         return;}
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
-      if(turningOn&&!suctionOpen){notice='흡입 밸브를 먼저 여세요.';draw();return;}
+      if(turningOn&&!suctionOpen){pend[id]=true;notice='흡입 밸브를 먼저 여세요. 밸브를 열면 눌러 둔 펌프가 기동합니다.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA; else if(id==='pumpB')pumpB=!pumpB;
     } else V[id]=!V[id];
     notice='';draw();}));
-  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';if(V.sea||[1,2,3,4,5].some(i=>V['t'+i])){const started=[];if(pend.pumpA){delete pend.pumpA;if(!pumpA&&!faultA){pumpA=true;started.push('Pump A');}}if(pend.pumpB){delete pend.pumpB;if(!pumpB&&!faultB){pumpB=true;started.push('Pump B');}}if(started.length)notice='밸브가 열려 '+started.join('·')+'가 기동합니다.';}draw();}));
   return {filling,discharging,stripping,openTanks};
 }
 const pid=$('pid');

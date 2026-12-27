@@ -189,7 +189,7 @@ function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.togg
   $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));window.scrollTo(0,0);}
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
 
-let pumpA=false,pumpB=false,notice='';
+let pumpA=false,pumpB=false,notice=''; const pend={};
 function arrow(x,y,deg){return `<polygon points="0,-7 13,0 0,7" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,ledDy){
   const open=V[id],c=open?'#2e9e5b':'#fff';
@@ -206,18 +206,18 @@ function pumpSym(x,y,on,id){
     <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/></g>`;
 }
 function bindPid(){
-  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
+  pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';const started=[];if(V.suction){if(pend.pumpA){pumpA=true;delete pend.pumpA;started.push('Pump A');}if(pend.pumpB){pumpB=true;delete pend.pumpB;started.push('Pump B');}}if(V.transfer&&pend.tpump){V.tpump=true;delete pend.tpump;started.push('Trans Pump');}if((V.settleSuct||V.recirc)&&pend.purifier){purifier=true;delete pend.purifier;started.push('Purifier');}if(started.length)notice='밸브가 열려 '+started.join('·')+'가 기동합니다.';draw();}));
   pid.querySelectorAll('[data-op]').forEach(el=>el.addEventListener('click',()=>act(el.dataset.op)));
 }
 function act(id){
     if(id==='pumpA'||id==='pumpB'){
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
-      if(turningOn&&!V.suction){notice='흡입 밸브를 먼저 여세요.';draw();return;}
+      if(turningOn&&!V.suction){pend[id]=true;notice='흡입 밸브를 먼저 여세요. 밸브를 열면 눌러 둔 펌프가 기동합니다.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA; else pumpB=!pumpB;
     } else if(id==='purifier'){
-      if(!purifier&&!V.settleSuct&&!V.recirc){notice='Purifier 흡입 밸브를 먼저 여세요.';draw();return;}
+      if(!purifier&&!V.settleSuct&&!V.recirc){pend.purifier=true;notice='Purifier 흡입 밸브를 먼저 여세요. 밸브를 열면 Purifier가 기동합니다.';draw();return;}
       purifier=!purifier;
-    } else if(id==='tpump'&&!V.tpump&&!V.transfer){notice='이송 밸브를 먼저 여세요.';draw();return;}
+    } else if(id==='tpump'&&!V.tpump&&!V.transfer){pend.tpump=true;notice='이송 밸브를 먼저 여세요. 밸브를 열면 눌러 둔 Trans Pump가 기동합니다.';draw();return;}
     else V[id]=!V[id];
     notice='';draw();
 }
