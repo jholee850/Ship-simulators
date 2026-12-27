@@ -118,7 +118,7 @@ a{color:var(--blue);font-weight:700}
   </svg></div>
   <p class="note" style="margin-top:10px"><b>발라스트수 양 <span id="balVal">50%</span></b></p>
   <input type="range" id="balSlider" min="0" max="100" value="50" aria-label="발라스트수 양">
-  <p class="note"><b>BWTS</b> = Ballast Water Treatment System = 발라스트수 처리장치. 다른 해역에서 채운 물에는 미생물이 섞여 있어, 그대로 배출하면 그 해역 생태계가 오염됩니다. 그래서 급수 때 BWTS로 소독하고, 배출 때는 남은 소독제를 중화합니다.</p>
+  <p class="note"><b>BWTS</b> = Ballast Water Treatment System = 발라스트수 처리장치. 다른 해역에서 채운 물에는 미생물이 섞여 있어, 그대로 배출하면 그 해역 생태계가 오염됩니다. 그래서 급수 때 BWTS로 소독하고, 배출 때는 남은 소독제를 중화하며, TRO가 기준을 넘으면 배출이 자동 정지합니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 264" role="img" aria-label="발라스트수와 해양 오염">
     <rect x="0" y="120" width="240" height="90" fill="#bfe0f2"/>
     <rect x="240" y="120" width="240" height="90" fill="#cdeeda"/>
@@ -205,20 +205,21 @@ a{color:var(--blue);font-weight:700}
 </div></section>
 
 <section class="page" id="p3">
-  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, 펌프를 돌려 보세요.</p>
+  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 보세요.</p>
 
-  <p class="note">순서: ① 목적지 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다.</p></div>
+  <p class="note">순서: 목적지 밸브 → 흡입 밸브 → 펌프 기동</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 118 480 244" role="img" aria-label="발라스트 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 118 480 286" role="img" aria-label="발라스트 P&ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div style="display:flex;gap:8px;margin-top:8px">
         <button id="tripA" style="flex:1">1번 고장</button>
         <button id="tripB" style="flex:1">2번 고장</button>
         <button id="resetBtn" style="flex:1">Pump Reset</button>
       </div>
-      <div class="verdict" id="verdict">라인업부터 하세요. 적재는 씨체스트 흡입 + 탱크 밸브, 배출은 탱크 흡입 + 선외 밸브다.</div>
+      <button id="troBtn" style="margin-top:8px">TRO 초과 상황: 꺼짐 (0.05 mg/L)</button>
+      <div class="verdict" id="verdict">라인업부터 하세요.</div>
       <details><summary>자세히 보기</summary>
-        <p>실무에서는 밸브를 원격(유압/전동)으로 열고, 펌프는 압력과 전류를 보며 기동합니다. 운전 펌프가 고장 나면 다른 펌프를 수동으로 기동합니다.</p>
+        <p>밸브는 HPU로 원격 구동합니다. 배출 TRO가 0.1 mg/L를 넘으면 자동 정지합니다.</p>
       </details>
     </div>
   </div>
@@ -287,6 +288,8 @@ a{color:var(--blue);font-weight:700}
     <tr><td><b>HGU</b></td><td>Hypochlorite Generation Unit</td><td>차아염소산 생성 장치</td></tr>
     <tr><td><b>TRO</b></td><td>Total Residual Oxidant</td><td>잔류 산화제 총량</td></tr>
     <tr><td><b>IMO</b></td><td>International Maritime Organization</td><td>국제해사기구</td></tr>
+    <tr><td><b>HPU</b></td><td>Hydraulic Power Unit</td><td>유압 동력 장치, 원격 밸브 구동용</td></tr>
+    <tr><td><b>LT</b></td><td>Level Transmitter</td><td>수위 전송기, 탱크 수위 계측</td></tr>
     <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
   </table>
 </div></section>
@@ -298,14 +301,15 @@ function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.togg
 $('tabs').addEventListener('click',e=>{if(e.target.dataset.p)show(e.target.dataset.p);});
 let pumpA=false,pumpB=false,faultA=false,faultB=false,notice='';
 let tanks=[35,50,20,65,40];
-const V={sea:false,over:false,t1:false,t2:false,t3:false,t4:false,t5:false};
+const V={sea:false,over:false,t1:false,t2:false,t3:false,t4:false,t5:false,strip:false};
+let troHigh=false;
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
-  const open=V[id],c=open?'#2e9e5b':'#d1493a';
+  const open=V[id],c=open?'#2e9e5b':'#fff';
   return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/><circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
-    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
+    <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}</text></g>`;
 }
 function pumpSym(x,y,name,on,fault,id){
   if(fault)return `<circle cx="${x}" cy="${y}" r="15" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
@@ -322,12 +326,15 @@ function draw(){
   const running=pumpA||pumpB;
   const openTanks=[1,2,3,4,5].filter(i=>V['t'+i]);
   const filling=running&&V.sea&&openTanks.length&&!V.over;
-  const discharging=running&&!V.sea&&V.over&&openTanks.length;
-  const deadhead=running&&!filling&&!discharging;
+  const dischargeTry=running&&!V.sea&&V.over&&openTanks.length;
+  const discharging=dischargeTry&&!troHigh;
+  const stripping=running&&V.strip&&openTanks.length&&!filling&&!dischargeTry&&!troHigh;
+  const troBlock=troHigh&&(dischargeTry||(running&&V.strip&&openTanks.length));
+  const deadhead=running&&!filling&&!discharging&&!stripping;
   let g='';
   /* 선체 외판 바운더리: 오른쪽 선외 배출 */
   g+=`<line x1="452" y1="146" x2="452" y2="330" stroke="#33424f" stroke-width="2.6" stroke-dasharray="12 7"/>
-      <text x="448" y="138" text-anchor="end" class="m">선체 외판 Hull Shell</text>
+      <text x="448" y="138" text-anchor="end" class="m">Hull Shell</text>
       <text x="456" y="138" class="m">선외</text>`;
   /* 배관 */
   const seaLine='M20 300 L150 300 L150 190';
@@ -349,10 +356,22 @@ function draw(){
   });
   if(filling)g+=arrow(150,240,270)+arrow(230,190,0);
   if(discharging)g+=arrow(440,190,0);
+  /* Stripping 라인: 탱크 바닥 잔수 -> Eductor -> 선외 배출측 */
+  const stripPath='M268 334 L268 366 L448 366 L448 190';
+  g+=`<path d="${stripPath}" fill="none" stroke="#e07a1f" stroke-width="4" stroke-linejoin="round"/>`;
+  tx.forEach((x,i)=>{if(i===0)return;g+=`<path d="M${x+16} 334 L${x+16} 366" fill="none" stroke="#e07a1f" stroke-width="4"/>`;});
+  if(stripping){const sx0=Math.min(...openTanks.map(i=>tx[i-1]+16));
+    g+=`<path class="flow on" style="stroke:#e07a1f" d="M${sx0} 366 L448 366 L448 190"/>`;
+    openTanks.forEach(i=>{g+=`<path class="flow on" style="stroke:#e07a1f" d="M${tx[i-1]+16} 334 L${tx[i-1]+16} 366"/>`;});
+    g+=arrow(448,300,270);}
+  g+=`<path d="M396 358 L410 363 L410 369 L396 374 Z M410 363 L424 358 L424 374 L410 369 Z" fill="#fff" stroke="#1d2733" stroke-width="1.8"/>`;
+  g+=valve('strip',438,366,'',0,0,true);
+  g+=`<text x="228" y="390" font-size="10.5">Stripping Eductor</text>
+      `;
   /* 씨체스트 */
   g+=`<rect x="58" y="282" width="56" height="36" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
       <path d="M58 282 L114 318 M114 282 L58 318" stroke="#8d99a6" stroke-width="1.6"/>
-      <text x="96" y="338" text-anchor="middle" font-size="11">씨체스트 Sea Chest</text>
+      <text x="96" y="338" text-anchor="middle" font-size="11">Sea Chest</text>
       <path d="M14 326 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#2f7fe0" stroke-width="2.4"/>
       <text x="20" y="348" text-anchor="middle">바다</text>`;
   /* 펌프 A/B */
@@ -377,11 +396,35 @@ function draw(){
         <rect x="${x-17}" y="${ty}" width="34" height="${331-ty}" fill="#4f9fd8"/>
         <text x="${x}" y="352" text-anchor="middle" font-size="10">${Math.round(lv)}%</text>`;
   });
+  /* LT 수위 계측 + 원격 밸브 액추에이터 */
+  tx.forEach((x,i)=>{
+    g+=`<rect x="${x+13}" y="215" width="8" height="14" fill="#f6c453" stroke="#1d2733" stroke-width="1.6"/>
+        <line x1="${x+10}" y1="222" x2="${x+13}" y2="222" stroke="#1d2733" stroke-width="1.6"/>
+        <circle cx="${x+14}" cy="278" r="9" fill="#fff" stroke="#1d2733" stroke-width="1.8"/>
+        <text x="${x+14}" y="281" text-anchor="middle" font-size="7.5">LT</text>
+        <line x1="${x+14}" y1="287" x2="${x+14}" y2="292" stroke="#1d2733" stroke-width="1.4" stroke-dasharray="3 2"/>`;});
+  /* HPU 원격 밸브 구동 */
+  g+=`<rect x="10" y="122" width="106" height="38" rx="6" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+      <text x="63" y="141" text-anchor="middle" font-size="11">HPU</text>
+      <text x="63" y="155" text-anchor="middle" font-size="9">원격 밸브 구동</text>
+      <path d="M24 160 L24 265 L128 265" fill="none" stroke="#b8860b" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="30" y="200" font-size="9.5">유압 라인</text>`;
+  /* TSU TRO 계측 + 배출 정지 인터록 */
+  g+=`<rect x="236" y="146" width="112" height="36" rx="6" fill="${troHigh?'#fdecea':'#e8f4ec'}" stroke="${troHigh?'#d1493a':'#1d2733'}" stroke-width="2"/>
+      <text x="292" y="156" text-anchor="middle" font-size="10.5">TSU · TRO 측정</text>
+      <text x="292" y="172" text-anchor="middle" font-size="10" ${troHigh?'fill="#d1493a"':''}>${troHigh?'0.18':'0.05'} / 0.1 mg/L</text>
+      
+      <line x1="312" y1="182" x2="312" y2="190" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <rect x="426" y="162" width="12" height="12" fill="#f6c453" stroke="#1d2733" stroke-width="1.6"/>
+      <path d="M348 163 L432 163" fill="none" stroke="#d1493a" stroke-width="${troHigh?3:2}" stroke-dasharray="6 4"/>
+      <text x="398" y="176" text-anchor="middle" font-size="9.5" fill="#d1493a">인터록</text>`;
   const v=$('verdict');v.classList.toggle('bad',deadhead||!!notice);
-  v.textContent=notice?notice:!running?'라인업부터 하세요. 적재는 씨체스트 흡입 + 탱크 밸브, 배출은 탱크 밸브 + 선외 배출입니다.'
-    :deadhead?'펌프는 도는데 갈 곳이 없습니다. 흡입과 목적지 밸브를 확인하세요 — 무유량 운전입니다.'
-    :filling?'적재 중. 바닷물이 No.'+openTanks.join(', No.')+' 탱크로 들어갑니다.'
-    :'배출 중. No.'+openTanks.join(', No.')+' 탱크 물이 선외로 나갑니다. (실무에서는 ANU 중화·TSU TRO 확인 후 배출합니다)';
+  v.textContent=notice?notice:troBlock?'TRO 초과 — 배출 자동 정지입니다.'
+    :!running?'라인업부터 하세요.'
+    :stripping?'Stripping 중입니다. No.'+openTanks.join(', No.')
+    :deadhead?'무유량 운전입니다. 밸브를 확인하세요.'
+    :filling?'적재 중입니다. No.'+openTanks.join(', No.')
+    :'배출 중입니다. No.'+openTanks.join(', No.');
   /* 밸브 스위치: 상단 동일 크기 나열 / 펌프 스위치: 펌프 옆 작게 */
   const sw=(id,x,y,w,label,on)=>`<g class="vlv" data-sw="${id}">
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
@@ -394,15 +437,15 @@ function draw(){
     if(id==='pumpA'||id==='pumpB'){
       if((id==='pumpA'&&faultA)||(id==='pumpB'&&faultB)){draw();
         $('verdict').classList.add('bad');
-        $('verdict').textContent='고장 상태입니다. 리셋을 눌러야 다시 기동할 수 있습니다.';
+        $('verdict').textContent='고장 상태입니다. Pump Reset을 누르세요.';
         return;}
       const turningOn=id==='pumpA'?!pumpA:!pumpB;
-      if(turningOn&&!suctionOpen){notice='인터록: 흡입 밸브가 모두 닫혀 있어 펌프가 기동하지 않습니다. 흡입 밸브 리미트 스위치가 열림을 확인해야 합니다.';draw();return;}
+      if(turningOn&&!suctionOpen){notice='흡입 밸브를 먼저 여세요.';draw();return;}
       if(id==='pumpA')pumpA=!pumpA; else if(id==='pumpB')pumpB=!pumpB;
     } else V[id]=!V[id];
     notice='';draw();}));
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
-  return {filling,discharging,openTanks};
+  return {filling,discharging,stripping,openTanks};
 }
 const pid=$('pid');
 function trip(which){
@@ -416,10 +459,16 @@ function trip(which){
   draw();}
 $('tripA').addEventListener('click',()=>trip('A'));
 $('tripB').addEventListener('click',()=>trip('B'));
-$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='고장이 리셋됐습니다. 운전 중인 펌프는 그대로 돕니다.';draw();});
+$('resetBtn').addEventListener('click',()=>{faultA=faultB=false;notice='리셋됐습니다.';draw();});
+$('troBtn').addEventListener('click',()=>{troHigh=!troHigh;
+  if(troHigh){V.over=false;V.strip=false;notice='TRO 초과 — 배출 자동 정지입니다.';}
+  else notice='TRO 정상입니다. 다시 라인업하세요.';
+  $('troBtn').textContent='TRO 초과 상황: '+(troHigh?'켜짐 (0.18 mg/L)':'꺼짐 (0.05 mg/L)');
+  $('troBtn').classList.toggle('on',troHigh);draw();});
 setInterval(()=>{const r=draw();
   r.openTanks.forEach(i=>{if(r.filling)tanks[i-1]=Math.min(100,tanks[i-1]+0.8);
-    if(r.discharging)tanks[i-1]=Math.max(2,tanks[i-1]-0.8);});
+    if(r.discharging)tanks[i-1]=Math.max(2,tanks[i-1]-0.8);
+    if(r.stripping)tanks[i-1]=Math.max(0,tanks[i-1]-0.4);});
 },500);
 draw();
 let p1Flow=true;

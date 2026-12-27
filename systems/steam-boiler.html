@@ -66,7 +66,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <p class="lead">배에서 열이 필요한 곳은 많습니다. 그 열을 한곳에서 만들어 파이프로 나르는 것이 스팀입니다.</p>
   <div class="bigchain">공급: 스팀 → <span class="hl">연료·탱크·청정기 가열</span></div>
   <div class="bigchain">회수: 응축수 → Feed Pump → <span class="hl">보일러</span></div>
-  <p class="note">연료유는 데워야 흐르고, 탱크는 데워야 굳지 않으며, 청수 온수와 주방·난방에도 열이 필요합니다. <b>7K</b>는 7kg/cm²급 스팀이라는 뜻입니다. 식은 응축수는 버리지 않고 회수해 다시 씁니다.</p>
+  <p class="note">연료유는 데워야 흐르고, 탱크는 데워야 굳지 않으며, 청수 온수와 주방·난방에도 열이 필요합니다. <b>7K</b>는 7kg/cm²급 스팀이라는 뜻입니다. 식은 응축수는 Steam Trap을 거쳐 회수해 다시 쓰고, 농축된 보일러수는 Blowdown으로 빼냅니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 195" role="img" aria-label="스팀 전체 흐름: 보일러에서 소비자로, 응축수는 Feed Pump로 보일러에 복귀">
     <text x="14" y="28" font-size="17" font-weight="700">스팀은 돌고 돕니다</text>
     <path d="M70 160 L70 96 Q70 68 120 68 Q170 68 170 96 L170 160 Z" fill="#f2d7c9" stroke="#1d2733" stroke-width="2.4"/>
@@ -157,12 +157,12 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 
 <section class="page" id="p3">
   <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, Feed Pump를 돌려 보세요.</p>
-  <p class="note">순서: ① 급수 밸브 열기 ② 흡입 밸브 열기 ③ Feed Pump 기동. 스팀 소비자 밸브를 열면 보일러 수위가 서서히 내려갑니다.</p></div>
+  <p class="note">순서: ① 흡입·급수 밸브 열기 ② Feed Pump 기동 ③ 소비자 밸브 열기. 급수 라인업이 안 되면 소비자 쪽 스팀 흐름도 표시되지 않습니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="8 60 466 302" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 540" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div class="verdict" id="verdict"></div>
-      <details><summary>자세히 보기</summary><p>급수 조절 밸브는 공압 구동이 흔해 7 bar Control Air와 연결됩니다. 피드 체크 밸브가 보일러 압력의 역류를 막습니다.</p><p>게이지 글라스는 2개 이상이며 하나는 직독식입니다. LT 지시와 다르면 게이지 글라스를 믿고 확인합니다.</p></details>
+      <details><summary>자세히 보기</summary><p>급수 조절 밸브는 공압 구동이 흔해 7 bar Control Air와 연결됩니다. 피드 체크 밸브가 보일러 압력의 역류를 막습니다.</p><p>게이지 글라스는 2개 이상이며 하나는 직독식입니다. 수위는 게이지 글라스로 직접 확인합니다.</p><p>수위가 저저(LALL)까지 내려가면 버너가 트립합니다. 보일러 상부 Safety Valve는 과압 시 스프링을 밀어 열고 분출합니다. 응축수 리턴의 Steam Trap은 응축수만 통과시켜 Cascade Tank로 돌려보냅니다.</p><p>Economizer 스팀도 같은 7K 메인에 합류합니다. 부족분은 Make-up 증류수로 Cascade Tank 상부에 보충하고, 케미컬은 급수 라인에 투입합니다. Blowdown 밸브를 열면 농축된 보일러수가 글로브 밸브와 체크 밸브를 거쳐 선외(Overboard)로 배출됩니다. 글로브 밸브로 배출량을 조절하고, 체크 밸브가 바닷물의 역류를 막는 더블 밸브 구성입니다. ④ 수질 관리에서 본 것처럼 염분·알칼리도를 맞추는 조절 수단이며, 수위가 내려가므로 짧게 열고 닫으세요.</p></details>
     </div>
   </div>
 </section>
@@ -192,7 +192,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 
 <section class="page" id="p6"><div class="card">
   <p class="lead">이 시스템에서 새로 나온 약자</p>
-  <table><tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr><tr><td><b>LAL</b></td><td>Level Alarm Low</td><td>수위 저 알람</td></tr><tr><td><b>LALL</b></td><td>Level Alarm Low Low</td><td>수위 저저 알람, 버너 트립</td></tr><tr><td><b>LT</b></td><td>Level Transmitter</td><td>수위 전송기</td></tr><tr><td><b>PT</b></td><td>Pressure Transmitter</td><td>압력 전송기</td></tr><tr><td><b>EGE</b></td><td>Exhaust Gas Economizer</td><td>배기가스 이코노마이저, 폐열로 스팀 생산</td></tr><tr><td><b>FO</b></td><td>Fuel Oil</td><td>연료유, 스팀 가열 소비자</td></tr><tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr></table>
+  <table><tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr><tr><td><b>LAL</b></td><td>Level Alarm Low</td><td>수위 저 알람</td></tr><tr><td><b>LALL</b></td><td>Level Alarm Low Low</td><td>수위 저저 알람, 버너 트립</td></tr><tr><td><b>PT</b></td><td>Pressure Transmitter</td><td>압력 전송기</td></tr><tr><td><b>EGE</b></td><td>Exhaust Gas Economizer</td><td>배기가스 이코노마이저, 폐열로 스팀 생산</td></tr><tr><td><b>FO</b></td><td>Fuel Oil</td><td>연료유, 스팀 가열 소비자</td></tr><tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr></table>
 </div></section>
 
 </main>
@@ -222,7 +222,7 @@ function pumpSym(x,y,on,id,label){
     <circle cx="${x}" cy="${y}" r="15" class="sym"/>
     <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
     <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
-    <text x="${x-64}" y="${y+4}" text-anchor="end" font-size="10.5" style="font-size:10.5px">${label}</text></g>`;
+    <text x="${x-2}" y="${y+28}" text-anchor="middle" font-size="9.5" style="font-size:9.5px">${label}</text></g>`;
 }
 function sw(id,x,y,w,label,on){return `<g class="vlv" data-sw="${id}">
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
@@ -241,67 +241,160 @@ function bindSwitches(suctionFn){
   pid.querySelectorAll('.vlv[data-v]').forEach(el=>el.addEventListener('click',()=>{V[el.dataset.v]=!V[el.dataset.v];notice='';draw();}));
 }
 
-const V={suc:false,feed:false,fo:false,coil:false};
+const V={suc:false,feed:false,fo:false,coil:false,blow:false,makeup:false};
 let drum=55,steamP=7.0;
 function draw(){
   const running=pumpA||pumpB;
   const feeding=running&&V.suc&&V.feed;
   const deadhead=running&&!feeding;
   const consumers=['fo','coil'].filter(k=>V[k]);
+  const steamOK=feeding&&drum>18;
+  const eff=steamOK?consumers:[];
+  const BLUE='#2b78c5',RED='#c0392b',PUR='#7a5ea8',BRN='#8a6d3b',GRN='#1f8a4c';
+  const S=(d,c,on,w)=>`<path class="pipe" style="stroke:${c};stroke-width:${w||4}" d="${d}"/>`+(on?`<path class="flow on" style="stroke:${c};stroke-width:${w||4}px" d="${d}"/>`:'');
   let g='';
-  /* 급수 라인 */
-  g+=`<path class="pipe" d="M84 300 L150 300 L150 190"/><path class="flow ${feeding?'on':''}" d="M84 300 L150 300 L150 190"/>`;
-  g+=`<path class="pipe" d="M212 190 L330 190 L330 240"/><path class="flow ${feeding?'on':''}" d="M212 190 L330 190 L330 240"/>`;
-  if(feeding)g+=arrow(150,240,270)+arrow(270,190,0);
-  /* 캐스케이드 탱크 */
-  g+=`<rect x="26" y="268" width="92" height="64" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
-      <rect x="28" y="286" width="88" height="44" fill="#7a5ea8" opacity="0.55"/>
-      <path d="M34 268 L34 252 L110 252 L110 268" fill="none" stroke="#1d2733" stroke-width="2"/>
-      <text x="72" y="312" text-anchor="middle" font-size="10.5">70~90°C</text>
-      <text x="72" y="350" text-anchor="middle" font-size="10.5">Cascade Tank</text>`;
-  /* 펌프 */
-  g+=`<path class="pipe" d="M150 166 L150 214 M150 166 L157 166 M150 214 L157 214 M201 166 L212 166 L212 190 M201 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,pumpA,'pumpA','Feed Pump A')+pumpSym(179,214,pumpB,'pumpB','Feed Pump B');
-  g+=valve('suc',132,300,'흡입',14,30);
-  g+=`<rect x="120" y="258" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
-      <text x="104" y="244" text-anchor="middle" font-size="9.5">Limit Switch</text>
-      <line x1="132" y1="272" x2="132" y2="288" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  g+=valve('feed',268,190,'급수 조절 밸브',0,-22);
+  /* Economizer 합류 + 스팀 메인 */
+  g+=S('M16 52 H458',RED,steamOK&&eff.length>0);
+  g+=`<text x="16" y="40" font-size="10.5">Economizer에서</text>`;
+  if(steamOK&&eff.length)g+=arrow(120,52,0)+arrow(400,52,0);
+  /* 보일러 출구 라이저 */
+  g+=S('M356 178 V52',RED,steamOK&&eff.length>0);
+  
+  /* PT 버블 */
+  g+=`<line x1="356" y1="150" x2="365" y2="150" stroke="#33424f" stroke-width="2"/>
+      <circle cx="380" cy="150" r="15" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="380" y="147" text-anchor="middle" font-size="10.5">PT</text>
+      <text x="380" y="160" text-anchor="middle" font-size="8.5" style="font-size:8.5px">${steamP.toFixed(1)} bar</text>`;
+  /* Safety Valve */
+  g+=S('M320 192 V100',RED,false,3.4)+S('M320 100 H262',RED,false,3.4);
+  g+=`<polygon points="314,89.6 326,89.6 320,100" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon points="314,110.4 326,110.4 320,100" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M320 89.6 L313 82 L327 75 L313 68 L320 61" fill="none" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon points="278,92 260,100 278,108" fill="#c0392b"/>
+      <text x="252" y="94" text-anchor="end" font-size="10.5">Safety Valve</text>
+      <text x="252" y="112" text-anchor="end" font-size="9.5">설정 7.7 bar, 과압 시 분출</text>`;
+  /* 소비자 가지 + 목적지 */
+  g+=S('M414 52 V96',RED,eff.includes('fo'),3.4);
+  g+=S('M458 52 V164',RED,eff.includes('coil'),3.4);
+  if(eff.includes('fo'))g+=arrow(414,88,90);
+  if(eff.includes('coil'))g+=arrow(458,130,90);
+  g+=valve('fo',414,74,'',0,0,true);
+  g+=valve('coil',458,144,'',0,0,true);
+  g+=`<rect x="396" y="96" width="60" height="32" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+      <text x="426" y="116" text-anchor="middle" font-size="10">FO Heater</text>
+      <rect x="412" y="164" width="56" height="36" fill="#fff3d6" stroke="#1d2733" stroke-width="2"/>
+      <text x="440" y="178" text-anchor="middle" font-size="9.5">탱크</text><text x="440" y="194" text-anchor="middle" font-size="9.5">히팅코일</text>`;
+  /* 응축수 리턴: 소비자 -> Steam Trap -> Cascade Tank 상부 */
+  g+=S('M430 128 V144 H451 A7 7 0 0 1 465 144 H472',PUR,eff.includes('fo'),3.2);
+  g+=S('M440 200 V212 H472',PUR,eff.includes('coil'),3.2);
+  g+=S('M472 144 V212',PUR,eff.includes('fo'),3.2);
+  g+=S('M472 212 V392 H64 V400',PUR,eff.length>0,3.2);
+  if(eff.length)g+=arrow(330,392,180);
+  g+=`<path d="M220 392 H240" stroke="#f7f5ef" stroke-width="7"/>
+      <path d="M220 392 Q230 382 240 392" fill="none" stroke="#7a5ea8" stroke-width="3.2"/>
+      <path d="M326 392 H346" stroke="#f7f5ef" stroke-width="7"/>
+      <path d="M326 392 Q336 382 346 392" fill="none" stroke="#7a5ea8" stroke-width="3.2"/>
+      <rect x="238" y="381" width="28" height="22" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <circle cx="252" cy="392" r="6" fill="#7a5ea8"/>
+      <text x="290" y="420" text-anchor="middle" font-size="10.5">Steam Trap</text>
+      <text x="150" y="384" text-anchor="middle" font-size="10.5">Condensate Return</text>`;
+  /* Make-up 증류수 -> Cascade Tank 상부 */
+  g+=S('M16 336 H36 V400',BLUE,V.makeup,3.2);
+  if(V.makeup)g+=arrow(36,390,90);
+  g+=valve('makeup',36,368,'',0,0,true);
+  g+=`<text x="16" y="326" font-size="10.5">Make-up 증류수</text>`;
+  /* 케미컬 투입 */
+  g+=`<rect x="124" y="338" width="42" height="30" fill="#e6f2e8" stroke="#1d2733" stroke-width="2"/>
+      <text x="145" y="357" text-anchor="middle" font-size="9.5">케미컬</text>`;
+  g+=S('M166 353 H230',GRN,feeding,2.6);
+  if(feeding)g+=arrow(222,353,0);
+  g+=`<text x="198" y="344" text-anchor="middle" font-size="9.5">투입</text>`;
+  /* Cascade Tank */
+  g+=`<rect x="16" y="400" width="92" height="72" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <rect x="18" y="424" width="88" height="46" fill="#7a5ea8" opacity="0.55"/>
+      <text x="50" y="442" text-anchor="middle" font-size="10.5">70~90°C</text>
+      <text x="50" y="462" text-anchor="middle" font-size="10.5">Cascade Tank</text>`;
+  /* 흡입: 탱크 하부 -> 흡입 밸브 -> 헤더 -> 펌프 */
+  g+=S('M84 472 V488 H164',BLUE,feeding);
+  g+=S('M164 488 V412 H183',BLUE,feeding&&pumpA);
+  g+=S('M164 412 V460 H183',BLUE,feeding&&pumpB);
+  g+=S('M164 460 V488',BLUE,false);
+  g+=valve('suc',124,488,'흡입',0,32);
+  g+=`<rect x="112" y="448" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
+      <text x="124" y="440" text-anchor="middle" font-size="9.5">Limit Switch</text>
+      <line x1="124" y1="462" x2="124" y2="478" stroke="#1d2733" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  /* 펌프 + 토출 헤더 -> 급수 라인 -> 보일러 */
+  g+=pumpSym(198,412,pumpA,'pumpA','Feed Pump A')+pumpSym(198,460,pumpB,'pumpB','Feed Pump B');
+  g+=S('M213 412 H230',BLUE,feeding&&pumpA);
+  g+=S('M213 460 H230',BLUE,feeding&&pumpB);
+  g+=S('M230 460 V412',BLUE,feeding&&pumpB);
+  g+=S('M230 412 V210 H304',BLUE,feeding);
+  if(feeding)g+=arrow(230,340,270)+arrow(238,210,0);
+  g+=valve('feed',246,210,'급수 조절',12,22,true);
+  /* 체크 밸브: 보타이 두 삼각형 중 흐름 방향(오른쪽) 삼각형만 채움 (Compressed Air chk와 동일) */
+  g+=`<polygon data-sm="1" points="267.6,204 267.6,216 278,210" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon data-sm="1" points="288.4,204 288.4,216 278,210" fill="#1d2733" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="278" y="192" text-anchor="middle" font-size="8.5" style="font-size:8.5px">체크 밸브</text>`;
+  /* 급수 조절 밸브 구동부 + Control Air */
+  g+=`<path d="M233 198 A13 13 0 0 1 259 198 Z" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <line x1="246" y1="198" x2="246" y2="204" stroke="#1d2733" stroke-width="2.2"/>
+      <path d="M72 192 H233" fill="none" stroke="#1f8a4c" stroke-width="2.2"/>
+      <polygon points="222,186 236,192 222,198" fill="#1f8a4c"/>
+      <text x="96" y="182" text-anchor="middle" font-size="10">Control Air 7 bar</text>
+`;
+  /* 게이지 글라스 */
+  const ly=Math.max(218,366-drum*1.5);
+  g+=`<rect x="292" y="214" width="8" height="116" fill="#fff" stroke="#1d2733" stroke-width="1.8"/>
+      <rect x="293" y="${ly}" width="6" height="${330-ly}" fill="#4f9fd8"/>
+      <line x1="300" y1="222" x2="306" y2="222" stroke="#1d2733" stroke-width="2.4"/>
+      <line x1="300" y1="322" x2="306" y2="322" stroke="#1d2733" stroke-width="2.4"/>
+      <text x="286" y="258" text-anchor="end" font-size="9.5">게이지</text>
+      <text x="286" y="276" text-anchor="end" font-size="9.5">글라스</text>`;
   /* 보일러 드럼 */
-  const ly=332-drum/100*150;
-  g+=`<path d="M330 332 L330 210 Q330 168 382 168 Q434 168 434 210 L434 332 Z" fill="#fff" stroke="#1d2733" stroke-width="2.6"/>
-      <clipPath id="dc"><path d="M333 329 L333 212 Q333 171 382 171 Q431 171 431 212 L431 329 Z"/></clipPath>
-      <rect x="333" y="${ly}" width="98" height="${330-ly}" fill="#4f9fd8" clip-path="url(#dc)"/>
-      <line x1="330" y1="252" x2="434" y2="252" stroke="#e07a1f" stroke-width="2.4" stroke-dasharray="6 4"/>
-      <text x="382" y="196" text-anchor="middle" font-size="12">Aux. Boiler</text>
-      <text x="382" y="350" text-anchor="middle" font-size="11">Level ${Math.round(drum)}% · ${steamP.toFixed(1)} bar</text>`;
-  if(drum>18)g+=`<path d="M382 330 Q364 312 376 296 Q382 308 388 296 Q400 312 382 330Z" fill="#e07a1f"/>`;
-  else g+=`<text x="382" y="318" text-anchor="middle" font-size="11" fill="#d1493a">버너 트립</text>`;
-  /* 스팀 메인 + 소비자 */
-  g+=`<path d="M382 168 L382 120 L466 120" fill="none" stroke="#c0392b" stroke-width="4"/>
-      <path class="flow ${consumers.length?'on':''}" style="stroke:#c0392b" d="M382 168 L382 120 L466 120"/>
-      <text x="348" y="104" text-anchor="middle" font-size="11">7K Steam Service</text>`;
-  g+=`<path d="M452 120 L452 84 M452 120 L452 156" fill="none" stroke="#c0392b" stroke-width="3.4"/>`;
-  g+=valve('fo',452,96,'FO 히터',-58,-20,true);
-  g+=valve('coil',452,144,'탱크 히팅코일',-54,-14,true);
-  /* 응축수 리턴: 소비자 -> Cascade Tank (① 회수 흐름) */
-  g+=`<path d="M466 156 L466 340 L72 340 L72 332" fill="none" stroke="#7a5ea8" stroke-width="3.2"/>
-      <path class="flow ${consumers.length?'on':''}" style="stroke:#7a5ea8" d="M466 156 L466 340 L72 340 L72 332"/>
-      <text x="255" y="328" text-anchor="middle" font-size="11">Condensate Return</text>`;
-  if(consumers.length)g+=arrow(255,340,180);
+  g+=`<path d="M304 366 L304 214 Q304 176 356 176 Q408 176 408 214 L408 366 Z" fill="#fff" stroke="#1d2733" stroke-width="2.6"/>
+      <clipPath id="dc"><path d="M307 363 L307 216 Q307 179 356 179 Q405 179 405 216 L405 363 Z"/></clipPath>
+      <rect x="307" y="${ly}" width="98" height="${364-ly}" fill="#4f9fd8" clip-path="url(#dc)"/>
+      <line x1="304" y1="330" x2="408" y2="330" stroke="#e07a1f" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <text x="356" y="222" text-anchor="middle" font-size="12">Aux. Boiler</text>
+      <text x="356" y="244" text-anchor="middle" font-size="11">Level ${Math.round(drum)}%</text>
+      <text x="356" y="262" text-anchor="middle" font-size="11">${steamP.toFixed(1)} bar</text>`;
+  /* 버너: 보일러 왼쪽 하부 버너 박스 위치에 불꽃 */
+  if(drum>18)g+=`<path d="M297 350 Q288 340 294 332 Q297 338 300 332 Q306 340 297 350Z" fill="#e07a1f"/>`;
+  else g+=`<text x="356" y="352" text-anchor="middle" font-size="11" fill="#d1493a">버너 트립</text>`;
+  g+=`<text x="278" y="362" text-anchor="end" font-size="10">Burner</text>
+      <path d="M282 356 L290 346" stroke="#5d6a78" stroke-width="1.4"/>`;
+  /* Blowdown: 선체 외판을 넘어 선외 배출 */
+  g+=`<line x1="448" y1="462" x2="448" y2="532" stroke="#33424f" stroke-width="2.6" stroke-dasharray="12 7"/>
+      <text x="444" y="454" text-anchor="end" class="m">선체 외판 Hull Shell</text>
+      <text x="452" y="454" class="m">선외</text>
+      <path d="M452 516 q6 -6 12 0 q6 6 12 0" fill="none" stroke="#2f7fe0" stroke-width="2.4"/>`;
+  g+=S('M336 366 V500 H468',BRN,V.blow,3.4);
+  if(V.blow)g+=arrow(336,492,90)+arrow(458,500,0);
+  g+=valve('blow',336,478,'Blowdown',-52,4,true);
+  /* 더블 밸브: 글로브 밸브(보타이만, 위쪽 NC 표기 없음) -> 체크 밸브(보타이 중 흐름 방향 삼각형만 채움) */
+  g+=`<polygon data-sm="1" points="355.6,494 355.6,506 366,500" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon data-sm="1" points="376.4,494 376.4,506 366,500" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon data-sm="1" points="377.6,494 377.6,506 388,500" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
+      <polygon data-sm="1" points="398.4,494 398.4,506 388,500" fill="#1d2733" stroke="#1d2733" stroke-width="2.2"/>
+      <text x="372" y="520" text-anchor="end" font-size="8.5" style="font-size:8.5px">Globe</text>
+      <text x="380" y="520" text-anchor="start" font-size="8.5" style="font-size:8.5px">Check</text>`;
+  g+=`<text x="444" y="486" text-anchor="end" font-size="10.5" style="font-size:10.5px">Overboard</text>`;
   $('pid').innerHTML=g;
   bindSwitches(()=>V.suc);
-  const v=$('verdict');v.classList.toggle('bad',deadhead||drum<=18||!!notice);
-  v.textContent=notice?notice:drum<=18?'수위 저저(LALL) — 버너가 트립했습니다. 급수를 회복하고 원인을 확인하세요.'
+  const v=$('verdict');v.classList.toggle('bad',deadhead||drum<=18||V.blow||!!notice||(consumers.length>0&&!steamOK));
+  v.textContent=notice?notice:drum<=18?'수위 저저(LALL) — 버너가 트립하고 소비자 스팀 공급이 멈췄습니다. 급수를 회복하고 원인을 확인하세요.'
+    :V.blow?'Blowdown 밸브가 열려 농축된 보일러수를 선외로 배출 중입니다. 수위가 내려가니 짧게 열고 닫으세요.'
+    :consumers.length>0&&!feeding?'소비자 밸브는 열렸지만 급수 라인업이 안 돼 스팀이 공급되지 않습니다. 흡입·급수 밸브를 열고 Feed Pump를 기동하세요.'
     :!running?'라인업부터 하세요. 흡입·급수 밸브를 열고 Feed Pump를 기동하세요.'
     :deadhead?'펌프는 도는데 급수가 안 됩니다. 흡입과 급수 밸브를 확인하세요 — 무유량 운전입니다.'
-    :'급수 중입니다. 스팀 소비자를 열면 수위가 내려가니 급수와 균형을 맞추세요.';
-  return {feeding,consumers};
+    :eff.length?'급수와 스팀 공급이 함께 되고 있습니다. 소비자 사용량만큼 수위가 내려가니 급수와 균형을 맞추세요.'
+    :'급수 중입니다. 소비자 밸브를 열면 스팀이 공급됩니다.';
+  return {feeding,consumers:eff,blow:V.blow};
 }
 setInterval(()=>{const r=draw();
   if(r.feeding)drum=Math.min(92,drum+1.1);
-  drum=Math.max(4,drum-0.35-r.consumers.length*0.55);
-  steamP=Math.max(4.5,Math.min(8.5,steamP+(drum>18?0.05:-0.12)-r.consumers.length*0.04));
+  drum=Math.max(4,drum-0.35-r.consumers.length*0.55-(r.blow?1.6:0));
+  steamP=Math.max(4.5,Math.min(7.6,steamP+(drum>18?0.05:-0.12)-r.consumers.length*0.04));
 },600);
 draw();
 /* ① 항해/정박 토글 */
