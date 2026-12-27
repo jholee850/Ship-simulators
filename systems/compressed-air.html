@@ -47,6 +47,9 @@ a{color:var(--blue);font-weight:700}
 @media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
 .tabs button{font-size:14px;padding:11px 0}
 .simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+#pid .pipe{stroke:#2b78c5;stroke-width:4}
+#pid .flow{stroke-width:4!important;stroke-dasharray:none;opacity:1;animation:none}
+#pid .wfl{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:3 7;stroke-linecap:round;animation:dash .7s linear infinite;pointer-events:none}
 </style></head>
 <body><main>
 <h1>Compressed Air System</h1>
@@ -70,7 +73,7 @@ a{color:var(--blue);font-weight:700}
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">압축</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">저장</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">공급</span></div>
 </div>
   <p class="lead">30 bar으로 저장하고, 감압해서 7 bar과 10 bar로 나눠 씁니다.</p>
-  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">저장: 컴프레서 → <span class="hl">30 bar Reservoir</span> → 시동</div>
+  <div class="bigchain" style="font-size:clamp(14px,4.3vw,30px);white-space:nowrap">저장: 컴프레서 → <span class="hl">30 bar Reservoir</span> → 시동</div>
   <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">7 bar Control Air</span></div>
   <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">10 bar Working Air</span></div>
   <p class="note">설계 목적은 두 가지입니다. 첫째, 기관 시동에 필요한 큰 에너지를 30 bar으로 저장해 두는 것입니다. 둘째, 자동화 기기가 쓰는 Control Air 컨트롤 에어는 7 bar으로 감압하고 말리고 걸러서 깨끗하게 보내는 것입니다. 공구·청소용 Working Air 워킹 에어는 10 bar입니다.</p>
@@ -148,7 +151,7 @@ a{color:var(--blue);font-weight:700}
     <path d="M306 106 L352 106" fill="none" stroke="#33424f" stroke-width="3"/>
     <polygon data-sm="1" points="318.6,100 318.6,112 329,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
     <polygon data-sm="1" points="339.4,100 339.4,112 329,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
-    <text x="329" y="92" text-anchor="middle" font-size="10">Reducing Valve</text>
+    <text x="318" y="92" text-anchor="middle" font-size="10" style="font-size:9.5px">Reducing Valve</text>
     <rect x="352" y="84" width="80" height="44" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
     <text x="392" y="103" text-anchor="middle" font-size="10.5">Air Dryer</text>
     <text x="392" y="119" text-anchor="middle" font-size="10.5">· Filter</text>
@@ -279,12 +282,12 @@ function draw(){
   /* 배관 */
   g+=`<path class="pipe" d="M162 140 L210 140 M162 220 L210 220 L210 140 M210 180 L246 180"/>`;
   g+=`<path class="pipe" d="M310 130 L452 130 M310 190 L452 190 M310 250 L452 250 M282 130 L282 250"/>`;
-  if(pumpA&&V.dis)g+=`<path class="flow on" style="stroke-width:6" d="M162 140 L210 140 L210 180 L246 180"/>`;
-  if(pumpB&&V.dis)g+=`<path class="flow on" style="stroke-width:6" d="M162 220 L210 220 L210 180 L246 180"/>`;
+  if(pumpA&&V.dis)g+=`<path class="flow on" style="stroke:#2b78c5" d="M162 140 L210 140 L210 180 L246 180"/>`;
+  if(pumpB&&V.dis)g+=`<path class="flow on" style="stroke:#2b78c5" d="M162 220 L210 220 L210 180 L246 180"/>`;
   if(using&&press>8){
-    if(V.start)g+=`<path class="flow on" style="stroke-width:6" d="M310 130 L452 130"/>`+arrow(420,130,0);
-    if(V.ctrl)g+=`<path class="flow on" style="stroke-width:6" d="M310 190 L452 190"/>`+arrow(420,190,0);
-    if(V.work)g+=`<path class="flow on" style="stroke-width:6" d="M310 250 L452 250"/>`+arrow(420,250,0);
+    if(V.start)g+=`<path class="flow on" style="stroke:#33424f" d="M310 130 L452 130"/>`+arrow(420,130,0);
+    if(V.ctrl)g+=`<path class="flow on" style="stroke:#1f8a4c" d="M310 190 L452 190"/>`+arrow(420,190,0);
+    if(V.work)g+=`<path class="flow on" style="stroke:#d9780f" d="M310 250 L452 250"/>`+arrow(420,250,0);
   }
   /* 컴프레서 A/B 윤곽: 실린더+모터 */
   const comp=(x,y,on,label,id)=>{
@@ -306,7 +309,7 @@ function draw(){
       <line x1="278" y1="142" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${press>=31?'#d1493a':'#1d2733'}" stroke-width="2.6"/>
       <circle cx="278" cy="142" r="3" fill="#1d2733"/>
       <text x="278" y="184" text-anchor="middle" font-size="13">${press.toFixed(1)} bar</text>
-      <text x="278" y="300" text-anchor="middle" font-size="10.5">Main Air Reservoir</text>`;
+      <text x="306" y="306" text-anchor="middle" font-size="10.5">Main Air Reservoir</text>`;
   /* Safety Valve: 스프링식 릴리프 밸브 정식 심볼 (보타이+스프링) */
   const svc=safetyOpen?'#d1493a':'#33424f';
   g+=`<path class="pipe" d="M262 112 L262 104"/>
@@ -326,7 +329,7 @@ function draw(){
       <path class="pipe" d="M262 258 L262 282"/>
       <polygon data-sm="1" points="256,271.6 268,271.6 262,282" fill="#fff" stroke="#1d2733" stroke-width="2"/>
       <polygon data-sm="1" points="256,292.4 268,292.4 262,282" fill="#fff" stroke="#1d2733" stroke-width="2"/>
-      <text x="238" y="286" text-anchor="end" font-size="10">Drain</text>`;
+      <text x="240" y="278" text-anchor="end" font-size="10">Drain</text>`;
   /* 사용처 라벨 */
   g+=`<text x="374" y="122" text-anchor="end" font-size="11">Starting Air 30 bar</text>
       <text x="452" y="162" text-anchor="end" font-size="10.5" style="font-size:10px">Control Air 7 bar</text>
@@ -398,4 +401,5 @@ else if(isR){e.dataset.eq=1;const f=e.getAttribute('fill'),c=x+w/2,b=y+h,r=18;
 add(e,P(`M${x+8} ${b-12}L${x+4} ${b+4}H${x+18}L${x+18} ${b-5}M${x+w-8} ${b-12}L${x+w-4} ${b+4}H${x+w-18}L${x+w-18} ${b-5}`,'#8c9aa6')+P(`M${x} ${y+r}Q${x} ${y} ${c} ${y}Q${x+w} ${y} ${x+w} ${y+r}V${b-r}Q${x+w} ${b} ${c} ${b}Q${x} ${b} ${x} ${b-r}Z`,f,2.4)+P(`M${x} ${y+r}H${x+w}M${x} ${b-r}H${x+w}`)+P(`M${c} ${b}V${b+5}M${c-5} ${b+5}H${c+5}`));e.style.display='none'}
 else if(isD){e.dataset.eq=1;const b=y+h;add(e,P(`M${x+8} ${b}V${b+5}H${x+18}V${b}M${x+w-18} ${b}V${b+5}H${x+w-8}V${b}`,'#8c9aa6')+P(`M${x-4} ${y+h/2-6}H${x}V${y+h/2+6}H${x-4}ZM${x+w} ${y+h/2-6}H${x+w+4}V${y+h/2+6}H${x+w}Z`,'#b9c7d1')+P(`M${x+4} ${y+5}V${b-5}M${x+8} ${y+5}V${b-5}M${x+w-4} ${y+5}V${b-5}M${x+w-8} ${y+5}V${b-5}`,'none',1.2))}})}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
-</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>
+</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style><script>(()=>{const pid=document.getElementById('pid');if(!pid)return;const add=()=>{pid.querySelectorAll('path.flow.on').forEach(f=>{if(f.nextElementSibling&&f.nextElementSibling.classList.contains('wfl'))return;const w=f.cloneNode();w.setAttribute('class','wfl');w.removeAttribute('style');f.after(w)})};new MutationObserver(add).observe(pid,{childList:true,subtree:true});add()})();</script>
+</body></html>

@@ -47,6 +47,9 @@ a{color:var(--blue);font-weight:700}
 @media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
 .tabs button{font-size:14px;padding:11px 0}
 .simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+#pid .pipe{stroke:#2b78c5;stroke-width:4}
+#pid .flow{stroke-width:4!important;stroke-dasharray:none;opacity:1;animation:none}
+#pid .wfl{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:3 7;stroke-linecap:round;animation:dash .7s linear infinite;pointer-events:none}
 </style><style>.bgp text{fill:#1d2733;font-weight:700}.bgp svg{background:#f7f5ef;border-radius:10px}.efl{stroke-dasharray:8 6;animation:efl 1s linear infinite}@keyframes efl{to{stroke-dashoffset:-14}}</style></head>
 <body><main>
 <h1>Bilge System</h1>
@@ -125,7 +128,7 @@ a{color:var(--blue);font-weight:700}
     <polygon points="238,168 238,184 252,176" fill="#33424f"/>
     <path d="M330 96 L330 64 L452 64" stroke="#33424f" stroke-width="4" fill="none"/>
     <polygon points="452,56 452,72 466,64" fill="#33424f"/>
-    <text x="436" y="86" text-anchor="middle" font-size="11" style="font-size:10.5px">Overboard 선외 배출</text>
+    <text x="474" y="86" text-anchor="end" font-size="11" style="font-size:10.5px">Overboard 선외 배출</text>
     <path d="M398 64 L398 232" stroke="#33424f" stroke-width="4" fill="none"/>
     <polygon points="391,222 405,222 398,234" fill="#33424f"/>
     <g stroke="#1d2733" stroke-width="1.8" stroke-linejoin="round"><polygon points="386,52 386,76 398,64" fill="#fff"/><polygon points="410,52 410,76 398,64" fill="#fff"/><polygon points="386,76 410,76 398,64" fill="#fff"/></g>
@@ -360,4 +363,5 @@ return [55,125,195].map(x=>L(`M${x} 448V370`,h)).join('')+L('M55 370H220',h)+L('
 +P('M135 120H200V170H135Z','#1d2733',2,'#eef3f6')+T(168,142,'Holding')+T(168,157,'Tank')+W(55,'Aft (P)')+W(125,'Aft (S)')+W(195,'Fwd')+W(400,'').replace(/M373 430V472H427V430/,'M355 430V472H445V430').replace(/M375 452H425V470H375Z/,'M357 452H443V470H357Z').replace(/M393 448H407V462H393Z/,'')+T(400,489,'E/R Well')
 +T(470,20,'Overboard','end')+T(112,230,'Bilge','start')+T(112,244,'Pump','start')+T(206,224,'G.S.','end')+T(206,238,'Pump','end')+T(402,224,'Main C.S.W.','end')+T(402,238,'Pump','end')+T(295,282,'S.W.')+T(470,282,'S.W.','end')+T(140,362,'Bilge Main')+T(318,304,'Direct')+T(418,330,'Emergency','end')};
 document.querySelectorAll('.bgp').forEach(c=>{const B=[...c.querySelectorAll('button')],set=k=>{c.querySelector('svg').innerHTML=draw(k);B.forEach(b=>b.style.background=b.dataset.k===k?'#ffd23f':'#fff');c.querySelector('.bgm').textContent=M[k]};B.forEach(b=>b.onclick=()=>set(b.dataset.k));set('n')})})();</script>
-<style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>
+<style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style><script>(()=>{const pid=document.getElementById('pid');if(!pid)return;const add=()=>{pid.querySelectorAll('path.flow.on').forEach(f=>{if(f.nextElementSibling&&f.nextElementSibling.classList.contains('wfl'))return;const w=f.cloneNode();w.setAttribute('class','wfl');w.removeAttribute('style');f.after(w)})};new MutationObserver(add).observe(pid,{childList:true,subtree:true});add()})();</script>
+</body></html>

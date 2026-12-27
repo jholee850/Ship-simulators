@@ -42,6 +42,9 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 @media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
 .tabs button{font-size:14px;padding:11px 0}
 .simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+#pid .pipe{stroke:#7a5ea8;stroke-width:4}
+#pid .flow{stroke-width:4!important;stroke-dasharray:none;opacity:1;animation:none}
+#pid .wfl{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:3 7;stroke-linecap:round;animation:dash .7s linear infinite;pointer-events:none}
 </style></head>
 <body><main>
 <h1>7K Steam Service</h1>
@@ -159,7 +162,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
     <div class="card"><div class="pidwrap"><svg id="pid" viewBox="8 60 466 302" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div class="verdict" id="verdict"></div>
-      <details><summary>자세히 보기</summary><p>급수 조절 밸브는 공압 구동이 흔해 7kg 컨트롤 에어와 연결됩니다. 피드 체크 밸브가 보일러 압력의 역류를 막습니다.</p><p>게이지 글라스는 2개 이상이며 하나는 직독식입니다. LT 지시와 다르면 게이지 글라스를 믿고 확인합니다.</p></details>
+      <details><summary>자세히 보기</summary><p>급수 조절 밸브는 공압 구동이 흔해 7 bar Control Air와 연결됩니다. 피드 체크 밸브가 보일러 압력의 역류를 막습니다.</p><p>게이지 글라스는 2개 이상이며 하나는 직독식입니다. LT 지시와 다르면 게이지 글라스를 믿고 확인합니다.</p></details>
     </div>
   </div>
 </section>
@@ -382,4 +385,5 @@ function fix(){document.querySelectorAll('svg path,svg rect').forEach(e=>{if(e.d
 const{x,y,width:w,height:h}=b,B=y+h;const boiler='b'==='b'&&w>=60&&w<=110&&h>=50&&e.tagName==='path',tank='b'==='f'&&w>=44&&w<=66&&h>=75&&h<=140,fwg='b'==='f'&&e.tagName==='path'&&w>=65&&w<=75&&h>=60&&h<=75;if(!(boiler||tank||fwg))return;e.dataset.eq=1;
 if(boiler){const k=Math.min(1,h/150);add(e,P(`M${x+w/2-8} ${y+2}V${y-7}H${x+w/2+8}V${y+2}ZM${x+w/2-12} ${y-7}H${x+w/2+12}V${y-11}H${x+w/2-12}Z`,'#b9c7d1')+P(`M${x-14*k} ${B-36*k}H${x}V${B-14*k}H${x-14*k}ZM${x-22*k} ${B-31*k}H${x-14*k}V${B-19*k}H${x-22*k}Z`,'#e9b9b0')+P(`M${x+4} ${B}V${B+6}H${x+w-4}V${B}Z`,'#8c9aa6'))}
 else{add(e,P(`M${x+8} ${B-6}L${x+5} ${B+7}H${x+16}L${x+17} ${B}ZM${x+w-8} ${B-6}L${x+w-5} ${B+7}H${x+w-16}L${x+w-17} ${B}ZM${x+w/2-6} ${y+1}V${y-5}H${x+w/2+6}V${y+1}Z`,'#8c9aa6')+(fwg?P(`M${x-6} ${y+h/2-7}H${x}V${y+h/2+7}H${x-6}ZM${x+w} ${y+h/2-7}H${x+w+6}V${y+h/2+7}H${x+w}Z`,'#b9c7d1'):''))}})}
-new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();</script><style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style><script>(()=>{const pid=document.getElementById('pid');if(!pid)return;const add=()=>{pid.querySelectorAll('path.flow.on').forEach(f=>{if(f.nextElementSibling&&f.nextElementSibling.classList.contains('wfl'))return;const w=f.cloneNode();w.setAttribute('class','wfl');w.removeAttribute('style');f.after(w)})};new MutationObserver(add).observe(pid,{childList:true,subtree:true});add()})();</script>
+</body></html>

@@ -47,6 +47,9 @@ a{color:var(--blue);font-weight:700}
 @media(min-width:900px){main{max-width:1180px;padding-left:20px;padding-right:20px}h1{font-size:28px}
 .tabs button{font-size:14px;padding:11px 0}
 .simGrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;align-items:start}.lead{font-size:18px}}
+#pid .pipe{stroke:#2b78c5;stroke-width:4}
+#pid .flow{stroke-width:4!important;stroke-dasharray:none;opacity:1;animation:none}
+#pid .wfl{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:3 7;stroke-linecap:round;animation:dash .7s linear infinite;pointer-events:none}
 </style></head>
 <body><main>
 <h1>Ballast System</h1>
@@ -443,4 +446,5 @@ $('bwtsToggle').addEventListener('click',()=>{bwtsOn=!bwtsOn;
   $('bwtsToggle').setAttribute('aria-pressed',bwtsOn);});
 if(location.hash)show(location.hash.slice(1));
 </script>
-<style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style></body></html>
+<style>/*qa5-halo*/svg text{paint-order:stroke;stroke:#f7f5ef;stroke-width:2.5px;stroke-linejoin:round}svg text[fill="#fff"]{stroke:none}</style><script>(()=>{const pid=document.getElementById('pid');if(!pid)return;const add=()=>{pid.querySelectorAll('path.flow.on').forEach(f=>{if(f.nextElementSibling&&f.nextElementSibling.classList.contains('wfl'))return;const w=f.cloneNode();w.setAttribute('class','wfl');w.removeAttribute('style');f.after(w)})};new MutationObserver(add).observe(pid,{childList:true,subtree:true});add()})();</script>
+</body></html>

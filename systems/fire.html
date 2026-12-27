@@ -64,7 +64,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <div class="bigchain">급수: 바다 → Bilge/GS/Fire Pump → <span class="hl">파이어 메인</span></div>
   <div class="bigchain">방수: 하이드런트 → 호스 → <span class="hl">화재 지점</span></div>
   <p class="note">기관실 펌프는 <b>Bilge/GS/Fire Pump</b> 2대가 병렬로 설치되어 빌지·잡용수·소화를 공용으로 맡습니다. <b>GS</b> = General Service = 잡용수입니다. 기관실 펌프가 못 돌 때를 대비해 기관실 밖에 비상 파이어 펌프를 따로 둡니다.</p>
-  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 206" role="img" aria-label="바다에서 하이드런트까지 전체 흐름">
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 218" role="img" aria-label="바다에서 하이드런트까지 전체 흐름">
     <text x="14" y="28" font-size="17" font-weight="700">바다에서 하이드런트까지 한 흐름입니다</text>
     <path d="M82 150 L100 150 M100 122 L100 178 M100 122 L113 122 M100 178 L113 178" stroke="#2b78c5" stroke-width="4" fill="none"/>
     <path d="M143 122 L160 122 L160 178 L143 178 M160 150 L450 150" stroke="#c0392b" stroke-width="5" fill="none"/>
@@ -76,7 +76,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
     <circle cx="128" cy="122" r="15" class="sym"/><polygon points="122,114 122,130 136,122" fill="#1d2733"/>
     <circle cx="128" cy="178" r="15" class="sym"/><polygon points="122,170 122,186 136,178" fill="#1d2733"/>
     <text x="128" y="104" text-anchor="middle" font-size="10.5">No.1</text>
-    <text x="128" y="200" text-anchor="middle" font-size="10.5" style="font-size:9.5px">Bilge/GS/Fire Pump</text><text x="128" y="213" text-anchor="middle" font-size="10.5" style="font-size:9.5px">No.2</text>
+    <text x="128" y="198" text-anchor="middle" font-size="10.5" style="font-size:9.5px">Bilge/GS/Fire Pump</text><text x="128" y="210" text-anchor="middle" font-size="10.5" style="font-size:9.5px">No.2</text>
     <text x="290" y="190" text-anchor="middle" font-size="12">Fire Main 파이어 메인 (압력 유지)</text>
     <g fill="#c0392b"><circle cx="210" cy="102" r="7"/><circle cx="300" cy="102" r="7"/><circle cx="390" cy="102" r="7"/></g>
     <text x="210" y="86" text-anchor="middle" font-size="11.5">Hydrant</text>
@@ -193,7 +193,7 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});f
 </script><script>(()=>{const P=(d,c='#1d2733',w=2,f='none',x='')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" ${x}/>`,T=(x,y,t,a='middle',s=12)=>`<text x="${x}" y="${y}" style="text-anchor:${a};font-size:${s}px">${t}</text>`,
 V=(x,y,shut)=>P(`M${x-6} ${y-10.4}H${x+6}L${x-6} ${y+10.4}H${x+6}Z`,'#1d2733',1.8,shut?'#d1493a':'#fff')+P(`M${x} ${y}H${x+12}M${x+12} ${y-6}V${y+6}`),
 PU=(x,y,off)=>`<circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${off?'#98a2ab':'#1d2733'}" stroke-width="2.4"/>`+P(`M${x} ${y-19}L${x+16} ${y+10}H${x-16}Z`,'none',0,off?'#98a2ab':'#1d2733'),
-L=(d,on)=>P(d,on?'#d1493a':'#98a2ab',4)+(on?P(d,'#fff',1.6,'none','class="efl"'):''),
+L=(d,on)=>P(d,'#d1493a',4)+(on?P(d,'#fff',1.6,'none','class="efl"'):''),
 SC=(x,y,w,h)=>P(`M${x} ${y}h${w}v${h}h${-w}Z`,'#33424f',1.5)+P(`M${x} ${y}l${w} ${h}M${x+w} ${y}l${-w} ${h}`,'#33424f',1.3,'none','stroke-dasharray="5 4"');
 const draw=fire=>`<g transform="scale(1.26)">
 <polygon points="110,14 360,14 360,284 110,284" fill="#eef2f5" stroke="#1d2733" stroke-width="1.4"/>
