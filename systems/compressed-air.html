@@ -69,35 +69,36 @@ a{color:var(--blue);font-weight:700}
   <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">압축·저장한 공기를 시동·제어·공압기기에 공급</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">압축</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">저장</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">공급</span></div>
 </div>
-  <p class="lead">30kg으로 저장하고, 감압해서 7kg과 10 bar로 나눠 씁니다.</p>
-  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">저장: 컴프레서 → <span class="hl">30kg 리시버</span> → 시동</div>
-  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px)">사용: 감압 → <span class="hl">7kg Control Air 컨트롤 에어</span><br>· 10 bar Working Air 워킹 에어</div>
-  <p class="note">설계 목적은 두 가지입니다. 첫째, 기관 시동에 필요한 큰 에너지를 30kg으로 저장해 두는 것입니다. 둘째, 자동화 기기가 쓰는 Control Air 컨트롤 에어는 7kg으로 감압하고 말리고 걸러서 깨끗하게 보내는 것입니다. 공구·청소용 Working Air 워킹 에어는 10 bar입니다.</p>
+  <p class="lead">30 bar으로 저장하고, 감압해서 7 bar과 10 bar로 나눠 씁니다.</p>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">저장: 컴프레서 → <span class="hl">30 bar Reservoir</span> → 시동</div>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">7 bar Control Air</span></div>
+  <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">10 bar Working Air</span></div>
+  <p class="note">설계 목적은 두 가지입니다. 첫째, 기관 시동에 필요한 큰 에너지를 30 bar으로 저장해 두는 것입니다. 둘째, 자동화 기기가 쓰는 Control Air 컨트롤 에어는 7 bar으로 감압하고 말리고 걸러서 깨끗하게 보내는 것입니다. 공구·청소용 Working Air 워킹 에어는 10 bar입니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 230" role="img" aria-label="압축공기 압력 단계"><style>.flow{stroke-width:6}</style>
     <path class="pipe" d="M96 92 L196 92"/><path class="flow on" d="M96 92 L196 92"/>
     <rect x="24" y="62" width="72" height="60" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
     <path d="M38 104 L52 80 L66 104 L80 80" fill="none" stroke="#33424f" stroke-width="2.4"/>
     <text x="60" y="140" text-anchor="middle" font-size="11">Air Compressor</text>
     <rect x="196" y="34" width="64" height="116" rx="30" fill="#d7ecf7" stroke="#1d2733" stroke-width="2.2"/>
-    <text x="228" y="86" text-anchor="middle" font-size="9.5">Air Receiver</text>
-    <text x="228" y="104" text-anchor="middle" font-size="12">30kg</text>
+    <text x="228" y="86" text-anchor="middle" font-size="9.5">Air Reservoir</text>
+    <text x="228" y="104" text-anchor="middle" font-size="12">30 bar</text>
     <path class="pipe" d="M260 56 L450 56"/><path class="flow on" d="M260 56 L450 56"/>
-    <text x="356" y="46" text-anchor="middle" font-size="11">Starting Air 30kg → M/E · G/E</text>
+    <text x="356" y="46" text-anchor="middle" font-size="11">Starting Air 30 bar → M/E · G/E</text>
     <path class="pipe" d="M260 96 L450 96"/><path class="flow on" d="M260 96 L450 96"/>
     <polygon data-sm="1" points="305.6,90 305.6,102 316,96" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <polygon data-sm="1" points="326.4,90 326.4,102 316,96" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <text x="292" y="122" text-anchor="end" font-size="10.5">Reducing Valve</text>
-    <text x="452" y="82" text-anchor="end" font-size="10.5">Control Air 컨트롤 에어 7kg</text>
+    <text x="452" y="82" text-anchor="end" font-size="10.5">Control Air 7 bar</text>
     <path class="pipe" d="M260 140 L450 140"/><path class="flow on" d="M260 140 L450 140"/>
     <polygon data-sm="1" points="305.6,134 305.6,146 316,140" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <polygon data-sm="1" points="326.4,134 326.4,146 316,140" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <text x="452" y="130" text-anchor="end" font-size="10.5">Working Air 워킹 에어 10 bar</text>
+    <text x="452" y="130" text-anchor="end" font-size="10.5">Working Air 10 bar</text>
     <text x="316" y="166" text-anchor="middle" font-size="10.5">Reducing Valve</text>
     <text x="240" y="196" text-anchor="middle" font-size="13" font-weight="700">높게 저장하고, 낮춰서 씁니다</text>
     <g fill="#1d6fb8"><polygon points="140,84 156,92 140,100"/><polygon points="434,48 450,56 434,64"/><polygon points="434,88 450,96 434,104"/><polygon points="434,132 450,140 434,148"/></g>
   </svg></div>
   <button id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션 켜짐</button>
-  <p class="note">규칙: 리시버 저장량으로 가역 기관 12회 연속 시동이 가능해야 하고, 컴프레서는 1시간 안에 최대 압력까지 충전할 수 있어야 합니다. 리시버는 2기를 독립으로 쓸 수 있게 두며, 그림에는 1기만 표시했습니다.</p>
+  <p class="note">규칙: Reservoir 저장량으로 가역 기관 12회 연속 시동이 가능해야 하고, 컴프레서는 1시간 안에 최대 압력까지 충전할 수 있어야 합니다. Reservoir는 2기를 독립으로 쓸 수 있게 두며, 그림에는 1기만 표시했습니다.</p>
   <details><summary>자세히 보기</summary>
     <p>Control Air 컨트롤 에어는 물기와 기름이 섞이면 포지셔너와 액추에이터가 붙어 버립니다. 그래서 감압 뒤에 드라이어와 필터를 거치고, 끝단마다 에어 셋(Air Set = 필터+감압기)을 답니다.</p>
     <p>Working Air 워킹 에어를 11 bar로 올려 달라는 요청이 현장에서 나오기도 합니다. 공구 힘은 세지지만 호스와 기기 정격, 누설이 늘어나므로 임의로 올리지 말고 정격을 확인한 뒤 조정하세요.</p>
@@ -105,7 +106,7 @@ a{color:var(--blue);font-weight:700}
 </div></section>
 
 <section class="page" id="p2"><div class="card">
-  <p class="lead">Air Compressor와 Air Receiver는 기관실에 있고, Control Air 컨트롤 에어는 배 전체로 갑니다.</p>
+  <p class="lead">Air Compressor와 Air Reservoir는 기관실에 있고, Control Air 컨트롤 에어는 배 전체로 갑니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 212" role="img" aria-label="선박 내 Engine Room 위치">
     <text x="14" y="24" class="m">선미</text><text x="466" y="24" text-anchor="end" class="m">선수</text>
     <rect x="66" y="40" width="56" height="76" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
@@ -120,12 +121,12 @@ a{color:var(--blue);font-weight:700}
     <text x="121" y="146" text-anchor="middle" font-size="12.5">Engine Room</text>
     <text x="121" y="163" text-anchor="middle" font-size="10.5">기관실</text>
     <path d="M178 140 L424 140" fill="none" stroke="#2f7fe0" stroke-width="3"/>
-    <text x="300" y="132" text-anchor="middle" font-size="11">Control Air 컨트롤 에어 7kg 라인</text>
+    <text x="300" y="132" text-anchor="middle" font-size="11">Control Air 7 bar 라인</text>
     <circle cx="252" cy="140" r="7" class="sym"/><text x="252" y="160" text-anchor="middle" font-size="10">Positioner</text>
     <circle cx="348" cy="140" r="7" class="sym"/><text x="348" y="160" text-anchor="middle" font-size="10">Air Set</text>
     <path d="M178 178 L424 178" fill="none" stroke="#7ab5e8" stroke-width="3"/>
     <circle cx="404" cy="178" r="7" class="sym"/>
-    <text x="330" y="202" text-anchor="middle" font-size="10.5">Working Air 워킹 에어 10 bar 라인 · 공구</text>
+    <text x="330" y="202" text-anchor="middle" font-size="10.5">Working Air 10 bar 라인 · 공구</text>
   </svg></div>
   <div class="pidwrap" style="margin-top:8px"><svg viewBox="0 0 480 296" role="img" aria-label="압축공기 장비 Engine Room 확대 배치">
     <rect x="8" y="8" width="464" height="280" fill="#fffdf4" stroke="#b8860b" stroke-width="2.6" stroke-dasharray="8 5"/>
@@ -140,59 +141,59 @@ a{color:var(--blue);font-weight:700}
     <text x="74" y="182" text-anchor="middle" font-size="10">No.1</text>
     <text x="178" y="182" text-anchor="middle" font-size="10">No.2</text>
     <rect x="240" y="72" width="66" height="168" rx="30" fill="#d7ecf7" stroke="#1d2733" stroke-width="2.4"/>
-    <text x="273" y="116" text-anchor="middle" font-size="12">30kg</text>
-    <text x="273" y="262" text-anchor="middle" font-size="11">Air Receiver 30kg</text>
+    <text x="273" y="116" text-anchor="middle" font-size="12">30 bar</text>
+    <text x="273" y="262" text-anchor="middle" font-size="11">Air Reservoir 30 bar</text>
     <path d="M74 168 L74 146 L240 146 M178 168 L178 146" fill="none" stroke="#33424f" stroke-width="3"/>
     <text x="126" y="138" text-anchor="middle" font-size="10.5">토출 공기</text>
-    <path d="M273 72 L273 56 L312 56 L312 106 L336 106" fill="none" stroke="#33424f" stroke-width="3"/>
-    <polygon data-sm="1" points="303.6,100 303.6,112 314,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
-    <polygon data-sm="1" points="324.4,100 324.4,112 314,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
-    <text x="318" y="146" font-size="10.5">Reducing Valve</text>
-    <rect x="336" y="84" width="88" height="44" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
-    <text x="380" y="103" text-anchor="middle" font-size="10.5">Air Dryer</text>
-    <text x="380" y="119" text-anchor="middle" font-size="10.5">· Filter</text>
-    <path d="M404 84 L404 56 L458 56" fill="none" stroke="#2f7fe0" stroke-width="3.2"/>
+    <path d="M306 106 L352 106" fill="none" stroke="#33424f" stroke-width="3"/>
+    <polygon data-sm="1" points="318.6,100 318.6,112 329,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
+    <polygon data-sm="1" points="339.4,100 339.4,112 329,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
+    <text x="329" y="92" text-anchor="middle" font-size="10">Reducing Valve</text>
+    <rect x="352" y="84" width="80" height="44" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+    <text x="392" y="103" text-anchor="middle" font-size="10.5">Air Dryer</text>
+    <text x="392" y="119" text-anchor="middle" font-size="10.5">· Filter</text>
+    <path d="M416 84 L416 56 L458 56" fill="none" stroke="#2f7fe0" stroke-width="3.2"/>
     <polygon points="446,48 462,56 446,64" fill="#1d6fb8"/>
-    <text x="462" y="44" text-anchor="end" font-size="11">Control Air 컨트롤 에어 7kg →</text>
+    <text x="462" y="44" text-anchor="end" font-size="11">Control Air 7 bar →</text>
     <path d="M306 178 L458 178" fill="none" stroke="#7ab5e8" stroke-width="3.2"/>
-    <polygon data-sm="1" points="311.6,172 311.6,184 322,178" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
-    <polygon data-sm="1" points="332.4,172 332.4,184 322,178" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
-    <path d="M322 168 L322 158 M312 158 L332 158" stroke="#1d2733" stroke-width="1.8"/>
+    <polygon data-sm="1" points="329.6,172 329.6,184 340,178" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
+    <polygon data-sm="1" points="350.4,172 350.4,184 340,178" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
+    <path d="M340 168 L340 158 M330 158 L350 158" stroke="#1d2733" stroke-width="1.8"/>
     <polygon points="446,170 462,178 446,186" fill="#1d6fb8"/>
-    <text x="462" y="166" text-anchor="end" font-size="10.5">Working Air 워킹 에어 →</text>
+    <text x="462" y="166" text-anchor="end" font-size="10.5">Working Air 10 bar →</text>
     <path d="M306 222 L458 222" fill="none" stroke="#33424f" stroke-width="3.2"/>
     <polygon points="446,214 462,222 446,230" fill="#33424f"/>
-    <text x="462" y="212" text-anchor="end" font-size="11">Starting Air 30kg → M/E · G/E</text>
+    <text x="462" y="212" text-anchor="end" font-size="11">Starting Air 30 bar → M/E · G/E</text>
     <line x1="16" y1="240" x2="464" y2="240" stroke="#33424f" stroke-width="3.4"/>
     <text x="20" y="262" font-size="10.5">Tank Top (기관실 바닥)</text>
     <text x="462" y="262" text-anchor="end" font-size="10.5">이중저</text>
   </svg></div>
-  <p class="note">Air Compressor는 Tank Top 위에 앉고, Air Receiver는 세로로 길게 서서 물이 아래로 모입니다. 아래쪽 Drain을 주기적으로 빼 주세요. Reducing Valve와 Air Dryer · Filter는 상부 Platform에 두어 감압하고 말린 공기를 Control Air 컨트롤 에어로 보냅니다. Working Air 워킹 에어도 Reducing Valve로 10 bar까지 낮춰 보냅니다. Safety Valve 세이프티 밸브는 Main Air Receiver 압력이 31 bar에 도달하면 열려 공기를 분출합니다.</p>
+  <p class="note">Air Compressor는 Tank Top 위에 앉고, Air Reservoir는 세로로 길게 서서 물이 아래로 모입니다. 아래쪽 Drain을 주기적으로 빼 주세요. Reducing Valve와 Air Dryer · Filter는 상부 Platform에 두어 감압하고 말린 공기를 Control Air 컨트롤 에어로 보냅니다. Working Air 워킹 에어도 Reducing Valve로 10 bar까지 낮춰 보냅니다. Safety Valve 세이프티 밸브는 Main Air Reservoir 압력이 31 bar에 도달하면 열려 공기를 분출합니다.</p>
 </div></section>
 
 <section class="page" id="p3">
-  <div class="card"><p class="lead">스위치로 라인업하고, 컴프레서를 돌려 보세요.</p>
+  <div class="card"><p class="lead">밸브·컴프레서를 직접 눌러 라인업하고, 컴프레서를 돌려 보세요.</p>
   <p class="note">순서: ① 토출 밸브 열기 ② 사용할 라인 열기 ③ 컴프레서 기동. 초록 LED가 열림/운전입니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="압축공기 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="66 50 404 264" role="img" aria-label="압축공기 P&ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div class="verdict" id="verdict">라인업부터 하세요. 토출 밸브를 열고 컴프레서를 기동하세요.</div>
       <details><summary>자세히 보기</summary>
-        <p>Main Air Receiver를 30kg까지 채우는 운전에서 압력이 31 bar에 도달하면 Safety Valve 세이프티 밸브가 열려 공기를 분출하고, 압력이 내려가면 닫힙니다. 컴프레서를 계속 돌려 압력이 차오르는 모습을 확인해 보세요.</p>
-        <p>실무에서는 압력 스위치가 Air Receiver 압력을 보고 Air Compressor를 자동 기동·정지합니다. 이 화면에서는 흐름을 보기 위해 스위치로 직접 켜고 끕니다.</p>
+        <p>Main Air Reservoir를 30 bar까지 채우는 운전에서 압력이 31 bar에 도달하면 Safety Valve 세이프티 밸브가 열려 공기를 분출하고, 압력이 내려가면 닫힙니다. 컴프레서를 계속 돌려 압력이 차오르는 모습을 확인해 보세요.</p>
+        <p>실무에서는 압력 스위치가 Air Reservoir 압력을 보고 Air Compressor를 자동 기동·정지합니다. 이 화면에서는 흐름을 보기 위해 스위치로 직접 켜고 끕니다.</p>
       </details>
     </div>
   </div>
 </section>
 
 <section class="page" id="p4"><div class="card">
-  <p class="lead">감압 밸브가 30kg을 7kg과 10 bar로 낮춥니다.</p>
+  <p class="lead">감압 밸브가 30 bar을 7 bar과 10 bar로 낮춥니다.</p>
   <p class="note">감압 밸브(Reducing Valve = 압력을 낮춰 일정하게 유지하는 밸브)는 출구 압력을 보고 스스로 여닫습니다. 입구가 흔들려도 출구는 설정값으로 유지됩니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 310" role="img" aria-label="감압 흐름"><style>.flow{stroke-width:6}</style>
     <rect x="4" y="6" width="472" height="128" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="28" font-size="16" font-weight="700">Control Air 컨트롤 에어 — 30kg → 7kg</text>
+    <text x="14" y="28" font-size="16" font-weight="700">Control Air 컨트롤 에어 — 30 bar → 7 bar</text>
     <path class="pipe" d="M30 84 L450 84"/><path class="flow on" d="M30 84 L450 84"/>
-    <text x="58" y="74" text-anchor="middle" font-size="11">Air Receiver 30kg</text>
+    <text x="58" y="74" text-anchor="middle" font-size="11">Air Reservoir 30 bar</text>
     <polygon data-sm="1" points="147.6,78 147.6,90 158,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <polygon data-sm="1" points="168.4,78 168.4,90 158,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <path d="M158 72 L158 56 M146 56 L170 56" stroke="#1d2733" stroke-width="2.2"/>
@@ -204,11 +205,11 @@ a{color:var(--blue);font-weight:700}
     <path d="M324 68 L364 100 M364 68 L324 100" stroke="#d99a16" stroke-width="2"/>
     <text x="344" y="122" text-anchor="middle" font-size="11">Filter</text>
     <text x="420" y="74" text-anchor="middle" font-size="11">Positioner</text>
-    <text x="420" y="104" text-anchor="middle" font-size="11">7kg</text>
+    <text x="420" y="104" text-anchor="middle" font-size="11">7 bar</text>
     <rect x="4" y="146" width="472" height="118" rx="10" fill="none" stroke="#c9a34a" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="168" font-size="16" font-weight="700">Working Air 워킹 에어 — 30kg → 10 bar</text>
+    <text x="14" y="168" font-size="16" font-weight="700">Working Air 워킹 에어 — 30 bar → 10 bar</text>
     <path class="pipe" d="M30 220 L450 220"/><path class="flow on" d="M30 220 L450 220"/>
-    <text x="58" y="210" text-anchor="middle" font-size="11">Air Receiver 30kg</text>
+    <text x="58" y="210" text-anchor="middle" font-size="11">Air Reservoir 30 bar</text>
     <polygon data-sm="1" points="147.6,214 147.6,226 158,220" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <polygon data-sm="1" points="168.4,214 168.4,226 158,220" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <path d="M158 208 L158 192 M146 192 L170 192" stroke="#1d2733" stroke-width="2.2"/>
@@ -219,8 +220,8 @@ a{color:var(--blue);font-weight:700}
   </svg></div>
   <table>
     <tr><th>구분</th><th>압력</th><th>쓰는 곳</th></tr>
-    <tr><td><b>Starting Air</b></td><td>30kg</td><td>주기관·발전기 시동</td></tr>
-    <tr><td><b>Control Air 컨트롤 에어</b></td><td>7kg</td><td>포지셔너, 에어 셋, 자동화 기기</td></tr>
+    <tr><td><b>Starting Air</b></td><td>30 bar</td><td>주기관·발전기 시동</td></tr>
+    <tr><td><b>Control Air 컨트롤 에어</b></td><td>7 bar</td><td>포지셔너, 에어 셋, 자동화 기기</td></tr>
     <tr><td><b>Working Air 워킹 에어</b></td><td>10 bar</td><td>공구, 청소, 갑판 작업</td></tr>
   </table>
   <details><summary>자세히 보기</summary>
@@ -264,7 +265,7 @@ let press=24,safetyOpen=false;
 const V={dis:false,start:false,ctrl:false,work:false};
 function valve(id,x,y,label,dx,dy){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
-  return `<g class="vlv" data-v="${id}">
+  return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/><circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${open?' 열림':' 닫힘'}</text></g>`;
@@ -275,8 +276,6 @@ function draw(){
   const charging=running&&V.dis;
   const using=(V.start||V.ctrl||V.work);
   let g='';
-  g+=`<text x="8" y="28" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  g+=sw('dis',30,36,92,'토출',V.dis)+sw('start',128,36,104,'시동',V.start)+sw('ctrl',240,36,118,'컨트롤 에어',V.ctrl)+sw('work',364,36,112,'워킹 에어',V.work);
   /* 배관 */
   g+=`<path class="pipe" d="M162 140 L210 140 M162 220 L210 220 L210 140 M210 180 L246 180"/>`;
   g+=`<path class="pipe" d="M310 130 L452 130 M310 190 L452 190 M310 250 L452 250 M282 130 L282 250"/>`;
@@ -288,13 +287,16 @@ function draw(){
     if(V.work)g+=`<path class="flow on" style="stroke-width:6" d="M310 250 L452 250"/>`+arrow(420,250,0);
   }
   /* 컴프레서 A/B 윤곽: 실린더+모터 */
-  const comp=(x,y,on,label)=>{
-    return `<rect x="${x-24}" y="${y-26}" width="48" height="52" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+  const comp=(x,y,on,label,id)=>{
+    return `<g class="vlv" data-sw="${id}"><rect x="${x-30}" y="${y-32}" width="60" height="64" fill="transparent"/>
+      <rect x="${x-24}" y="${y-26}" width="48" height="52" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
+      <circle cx="${x+24}" cy="${y-26}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
       <path d="M${x-14} ${y+14} L${x-5} ${y-12} L${x+4} ${y+14} L${x+13} ${y-12}" fill="none" stroke="${on?'#2e9e5b':'#33424f'}" stroke-width="2.6"/>
-      <text x="${x}" y="${y+42}" text-anchor="middle" font-size="10.5">${label}</text>`;};
-  g+=comp(138,140,pumpA,'Air Compressor A')+comp(138,220,pumpB,'Air Compressor B');
-  g+=sw('pumpA',10,128,84,'컴프레서 A',pumpA)+sw('pumpB',10,208,84,'컴프레서 B',pumpB);
-  /* 리시버 윤곽 */
+      <text x="${x}" y="${y+42}" text-anchor="middle" font-size="10.5">${label}</text></g>`;};
+  g+=comp(138,140,pumpA,'Air Compressor A','pumpA')+comp(138,220,pumpB,'Air Compressor B','pumpB');
+  const chk=(x,y)=>`<g stroke="#1d2733" stroke-width="2" fill="#fff"><path d="M${x-7} ${y-8} L${x-7} ${y+8} L${x+8} ${y} Z"/><path d="M${x-7} ${y-8} L${x+8} ${y+8}" fill="none"/></g>`;
+  g+=chk(186,140)+chk(186,220)+`<text x="186" y="164" text-anchor="middle" font-size="9.5" style="font-size:9.5px">Check Valve</text>`;
+  /* Reservoir 윤곽 */
   const fh=Math.min(120,press/32*120);
   const ang=-120+Math.min(32,press)/32*240, rad=ang*Math.PI/180;
   const nx=278+13*Math.sin(rad), ny=142-13*Math.cos(rad);
@@ -304,8 +306,7 @@ function draw(){
       <line x1="278" y1="142" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${press>=31?'#d1493a':'#1d2733'}" stroke-width="2.6"/>
       <circle cx="278" cy="142" r="3" fill="#1d2733"/>
       <text x="278" y="184" text-anchor="middle" font-size="13">${press.toFixed(1)} bar</text>
-      <text x="278" y="202" text-anchor="middle" font-size="10">약 ${(press/0.98).toFixed(0)}kg</text>
-      <text x="278" y="300" text-anchor="middle" font-size="10.5">Main Air Receiver</text>`;
+      <text x="278" y="300" text-anchor="middle" font-size="10.5">Main Air Reservoir</text>`;
   /* Safety Valve: 스프링식 릴리프 밸브 정식 심볼 (보타이+스프링) */
   const svc=safetyOpen?'#d1493a':'#33424f';
   g+=`<path class="pipe" d="M262 112 L262 104"/>
@@ -318,30 +319,40 @@ function draw(){
   if(safetyOpen)g+=`<g stroke="#2f7fe0" stroke-width="3" stroke-linecap="round">
       <path d="M224 94 L204 88 M224 94 L200 94 M224 94 L204 100"/></g>
       <g fill="#2f7fe0"><circle cx="198" cy="86" r="2.6"/><circle cx="194" cy="94" r="3"/><circle cx="198" cy="102" r="2.6"/></g>`;
+  g+=`<path d="M300 118 L322 104" stroke="#33424f" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <circle cx="336" cy="98" r="15" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+      <text x="336" y="103" text-anchor="middle" font-size="11">PS</text>
+      <text x="336" y="76" text-anchor="middle" font-size="9.5" style="font-size:9.5px">자동 기동·정지</text>
+      <path class="pipe" d="M262 258 L262 282"/>
+      <polygon data-sm="1" points="256,271.6 268,271.6 262,282" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+      <polygon data-sm="1" points="256,292.4 268,292.4 262,282" fill="#fff" stroke="#1d2733" stroke-width="2"/>
+      <text x="238" y="286" text-anchor="end" font-size="10">Drain</text>`;
   /* 사용처 라벨 */
-  g+=`<text x="452" y="118" text-anchor="end" font-size="11">Starting Air 30kg</text>
-      <text x="452" y="162" text-anchor="end" font-size="10.5" style="font-size:10px">Control Air 컨트롤 에어 7kg</text>
+  g+=`<text x="374" y="122" text-anchor="end" font-size="11">Starting Air 30 bar</text>
+      <text x="452" y="162" text-anchor="end" font-size="10.5" style="font-size:10px">Control Air 7 bar</text>
       <text x="452" y="234" text-anchor="end" font-size="10.5" style="font-size:10px">Working Air 10 bar</text>
       <rect x="362" y="174" width="80" height="32" rx="7" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
       <text x="402" y="194" text-anchor="middle" font-size="10" style="font-size:10px">Dryer · Filter</text>`;
   /* 감압 밸브 심볼 (컨트롤/워킹) */
-  const red=(x,y,open)=>{const c=open?'#2e9e5b':'#d1493a';
-    return `<polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
+  const red=(x,y,open,id)=>{const c=open?'#2e9e5b':'#d1493a';
+    return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-30}" width="38" height="49" fill="transparent"/>
+    <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
+    <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <path d="M${x} ${y-10} L${x} ${y-24} M${x-10} ${y-24} L${x+10} ${y-24}" stroke="#1d2733" stroke-width="2"/>`;};
-  g+=red(340,190,V.ctrl)+red(340,250,V.work);
+  g+=red(340,190,V.ctrl,'ctrl')+red(340,250,V.work,'work');
   g+=`<text x="352" y="218" text-anchor="middle" font-size="10" style="font-size:10px">Reducing Valve</text>
       <text x="352" y="280" text-anchor="middle" font-size="10" style="font-size:10px">Reducing Valve</text>`;
   /* 밸브 */
-  g+=valve('dis',228,180,'토출',-36,-36);
-  g+=valve('start',392,130,'시동',0,-34);
+  g+=valve('dis',228,180,'토출',-6,-38);
+  g+=valve('start',392,130,'시동',0,-22);
   const v=$('verdict');
   const low=press<18;
   v.classList.toggle('bad',low||safetyOpen||!!notice);
-  v.textContent=safetyOpen?'Safety Valve 세이프티 밸브가 31 bar에서 열려 공기를 분출하고 있습니다. 압력이 내려가면 닫힙니다.':notice?notice:charging&&using?'충전하면서 사용 중입니다. Air Receiver 압력을 지켜보세요.'
-    :charging?'충전 중입니다. Air Receiver 압력이 올라갑니다.'
-    :low?'Air Receiver 압력이 낮습니다. 컴프레서를 기동해 충전하세요.'
-    :using?'사용 중입니다. 쓰는 만큼 Air Receiver 압력이 내려갑니다.'
+  v.textContent=safetyOpen?'Safety Valve 세이프티 밸브가 31 bar에서 열려 공기를 분출하고 있습니다. 압력이 내려가면 닫힙니다.':notice?notice:charging&&using?'충전하면서 사용 중입니다. Air Reservoir 압력을 지켜보세요.'
+    :charging?'충전 중입니다. Air Reservoir 압력이 올라갑니다.'
+    :low?'Air Reservoir 압력이 낮습니다. 컴프레서를 기동해 충전하세요.'
+    :using?'사용 중입니다. 쓰는 만큼 Air Reservoir 압력이 내려갑니다.'
     :'라인업부터 하세요. 토출 밸브를 열고 컴프레서를 기동하세요.';
   pid.innerHTML=g;
   pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{

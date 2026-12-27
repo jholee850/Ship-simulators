@@ -165,10 +165,10 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </div></section>
 
 <section class="page" id="p3">
-  <div class="card"><p class="lead">스위치로 라인업하고, 청수 펌프를 돌려 보세요.</p>
+  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, 청수 펌프를 돌려 보세요.</p>
   <p class="note">순서: ① 공급 목적지 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다. 압력이 약 5 bar에 닿으면 펌프가 자동 정지하고, 약 3 bar로 떨어지면 다시 기동합니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="8 94 466 268" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div class="verdict" id="verdict"></div>
       <details><summary>자세히 보기</summary><p>Fresh Water Generator에서 만든 청수는 FW Storage Tank에 모이고, 이 화면은 거기서부터의 공급 라인업입니다.</p><p>실무에서는 하이드로포어 압력 스위치(PS = Pressure Switch = 압력 스위치)가 펌프를 자동으로 켜고 끕니다. 수위는 게이지 글라스 1/2~3/4를 유지합니다.</p><p>펌프가 짧게 자주 돌면 공기 쿠션이 사라진 신호입니다. 공기를 보충해야 합니다.</p></details>
@@ -244,14 +244,17 @@ let pumpA=false,pumpB=false,notice='';
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
-  return `<g class="vlv" data-v="${id}">
+  return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/><circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
-function pumpSym(x,y,on){
-  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
-    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+function pumpSym(x,y,on,id,label){
+  return `<g class="vlv" data-sw="${id}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
+    <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
+    <text x="${x-64}" y="${y+4}" text-anchor="end" font-size="10.5" style="font-size:10.5px">${label}</text></g>`;
 }
 function sw(id,x,y,w,label,on){return `<g class="vlv" data-sw="${id}">
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
@@ -280,9 +283,6 @@ function draw(){
   const destFlow=dest.length&&press>2.7;
   const deadhead=running&&!V.suc;
   let g='';
-  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  const vsw=[['suc','흡입',V.suc],['acc','거주구',V.acc],['gal','갤리',V.gal],['cal','온수',V.cal]];
-  vsw.forEach(([id,label,on],k)=>{g+=sw(id,14+k*80,40,76,label,on);});
   /* 배관: 탱크 -> 펌프 -> 하이드로포어 -> 공급 헤더 */
   g+=`<path class="pipe" d="M84 300 L150 300 L150 190"/><path class="flow ${charging?'on':''}" d="M84 300 L150 300 L150 190"/>`;
   g+=`<path class="pipe" d="M212 190 L300 190 L300 150"/>
@@ -300,9 +300,7 @@ function draw(){
       <text x="73" y="314" text-anchor="middle" font-size="10.5">LT</text>`;
   /* 펌프 A/B */
   g+=`<path class="pipe" d="M150 166 L150 214 M150 166 L157 166 M150 214 L157 214 M201 166 L212 166 L212 190 M201 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,pumpA)+pumpSym(179,214,pumpB);
-  g+=sw('pumpA',28,154,100,'FW Pump A',pumpA);
-  g+=sw('pumpB',28,202,100,'FW Pump B',pumpB);
+  g+=pumpSym(179,166,pumpA,'pumpA','FW Pump A')+pumpSym(179,214,pumpB,'pumpB','FW Pump B');
   /* 흡입 밸브 + 리미트 스위치 */
   g+=valve('suc',132,300,'흡입',14,30);
   g+=`<rect x="120" y="258" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>

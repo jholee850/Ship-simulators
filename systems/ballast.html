@@ -202,11 +202,11 @@ a{color:var(--blue);font-weight:700}
 </div></section>
 
 <section class="page" id="p3">
-  <div class="card"><p class="lead">스위치로 라인업하고, 펌프를 돌려 보세요.</p>
+  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, 펌프를 돌려 보세요.</p>
 
   <p class="note">순서: ① 목적지 밸브 열기 ② 흡입 밸브 열기 ③ 펌프 기동. 초록 LED가 열림/운전입니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="발라스트 P&ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 118 480 244" role="img" aria-label="발라스트 P&ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div style="display:flex;gap:8px;margin-top:8px">
         <button id="tripA" style="flex:1">1번 고장</button>
@@ -299,19 +299,21 @@ const V={sea:false,over:false,t1:false,t2:false,t3:false,t4:false,t5:false};
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
-  return `<g class="vlv" data-v="${id}">
+  return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/><circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
-function pumpSym(x,y,name,on,fault){
+function pumpSym(x,y,name,on,fault,id){
   if(fault)return `<circle cx="${x}" cy="${y}" r="15" fill="#fdecea" stroke="#d1493a" stroke-width="3"/>
     <polygon points="${x},${y-9} ${x-8},${y+7} ${x+8},${y+7}" fill="#d1493a"/>
     <text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">!</text>
     <text x="${x}" y="${y+30}" text-anchor="middle" font-size="10.5" fill="#d1493a">고장 · 리셋 필요</text>`;
-  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
+  return `<g class="vlv" data-sw="${id}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="15" class="sym"/>
     <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
-    `;
+    <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
+    <text x="${x-28}" y="${y+4}" text-anchor="end" font-size="11">${name}</text></g>`;
 }
 function draw(){
   const running=pumpA||pumpB;
@@ -321,14 +323,14 @@ function draw(){
   const deadhead=running&&!filling&&!discharging;
   let g='';
   /* 선체 외판 바운더리: 오른쪽 선외 배출 */
-  g+=`<line x1="452" y1="36" x2="452" y2="330" stroke="#33424f" stroke-width="2.6" stroke-dasharray="12 7"/>
-      <text x="448" y="28" text-anchor="end" class="m">선체 외판 Hull Shell</text>
-      <text x="456" y="28" class="m">선외</text>`;
+  g+=`<line x1="452" y1="146" x2="452" y2="330" stroke="#33424f" stroke-width="2.6" stroke-dasharray="12 7"/>
+      <text x="448" y="138" text-anchor="end" class="m">선체 외판 Hull Shell</text>
+      <text x="456" y="138" class="m">선외</text>`;
   /* 배관 */
   const seaLine='M20 300 L150 300 L150 190';
   g+=`<path class="pipe" d="${seaLine}"/><path class="flow ${filling?'on':''}" d="${seaLine}"/>`;
-  g+=`<path class="pipe" d="M212 190 L472 190"/>`;
-  const segX=[212,252,292,332,372,412,446,472];
+  g+=`<path class="pipe" d="M212 190 L466 190"/>`;
+  const segX=[212,252,292,332,372,412,446,466];
   for(let k=0;k<segX.length-1;k++){
     const a=segX[k],b=segX[k+1];
     let on=false;
@@ -352,7 +354,7 @@ function draw(){
       <text x="20" y="348" text-anchor="middle">바다</text>`;
   /* 펌프 A/B */
   g+=`<path class="pipe" d="M150 190 L168 190 M168 166 L168 214 M190 166 L212 166 L212 190 M190 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,'펌프 A',pumpA,faultA)+pumpSym(179,214,'펌프 B',pumpB,faultB);
+  g+=pumpSym(179,166,'펌프 A',pumpA,faultA,'pumpA')+pumpSym(179,214,'펌프 B',pumpB,faultB,'pumpB');
   /* 밸브 */
   g+=valve('sea',140,300,'흡입 밸브',52,-18);
   g+=`<rect x="128" y="258" width="24" height="14" fill="${V.sea?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
@@ -382,11 +384,6 @@ function draw(){
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
     <circle cx="${x+14}" cy="${y+12}" r="5.5" fill="${on?'#2e9e5b':'#d1493a'}"/>
     <text x="${x+24}" y="${y+16}" font-size="10.5" style="text-anchor:start">${label}</text></g>`;
-  const vsw=[['sea','흡입',V.sea],['t1','1번',V.t1],['t2','2번',V.t2],['t3','3번',V.t3],['t4','4번',V.t4],['t5','5번',V.t5],['over','선외',V.over]];
-  vsw.forEach(([id,label,on],k)=>{g+=sw(id,14+k*64,40,60,label,on);});
-  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  g+=sw('pumpA',56,154,72,'펌프 A',pumpA);
-  g+=sw('pumpB',56,202,72,'펌프 B',pumpB);
   pid.innerHTML=g;
   pid.querySelectorAll('[data-sw]').forEach(el=>el.addEventListener('click',()=>{
     const id=el.dataset.sw;

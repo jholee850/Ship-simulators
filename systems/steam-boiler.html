@@ -153,10 +153,10 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </div></section>
 
 <section class="page" id="p3">
-  <div class="card"><p class="lead">스위치로 라인업하고, 피드 펌프를 돌려 보세요.</p>
+  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, 피드 펌프를 돌려 보세요.</p>
   <p class="note">순서: ① 급수 밸브 열기 ② 흡입 밸브 열기 ③ 피드 펌프 기동. 스팀 소비자 밸브를 열면 보일러 수위가 서서히 내려갑니다.</p></div>
   <div class="simGrid">
-    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="0 0 480 362" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
+    <div class="card"><div class="pidwrap"><svg id="pid" viewBox="8 60 466 302" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
       <div class="verdict" id="verdict"></div>
       <details><summary>자세히 보기</summary><p>급수 조절 밸브는 공압 구동이 흔해 7kg 컨트롤 에어와 연결됩니다. 피드 체크 밸브가 보일러 압력의 역류를 막습니다.</p><p>게이지 글라스는 2개 이상이며 하나는 직독식입니다. LT 지시와 다르면 게이지 글라스를 믿고 확인합니다.</p></details>
@@ -209,14 +209,17 @@ let pumpA=false,pumpB=false,notice='';
 function arrow(x,y,deg){return `<polygon points="0,-6 11,0 0,6" transform="translate(${x},${y}) rotate(${deg})" fill="#33424f"/>`;}
 function valve(id,x,y,label,dx,dy,short){
   const open=V[id],c=open?'#2e9e5b':'#d1493a';
-  return `<g class="vlv" data-v="${id}">
+  return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/><circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <text x="${x+(dx||0)}" y="${y+(dy||-18)}">${label}${short?'':(open?' 열림':' 닫힘')}</text></g>`;
 }
-function pumpSym(x,y,on){
-  return `<circle cx="${x}" cy="${y}" r="15" class="sym"/>
-    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>`;
+function pumpSym(x,y,on,id,label){
+  return `<g class="vlv" data-sw="${id}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="15" class="sym"/>
+    <polygon points="${x-6},${y-7.5} ${x-6},${y+7.5} ${x+8},${y}" fill="${on?'#2e9e5b':'#1d2733'}"/>
+    <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${on?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
+    <text x="${x-64}" y="${y+4}" text-anchor="end" font-size="10.5" style="font-size:10.5px">${label}</text></g>`;
 }
 function sw(id,x,y,w,label,on){return `<g class="vlv" data-sw="${id}">
     <rect x="${x}" y="${y}" width="${w}" height="24" rx="12" fill="#fff" stroke="#33424f" stroke-width="2"/>
@@ -243,9 +246,6 @@ function draw(){
   const deadhead=running&&!feeding;
   const consumers=['fo','coil'].filter(k=>V[k]);
   let g='';
-  g+=`<text x="8" y="32" font-size="13" font-weight="700">밸브 스위치 (초록=열림)</text>`;
-  const vsw=[['suc','흡입',V.suc],['feed','급수',V.feed],['fo','FO히터',V.fo],['coil','탱크 히팅코일',V.coil]];
-  vsw.forEach(([id,label,on],k)=>{g+=sw(id,14+k*92,40,88,label,on);});
   /* 급수 라인 */
   g+=`<path class="pipe" d="M84 300 L150 300 L150 190"/><path class="flow ${feeding?'on':''}" d="M84 300 L150 300 L150 190"/>`;
   g+=`<path class="pipe" d="M212 190 L330 190 L330 240"/><path class="flow ${feeding?'on':''}" d="M212 190 L330 190 L330 240"/>`;
@@ -258,9 +258,7 @@ function draw(){
       <text x="72" y="350" text-anchor="middle" font-size="10.5">Cascade Tank</text>`;
   /* 펌프 */
   g+=`<path class="pipe" d="M150 166 L150 214 M150 166 L157 166 M150 214 L157 214 M201 166 L212 166 L212 190 M201 214 L212 214 L212 190"/>`;
-  g+=pumpSym(179,166,pumpA)+pumpSym(179,214,pumpB);
-  g+=sw('pumpA',28,154,100,'Feed Pump A',pumpA);
-  g+=sw('pumpB',28,202,100,'Feed Pump B',pumpB);
+  g+=pumpSym(179,166,pumpA,'pumpA','Feed Pump A')+pumpSym(179,214,pumpB,'pumpB','Feed Pump B');
   g+=valve('suc',132,300,'흡입',14,30);
   g+=`<rect x="120" y="258" width="24" height="14" fill="${V.suc?'#2e9e5b':'#fff'}" stroke="#1d2733" stroke-width="1.8"/>
       <text x="104" y="244" text-anchor="middle" font-size="9.5">Limit Switch</text>
