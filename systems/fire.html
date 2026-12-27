@@ -49,7 +49,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <button data-p="p1" class="on">① 목적</button>
   <button data-p="p2">② 장비 배치</button>
   <button data-p="p3">③ P&amp;ID</button>
-  <button data-p="p4">④ 비상 펌프</button>
+  <button data-p="p4">④ Emergency Pump</button>
   <button data-p="p6">⑤ 약자</button>
 </nav>
 
@@ -63,7 +63,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <p class="lead">바닷물을 파이어 메인에 채워, 화재 때 어디서든 호스로 물을 쏠 수 있게 합니다.</p>
   <div class="bigchain">급수: 바다 → Bilge/GS/Fire Pump → <span class="hl">파이어 메인</span></div>
   <div class="bigchain">방수: 하이드런트 → 호스 → <span class="hl">화재 지점</span></div>
-  <p class="note">기관실 펌프는 <b>Bilge/GS/Fire Pump</b> 2대가 병렬로 설치되어 빌지·잡용수·소화를 공용으로 맡습니다. <b>GS</b> = General Service = 잡용수입니다. 기관실 펌프가 못 돌 때를 대비해 기관실 밖에 비상 파이어 펌프를 따로 둡니다.</p>
+  <p class="note">기관실 펌프는 <b>Bilge/GS/Fire Pump</b> 2대가 병렬로 설치되어 빌지·잡용수·소화를 공용으로 맡습니다. <b>GS</b> = General Service = 잡용수입니다. 기관실 펌프가 못 돌 때를 대비해 기관실 밖에 Emergency Fire Pump를 따로 둡니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 218" role="img" aria-label="바다에서 하이드런트까지 전체 흐름">
     <text x="14" y="28" font-size="17" font-weight="700">바다에서 하이드런트까지 한 흐름입니다</text>
     <path d="M82 150 L100 150 M100 122 L100 178 M100 122 L113 122 M100 178 L113 178" stroke="#2b78c5" stroke-width="4" fill="none"/>
@@ -100,18 +100,18 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </section>
 
 <section class="page" id="p4"><div class="card">
-  <p class="lead">비상 파이어 펌프는 마지막 보루입니다. 주 펌프를 쓸 수 없는 비상시에 단독으로 공급합니다.</p>
-  <p class="note"><b>SOLAS</b> = Safety of Life at Sea = 해상인명안전협약. SOLAS II-2/10에서 파이어 펌프와 비상 파이어 펌프를 요구합니다.</p>
-  <div class="pidwrap"><svg viewBox="0 0 480 300" role="img" aria-label="주 펌프와 비상 펌프 비교">
+  <p class="lead">Emergency Fire Pump는 마지막 보루입니다. 주 펌프를 쓸 수 없는 비상시에 단독으로 공급합니다.</p>
+  <p class="note"><b>SOLAS</b> = Safety of Life at Sea = 해상인명안전협약. SOLAS II-2/10에서 Fire Pump와 Emergency Fire Pump를 요구합니다.</p>
+  <div class="pidwrap"><svg viewBox="0 0 480 300" role="img" aria-label="Fire Pump와 Emergency Fire Pump 비교">
     <rect x="4" y="6" width="472" height="128" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="30" font-size="17" font-weight="700">Normal — 기관실 파이어 펌프</text>
+    <text x="14" y="30" font-size="17" font-weight="700">Normal — Bilge/GS/Fire Pump</text>
     <path class="pipe" d="M30 86 L450 86"/><path class="flow on" d="M30 86 L450 86"/>
     <text x="52" y="76" text-anchor="middle" font-size="11">Sea Chest</text>
     <circle cx="200" cy="86" r="22" class="sym"/><polygon points="191,75 191,97 211,86" fill="#2e9e5b"/>
     <text x="200" y="126" text-anchor="middle" font-size="11">Bilge/GS/Fire Pump No.1·No.2 (기관실)</text>
     <text x="392" y="80" text-anchor="middle" font-size="11">Fire Main</text>
     <rect x="4" y="146" width="472" height="128" rx="10" fill="none" stroke="#d1493a" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="170" font-size="17" font-weight="700">Emergency — 비상 파이어 펌프</text>
+    <text x="14" y="170" font-size="17" font-weight="700">Emergency — Emergency Fire Pump</text>
     <path class="pipe" d="M30 226 L450 226"/><path class="flow on" style="stroke:#d1493a" d="M30 226 L450 226"/>
     <text x="52" y="216" text-anchor="middle" font-size="11">독립 해수 흡입</text>
     <circle cx="200" cy="226" r="22" fill="#fdecea" stroke="#d1493a" stroke-width="2.4"/>
@@ -124,7 +124,7 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
   <table>
     <tr><th>확인 사항</th><th>뜻</th></tr>
     <tr><td><b>메인 압력 저</b></td><td>펌프 자동 기동(PSL = Pressure Switch Low, 압력 저 스위치)을 확인합니다</td></tr>
-    <tr><td><b>비상 펌프 시험</b></td><td>정기적으로 실제 방수까지 확인합니다</td></tr>
+    <tr><td><b>Emergency Fire Pump 시험</b></td><td>정기적으로 실제 방수까지 확인합니다</td></tr>
     <tr><td><b>차단 밸브</b></td><td>기관실 경계 밸브 위치를 평소에 확인합니다</td></tr>
   </table>
 </div></section>

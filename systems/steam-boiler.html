@@ -65,9 +65,9 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </div>
   <p class="lead">배에서 열이 필요한 곳은 많습니다. 그 열을 한곳에서 만들어 파이프로 나르는 것이 스팀입니다.</p>
   <div class="bigchain">공급: 스팀 → <span class="hl">연료·탱크·청정기 가열</span></div>
-  <div class="bigchain">회수: 응축수 → 피드 펌프 → <span class="hl">보일러</span></div>
+  <div class="bigchain">회수: 응축수 → Feed Pump → <span class="hl">보일러</span></div>
   <p class="note">연료유는 데워야 흐르고, 탱크는 데워야 굳지 않으며, 청수 온수와 주방·난방에도 열이 필요합니다. <b>7K</b>는 7kg/cm²급 스팀이라는 뜻입니다. 식은 응축수는 버리지 않고 회수해 다시 씁니다.</p>
-  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 195" role="img" aria-label="스팀 전체 흐름: 보일러에서 소비자로, 응축수는 피드 펌프로 보일러에 복귀">
+  <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 195" role="img" aria-label="스팀 전체 흐름: 보일러에서 소비자로, 응축수는 Feed Pump로 보일러에 복귀">
     <text x="14" y="28" font-size="17" font-weight="700">스팀은 돌고 돕니다</text>
     <path d="M70 160 L70 96 Q70 68 120 68 Q170 68 170 96 L170 160 Z" fill="#f2d7c9" stroke="#1d2733" stroke-width="2.4"/>
     <path d="M74 128 L166 128 L166 156 L74 156 Z" fill="#4f9fd8"/>
@@ -156,8 +156,8 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 </div></section>
 
 <section class="page" id="p3">
-  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, 피드 펌프를 돌려 보세요.</p>
-  <p class="note">순서: ① 급수 밸브 열기 ② 흡입 밸브 열기 ③ 피드 펌프 기동. 스팀 소비자 밸브를 열면 보일러 수위가 서서히 내려갑니다.</p></div>
+  <div class="card"><p class="lead">밸브·펌프를 직접 눌러 라인업하고, Feed Pump를 돌려 보세요.</p>
+  <p class="note">순서: ① 급수 밸브 열기 ② 흡입 밸브 열기 ③ Feed Pump 기동. 스팀 소비자 밸브를 열면 보일러 수위가 서서히 내려갑니다.</p></div>
   <div class="simGrid">
     <div class="card"><div class="pidwrap"><svg id="pid" viewBox="8 60 466 302" role="img" aria-label="P&amp;ID 라인업 시뮬레이션"></svg></div></div>
     <div class="card">
@@ -293,7 +293,7 @@ function draw(){
   bindSwitches(()=>V.suc);
   const v=$('verdict');v.classList.toggle('bad',deadhead||drum<=18||!!notice);
   v.textContent=notice?notice:drum<=18?'수위 저저(LALL) — 버너가 트립했습니다. 급수를 회복하고 원인을 확인하세요.'
-    :!running?'라인업부터 하세요. 흡입·급수 밸브를 열고 피드 펌프를 기동하세요.'
+    :!running?'라인업부터 하세요. 흡입·급수 밸브를 열고 Feed Pump를 기동하세요.'
     :deadhead?'펌프는 도는데 급수가 안 됩니다. 흡입과 급수 밸브를 확인하세요 — 무유량 운전입니다.'
     :'급수 중입니다. 스팀 소비자를 열면 수위가 내려가니 급수와 균형을 맞추세요.';
   return {feeding,consumers};

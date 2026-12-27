@@ -73,7 +73,7 @@ a{color:var(--blue);font-weight:700}
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">수집</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">분리</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">배출</span></div>
 </div>
   <p class="lead">선저에 고인 물을 모아, 기름을 걸러내고, 깨끗할 때만 바다로 버립니다.</p>
-  <div class="bigchain" style="font-size:clamp(16px,4.9vw,32px);white-space:nowrap">빌지 웰 → 펌프 → <span class="hl">OWS</span> → 선외 배출</div>
+  <div class="bigchain" style="font-size:clamp(15px,4.2vw,32px);white-space:nowrap">빌지 웰 → Bilge Pump → <span class="hl">OWS</span> → 선외 배출</div>
   <p class="note">설계 목적: 기관실 바닥으로 새어 나온 물과 기름이 선저에 고이지 않게 모아 처리하는 것입니다. 기름이 섞인 물은 그대로 버리면 해양오염이 되므로, OWS(Oily Water Separator, 유수분리기)로 걸러 15ppm 이하일 때만 배출합니다. 15ppm을 넘으면 Bilge Holding Tank(빌지 홀딩 탱크)로 돌아가, 다시 OWS로 넣어 처리합니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 200" role="img" aria-label="빌지 흐름">
     <rect x="4" y="30" width="472" height="120" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
@@ -115,7 +115,7 @@ a{color:var(--blue);font-weight:700}
 
   </svg></div>
   <p style="text-align:center;font-weight:800;margin:6px 0 2px">▼ 점선 구역(기관실)만 아래에 확대합니다</p>
-  <div class="pidwrap"><svg viewBox="0 0 480 310" role="img" aria-label="기관실 확대: 빌지 펌프와 OWS는 탱크톱 위, 빌지 웰과 홀딩 탱크는 이중저">
+  <div class="pidwrap"><svg viewBox="0 0 480 310" role="img" aria-label="기관실 확대: Bilge Pump와 OWS는 탱크톱 위, 빌지 웰과 홀딩 탱크는 이중저">
     <text x="14" y="24" font-size="15" font-weight="800">Engine Room 확대</text>
     <text x="466" y="24" text-anchor="end" font-size="11">기관실 안 장비 배치</text>
     <rect x="8" y="34" width="464" height="262" fill="#fffaf0" stroke="#e07a1f" stroke-width="3" stroke-dasharray="8 5"/>
@@ -141,7 +141,6 @@ a{color:var(--blue);font-weight:700}
     <text x="77" y="180" text-anchor="middle" font-size="10">Motor</text>
     <circle cx="140" cy="176" r="28" class="sym"/><polygon points="126,160 126,192 158,176" fill="#1d2733"/><rect x="106" y="208" width="68" height="8" fill="#c9d6de" stroke="#33424f" stroke-width="1.6"/>
     <text x="140" y="128" text-anchor="middle" font-size="12.5">Bilge Pump</text>
-    <text x="140" y="145" text-anchor="middle" font-size="11">빌지 펌프</text>
     <g class="eq"><path d="M260.0 214.0L257.0 222.0H268.0V216.0M350.0 214.0L353.0 222.0H342.0V216.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M250.0 110.0Q250.0 96.0 305.0 96.0Q360.0 96.0 360.0 110.0V202.0Q360.0 216.0 305.0 216.0Q250.0 216.0 250.0 202.0Z" fill="#fff" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M250.0 110.0H360.0M250.0 202.0H360.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M300.0 96.0V91.0H310.0V96.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <path d="M262 186 L348 186 M262 198 L348 198" stroke="#8aa5b1" stroke-width="2"/>
     <text x="305" y="140" text-anchor="middle" font-size="19" font-weight="800">OWS</text>
@@ -243,7 +242,7 @@ function draw(){
   const wy=332-lv/100*52;
   let g='';
   g+=`<text x="8" y="20" font-size="13" font-weight="700">스위치 (초록=운전)</text>`;
-  g+=sw('pump',140,4,96,'펌프',pump);
+  g+=sw('pump',140,4,110,'Bilge Pump',pump);
   g+=sw('src',248,4,170,src==='well'?'흡입: 빌지 웰':'흡입: 홀딩 재처리',src==='holding');
   g+=`<line x1="14" y1="270" x2="466" y2="270" stroke="#8d99a6" stroke-width="2" stroke-dasharray="10 6"/>
       <text x="128" y="282" class="m">탱크톱 아래 이중저</text>
@@ -269,8 +268,7 @@ function draw(){
   g+=`<circle cx="173" cy="182" r="23" class="sym"/>
       <polygon points="163,170 163,194 184,182" fill="#1d2733"/>
       <rect x="158" y="205" width="30" height="7" fill="#1d2733"/>
-      <text x="168" y="240" text-anchor="middle">빌지 펌프</text>
-      <text x="173" y="252" text-anchor="middle" class="m">Bilge Pump</text>`;
+      <text x="173" y="240" text-anchor="middle" class="m">Bilge Pump</text>`;
   g+=`<rect x="238" y="228" width="78" height="8" fill="#33424f"/>
       <path d="M246 228 L246 150 Q246 136 260 136 Q274 136 274 150 L274 228 Z" fill="#bcd6de" stroke="#1d2733" stroke-width="2.2"/>
       <path d="M282 228 L282 150 Q282 136 296 136 Q310 136 310 150 L310 228 Z" fill="#bcd6de" stroke="#1d2733" stroke-width="2.2"/>

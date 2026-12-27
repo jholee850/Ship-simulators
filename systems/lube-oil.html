@@ -136,7 +136,7 @@ a{color:var(--blue);font-weight:700}
     <rect x="10" y="40" width="140" height="110" rx="12" fill="#fff3d6" stroke="#d99a16" stroke-width="2.4"/>
     <text x="80" y="74" text-anchor="middle" font-size="17" font-weight="700">1단계 PSL</text>
     <text x="80" y="100" text-anchor="middle" font-size="12">압력 저 알람</text>
-    <text x="80" y="122" text-anchor="middle" font-size="12">스탠바이 펌프</text>
+    <text x="80" y="122" text-anchor="middle" font-size="12">Standby Pump</text>
     <text x="80" y="140" text-anchor="middle" font-size="12">자동 기동 + 감속</text>
     <rect x="170" y="40" width="140" height="110" rx="12" fill="#fde3d6" stroke="#e07a1f" stroke-width="2.4"/>
     <text x="240" y="74" text-anchor="middle" font-size="17" font-weight="700">2단계 PSLL</text>
@@ -162,7 +162,7 @@ a{color:var(--blue);font-weight:700}
     <input type="range" id="clogSlider" min="0" max="100" value="10" style="width:100%"></label>
   <p class="note" id="clogTxt"></p>
   <details><summary>자세히 보기</summary>
-    <p>PSL = Pressure Switch Low = 압력 저 스위치, PSLL은 그보다 더 낮은 2단계입니다. 스탠바이 펌프가 기동해도 압력이 회복되지 않으면 Filter 막힘 같은 원인을 차압으로 확인합니다.</p>
+    <p>PSL = Pressure Switch Low = 압력 저 스위치, PSLL은 그보다 더 낮은 2단계입니다. Standby Pump가 기동해도 압력이 회복되지 않으면 Filter 막힘 같은 원인을 차압으로 확인합니다.</p>
   </details>
 </div></section><section class="page" id="p5"><div class="card">
   <p class="lead">이 시스템에서 새로 나온 약자</p>
@@ -339,7 +339,7 @@ const clog=$('clogSlider');
 function clogDraw(){const v=+clog.value;$('clogVal').textContent=v+'%';
   $('clogTxt').textContent=v<40?'Filter가 깨끗합니다. 기관 입구 압력이 정상입니다.'
     :v<75?'Filter가 막히고 있습니다. 차압(PDT)이 올라가고 기관 입구 압력이 떨어집니다.'
-    :'심하게 막혔습니다. PSL 알람과 스탠바이 펌프 기동, 감속 단계입니다. Filter를 확인하세요.';}
+    :'심하게 막혔습니다. PSL 알람과 Standby Pump 기동, 감속 단계입니다. Filter를 확인하세요.';}
 clog.addEventListener('input',clogDraw);clogDraw();
 const flowToggle=$('flowToggle');
 flowToggle.addEventListener('click',()=>{
