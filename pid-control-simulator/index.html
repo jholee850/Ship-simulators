@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>PID Control Simulator</title>
+<style>
+  :root{
+    --bg:#f7f1e3; --card:#fffdf6; --ink:#22304a; --sub:#525c6b;
+    --navy:#1b3a6b; --orange:#c2570f; --blue:#1f6fc4; --green:#1e7d46;
+    --line:#e3d9c4; --panel:#fdfaf1; --track:#e8e0cc; --hl:#ffe58a;
+    --pvline:#1b3a6b; --pipe:#eaf3fb; --flange:#c9d6ee; --cream:#fdfaf1;
+    --inksvg:#22304a; --actfill:#dfe7f2; --stem:#9db9e8;
+    --stripe:#d8cdb2; --ground:#7a6f52;
+    --x-low:#1565c0; --x-base:#1e8e4f; --x-high:#d92d20;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#171a21; --card:#22262f; --ink:#f0ead8; --sub:#bcc2cf;
+      --navy:#2c4f8a; --orange:#ffa04d; --blue:#62aef7; --green:#4cc97a;
+      --line:#3a3f4c; --panel:#1d2129; --track:#3a3f4c; --hl:#8a6d1a;
+      --pvline:#8fc1f5; --pipe:#1d2b3f; --flange:#33455f; --cream:#2b303c;
+      --inksvg:#e8e2d0; --actfill:#2a3648; --stem:#5b7bab;
+      --stripe:#3a3f4c; --ground:#a79c80;
+      --x-low:#62aef7; --x-base:#4cc97a; --x-high:#ff7373; }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    overflow:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  main{max-width:640px; margin:0 auto; height:100%; display:flex; flex-direction:column;
+    padding:7px 12px 6px; gap:6px}
+  button{font:inherit; cursor:pointer; color:inherit}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+
+  /* tabs */
+  .tabwrap{display:flex; flex-direction:column; gap:2px; flex:none}
+  .simlabel{position:relative; text-align:center; font-size:10.5px; font-weight:800;
+    letter-spacing:1.5px; color:var(--sub); line-height:1.1; padding-bottom:6px;
+    margin-left:calc((100% - 20px)*2/5 + 10px); width:calc((100% - 20px)*2/5 + 5px)}
+  .simlabel::before{content:""; position:absolute; left:2px; right:2px; bottom:0; height:5px;
+    border:1.5px solid var(--sub); border-bottom:none; border-radius:6px 6px 0 0; opacity:.65}
+  .tabs{display:grid; grid-template-columns:repeat(5,1fr); gap:5px; flex:none}
+  .tabs button{min-height:44px; border:2px solid var(--line); border-radius:14px;
+    background:var(--card); font-size:15.5px; font-weight:700; padding:4px 2px}
+  .tabs button.on{background:var(--navy); border-color:var(--navy); color:#fdfaf1}
+  .panel{flex:1; min-height:0; display:none; flex-direction:column; gap:8px}
+  .panel.on{display:flex}
+  .scroll{overflow-y:auto; padding-bottom:6px}
+
+  /* ① backbone */
+  .chain{position:relative; display:flex; flex-direction:column; align-items:center; gap:0; padding-right:44px}
+  .node{width:min(88%,430px); background:var(--card); border:2px solid var(--line);
+    border-radius:16px; padding:9px 14px; text-align:center}
+  .node .big{font-size:25px; font-weight:800; line-height:1.15}
+  .node .en{font-size:13px; color:var(--sub); font-weight:600}
+  .node.pid{border-color:var(--navy); background:var(--navy); color:#fdfaf1}
+  .node.pid .en{color:#c9d6ee}
+  .arrow{font-size:19px; line-height:1.25; color:var(--sub); font-weight:800}
+  .feedback{position:absolute; right:2px; top:6%; bottom:6%; width:36px;
+    border:3px dashed var(--orange); border-left:none; border-radius:0 18px 18px 0}
+  .feedback::before{content:""; position:absolute; left:calc(-1*var(--fbgap,24px)); top:-3px;
+    width:var(--fbgap,24px); border-top:3px dashed var(--orange)}
+  .feedback::after{content:""; position:absolute; left:calc(-1*var(--fbgap,24px) - 12px); top:-9px; width:0; height:0;
+    border-top:7.5px solid transparent; border-bottom:7.5px solid transparent;
+    border-right:12px solid var(--orange)}
+  .feedback .fbtail{position:absolute; left:calc(-1*var(--fbgap,24px)); bottom:-3px;
+    width:var(--fbgap,24px);
+    border-bottom:3px dashed var(--orange)}
+  .feedback span{position:absolute; left:4px; top:50%; transform:translate(-50%,-50%) rotate(90deg);
+    transform-origin:center; white-space:nowrap; font-size:13.5px; font-weight:800; color:var(--orange);
+    background:var(--bg); padding:2px 6px}
+  .pidcards{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .pidcard{background:var(--card); border:2px solid var(--line); border-radius:16px;
+    padding:10px 8px; text-align:center}
+  .pidcard .L{font-size:34px; font-weight:900; line-height:1}
+  .pidcard .en{font-size:12.5px; font-weight:700; color:var(--sub); margin:3px 0 5px}
+  .pidcard .ko{font-size:15.5px; font-weight:700; line-height:1.35}
+  .cP{color:var(--orange)} .cI{color:var(--blue)} .cD{color:var(--green)}
+  .oneline{text-align:center; font-size:21px; font-weight:800; padding:2px 0}
+  details{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px 14px}
+  summary{font-weight:800; font-size:16px; min-height:36px; display:flex; align-items:center; cursor:pointer}
+  details p{font-size:15.5px; line-height:1.6; margin:8px 0}
+  .formula{text-align:center; font-size:19px; font-weight:800; padding:6px 0}
+  mark{background:var(--hl); color:inherit; padding:0 3px; border-radius:4px}
+
+  /* sim common */
+  .simtitle{flex:none; display:flex; align-items:baseline; justify-content:space-between;
+    gap:8px; height:21px; white-space:nowrap; font-size:17px; font-weight:900;
+    line-height:1.15; padding:0 2px}
+  .simtitle .mvfull{font-size:11px; font-weight:700; color:var(--sub); letter-spacing:-.3px}
+  /* one fixed-height line: values never wrap or push the controls below */
+  .status{display:flex; align-items:center; gap:10px; flex:none; height:36px;
+    margin-top:-3px; padding:0 2px; white-space:nowrap}
+  .status .pv{font-size:28px; font-weight:900; line-height:1;
+    font-variant-numeric:tabular-nums}
+  .status .pv{color:var(--pvline)}
+  .status .pv small{font-size:13.5px; font-weight:700}
+  .status .sp{font-size:16.5px; font-weight:800; color:var(--orange); font-variant-numeric:tabular-nums}
+  .status .mv{margin-left:auto; font-size:13.5px; font-weight:700; color:var(--sub);
+    font-variant-numeric:tabular-nums; text-align:right}
+  .anim{background:var(--panel); border:2px solid var(--line); border-radius:16px;
+    flex:1 1 0; min-height:126px; overflow:hidden}
+  .anim svg{width:100%; height:100%; display:block}
+  .graphwrap{background:var(--panel); border:2px solid var(--line); border-radius:16px;
+    height:clamp(88px,13dvh,124px); flex:none; display:flex; flex-direction:column; padding:5px 8px 4px}
+  .graphhead{display:flex; gap:12px; font-size:12.5px; font-weight:700; color:var(--sub); flex:none}
+  .graphhead .lg-sp{color:var(--orange)} .graphhead .lg-pv{color:var(--pvline)}
+  .graphhead .win{margin-left:auto}
+  .graphwrap canvas{flex:1; min-height:0; width:100%}
+  .bars{display:flex; flex-direction:column; gap:3px; flex:none; padding:0 2px}
+  .bar{display:grid; grid-template-columns:20px 1fr 58px; align-items:center; gap:8px; height:17px}
+  .bar .bl{font-size:16px; font-weight:900; text-align:center}
+  .bar .track{position:relative; height:12px; background:var(--track); border-radius:6px}
+  .bar .track::after{content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:2px;
+    background:var(--sub); opacity:.55}
+  .bar .fill{position:absolute; top:0; height:100%; border-radius:6px}
+  .bar .bv{font-size:14px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums}
+  /* fixed one-line height: changing the message never moves the controls */
+  .verdict{flex:none; height:42px; display:flex; align-items:center; justify-content:center;
+    text-align:center; white-space:nowrap; letter-spacing:-.4px;
+    background:var(--card); border:2px solid var(--line); border-radius:14px;
+    font-size:16px; font-weight:800; line-height:1.3; padding:0 8px}
+  .btnrow{display:flex; gap:6px; flex:none}
+  .btnrow button{flex:1; min-height:42px; white-space:nowrap; border-radius:13px; border:2px solid var(--line);
+    background:var(--card); font-size:15px; font-weight:800; padding:4px 2px}
+  .btnrow button.preset.on{background:var(--navy); border-color:var(--navy); color:#fdfaf1}
+  .btnrow button.act{border-color:var(--orange); color:var(--orange)}
+  .btnrow button:disabled{opacity:.45; cursor:default}
+  .sliders{display:flex; flex-direction:column; flex:none}
+  .srow{display:grid; grid-template-columns:206px minmax(64px,1fr) 50px; align-items:center; gap:6px; height:36px}
+  .srow label{font-size:15.5px; font-weight:800; white-space:nowrap}
+  .srow label small{font-size:11.5px; color:var(--sub); font-weight:700; letter-spacing:-.5px}
+  .srow .sv{font-size:15px; font-weight:800; text-align:right; font-variant-numeric:tabular-nums}
+  .srow input[type=range]{width:100%; height:36px; margin:0; cursor:pointer}
+  #t3,#t4{gap:6px}
+  /* vertical Kp/Ki/Kd faders: handle height = value size */
+  .faders{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; flex:none; padding-top:2px}
+  .fader{display:flex; flex-direction:column; align-items:center; min-width:0}
+  .fval{height:21px; font-size:17px; font-weight:900; line-height:1.2; color:var(--fc);
+    font-variant-numeric:tabular-nums}
+  .ftrack{position:relative; width:56px; height:clamp(88px,15dvh,118px);
+    touch-action:none; cursor:pointer; -webkit-user-select:none; user-select:none;
+    -webkit-tap-highlight-color:transparent}
+  .ftrack::before{content:""; position:absolute; left:50%; top:14px; bottom:14px; width:10px;
+    transform:translateX(-50%); background:var(--track); border-radius:5px}
+  .ffill{position:absolute; left:50%; bottom:14px; width:10px; transform:translateX(-50%);
+    background:var(--fc); border-radius:5px}
+  .ftick{position:absolute; left:50%; width:30px; height:3px; transform:translate(-50%,50%);
+    background:var(--sub); border-radius:2px; opacity:.85}
+  .fticklab{position:absolute; left:calc(50% + 25px); transform:translateY(50%);
+    font-size:10px; font-weight:800; color:var(--sub); white-space:nowrap; line-height:1}
+  .fthumb{position:absolute; left:50%; width:46px; height:26px; transform:translate(-50%,50%);
+    background:var(--card); border:3px solid var(--fc); border-radius:9px;
+    box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .fthumb::after{content:""; position:absolute; left:8px; right:8px; top:50%; height:3px;
+    transform:translateY(-50%); background:var(--fc); border-radius:2px; opacity:.55}
+  .ftrack:active .fthumb{transform:translate(-50%,50%) scale(1.07)}
+  .ftrack:focus-visible{outline:none}
+  .ftrack:focus-visible .fthumb{box-shadow:0 0 0 3px var(--blue),0 2px 6px rgba(0,0,0,.25)}
+  .fname{margin-top:5px; font-size:17px; font-weight:900; line-height:1.2}
+  .fdesc{min-height:32px; padding:0 2px; font-size:12px; font-weight:700; color:var(--sub);
+    line-height:1.35; letter-spacing:-.6px; text-align:center; word-break:keep-all}
+  .toggle{display:flex; align-items:center; gap:10px; height:36px; font-size:15.5px; font-weight:800}
+  .toggle small{font-size:12px; color:var(--sub); font-weight:700}
+  .switch{margin-left:auto; width:64px; height:36px; border-radius:18px; border:2px solid var(--line);
+    background:var(--track); position:relative; flex:none; padding:0}
+  .switch::after{content:""; position:absolute; top:3px; left:4px; width:26px; height:26px;
+    border-radius:50%; background:#fffdf6; box-shadow:0 1px 4px rgba(0,0,0,.3); transition:left .18s ease-out}
+  .switch[aria-pressed="true"]{background:var(--green); border-color:var(--green)}
+  .switch[aria-pressed="true"]::after{left:30px}
+
+  /* ② compare */
+  .xhead{display:flex; align-items:center; gap:8px; flex:none}
+  .xbadge{background:#c81e12; color:#fff; font-size:13px; font-weight:900;
+    border-radius:999px; padding:4px 10px; white-space:nowrap}
+  .xcond{font-size:15px; font-weight:800; white-space:nowrap}
+  .xreplay{margin-left:auto; min-height:38px; border-radius:12px; border:2px solid var(--line);
+    background:var(--card); font-size:14.5px; font-weight:800; padding:4px 12px; white-space:nowrap}
+  .xmode{display:grid; grid-template-columns:1fr 1fr; flex:none; background:var(--track);
+    border:2px solid var(--line); border-radius:14px; padding:3px}
+  .xmode button{min-height:38px; border:none; border-radius:11px; background:transparent;
+    font-size:16px; font-weight:800; color:var(--sub); padding:2px}
+  .xmode button.on{background:var(--navy); color:#fdfaf1}
+  .xpick{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; flex:none}
+  .xpick button{min-height:48px; border-radius:14px; border:2px solid var(--line);
+    background:var(--card); display:flex; align-items:center; justify-content:center; gap:7px; padding:4px 2px}
+  .xpick .L{font-size:30px; font-weight:900; line-height:1}
+  .xpick .nm{font-size:14px; font-weight:800; color:var(--sub); white-space:nowrap}
+  .xpick button.on[data-term="0"]{background:var(--orange); border-color:var(--orange)}
+  .xpick button.on[data-term="1"]{background:var(--blue); border-color:var(--blue)}
+  .xpick button.on[data-term="2"]{background:var(--green); border-color:var(--green)}
+  .xpick button.on .L,.xpick button.on .nm{color:#fff}
+  .xmean{flex:none; text-align:center; line-height:1.3}
+  .xmean .big{font-size:20px; font-weight:900; letter-spacing:-.5px; white-space:nowrap}
+  .xmean .big .L{font-size:24px}
+  .xguide{font-size:14.5px; font-weight:700; color:var(--sub); margin-top:2px;
+    letter-spacing:-.5px; white-space:nowrap}
+  .xlegend{flex:none; text-align:center; font-size:13px; font-weight:700; color:var(--orange); line-height:1.3}
+  .xgrid{flex:1; min-height:0; display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+  .xcard{background:var(--card); border:2px solid var(--line); border-radius:16px;
+    padding:8px 6px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; min-width:0; min-height:0}
+  .xcard.xlow{background:linear-gradient(color-mix(in srgb,var(--x-low) 9%,transparent),color-mix(in srgb,var(--x-low) 9%,transparent)),var(--card)}
+  .xcard.xhigh{background:linear-gradient(color-mix(in srgb,var(--x-high) 8%,transparent),color-mix(in srgb,var(--x-high) 8%,transparent)),var(--card)}
+  .xcard.base{border:3px solid var(--x-base);
+    background:linear-gradient(color-mix(in srgb,var(--x-base) 12%,transparent),color-mix(in srgb,var(--x-base) 12%,transparent)),var(--card)}
+  .xtitle{flex:none; height:30px; display:flex; align-items:center; justify-content:center; gap:5px}
+  .xtitle .lv{font-size:24px; font-weight:900; line-height:1}
+  .lv-low{color:var(--x-low)} .lv-base{color:var(--x-base)} .lv-high{color:var(--x-high)}
+  .xtitle .std{background:#146c3c; color:#fff; border-radius:999px;
+    font-size:11px; font-weight:900; padding:2px 7px; line-height:1.3}
+  .xset{flex:none; width:100%; display:flex; flex-direction:column; gap:3px; padding:1px 3px 2px}
+  .xsrow{display:grid; grid-template-columns:12px 1fr; align-items:center; gap:6px; height:13px; opacity:.35}
+  .xsrow.on{opacity:1}
+  .xsrow .sl{font-size:11.5px; font-weight:900; text-align:center; line-height:1; color:var(--sub)}
+  .xstrack{position:relative; height:4px; border-radius:2px; background:var(--track)}
+  .xstrack::after{content:""; position:absolute; left:50%; top:-3px; width:2px; height:10px;
+    margin-left:-1px; border-radius:1px; background:var(--sub); opacity:.65}
+  .xsknob{position:absolute; top:50%; left:50%; width:11px; height:11px; border-radius:50%;
+    transform:translate(-50%,-50%); background:var(--sub); border:2px solid var(--card);
+    box-shadow:0 0 0 1.5px rgba(90,90,90,.45); transition:left .35s ease}
+  .xlow .xsrow.on .sl{color:var(--x-low)}
+  .xlow .xsrow.on .xsknob{background:var(--x-low); box-shadow:0 0 0 1.5px var(--x-low)}
+  .xbase .xsrow.on .sl{color:var(--x-base)}
+  .xbase .xsrow.on .xsknob{background:var(--x-base); box-shadow:0 0 0 1.5px var(--x-base)}
+  .xhigh .xsrow.on .sl{color:var(--x-high)}
+  .xhigh .xsrow.on .xsknob{background:var(--x-high); box-shadow:0 0 0 1.5px var(--x-high)}
+  .xdisc{width:100%; max-width:88px; flex:none}
+  .xrod{width:100%; max-width:104px; flex:none; display:none}
+  #t2.rod .xdisc{display:none}
+  #t2.rod .xrod{display:block}
+  .xlow .xval{color:var(--x-low)} .xbase .xval{color:var(--x-base)} .xhigh .xval{color:var(--x-high)}
+  .xval{font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; flex:none; line-height:1.2}
+  .xval small{font-size:12px; font-weight:700; color:var(--sub)}
+  .xgraph{flex:1 1 0; min-height:56px; max-height:262px; width:100%}
+  .xverdict{flex:none; height:56px; word-break:keep-all; display:flex; align-items:center; justify-content:center;
+    text-align:center; font-size:13.5px; font-weight:800; line-height:1.3}
+  .xcore .xnote{display:block; font-size:12px; font-weight:700; color:var(--sub); margin-top:2px}
+  .xcore{flex:none; text-align:center; background:var(--card); border:2px solid var(--line);
+    border-radius:14px; font-size:15.5px; font-weight:800; line-height:1.35; padding:8px 10px}
+
+  /* ⑤ summary */
+  #t5{gap:6px}
+  .sec{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:8px 12px}
+  .sec h2{font-size:16px; margin:0 0 4px}
+  .sec p{font-size:14.5px; line-height:1.5; letter-spacing:-.4px;
+    word-break:keep-all; margin:8px 0 0}
+  .sec p:first-of-type{margin-top:2px}
+  .sec .nb{white-space:nowrap}
+  .sec .simname{white-space:nowrap; font-weight:800}
+  /* ship card: one sentence per line start, slightly tighter to stay on one screen */
+  .sec.ship p{font-size:13.5px; line-height:1.45; margin-top:6px}
+  .sec.ship p:first-of-type{margin-top:2px}
+  .sec .sent{display:block}
+  @media (max-height:760px){
+    #t5{gap:5px}
+    #t5 .sec{padding:6px 11px}
+    .sec.ship p{font-size:13px; line-height:1.4; margin-top:5px}
+    .shaperow{padding:3px 0}
+    .shaperow svg{height:22px}
+    .shaperow .desc{font-size:13px}
+    .abbr{row-gap:3px; font-size:13px}
+    .abbr dt{font-size:13.5px}
+  }
+  .shapes{display:grid; grid-auto-rows:1fr}
+  .shaperow{display:grid; grid-template-columns:44px 1fr 1.15fr; align-items:center;
+    grid-template-areas:"tag curve desc"; column-gap:9px; padding:5px 0}
+  .shaperow:first-child{padding-top:2px}
+  .shaperow:last-child{padding-bottom:2px}
+  .shaperow + .shaperow{border-top:1px solid var(--line)}
+  .shaperow svg{grid-area:curve; width:100%; height:26px; display:block}
+  .shaperow .target{stroke:var(--orange); stroke-width:2.2}
+  .shaperow .curve{fill:none; stroke:var(--pvline); stroke-width:3; stroke-linecap:round}
+  .shaperow .tag{grid-area:tag; font-size:17px; font-weight:900; white-space:nowrap}
+  .shaperow .desc{grid-area:desc; font-size:13.5px; font-weight:600; line-height:1.35;
+    letter-spacing:-.3px; word-break:keep-all}
+  .abbr{display:grid; grid-template-columns:76px 1fr; align-items:start;
+    row-gap:4px; column-gap:12px; font-size:13.5px; margin:0}
+  .abbr dt{font-size:14px; font-weight:900; line-height:1.35; white-space:nowrap}
+  .abbr dd{margin:0; line-height:1.35; word-break:keep-all}
+  .abbr dd .en{font-weight:700; white-space:nowrap}
+  .abbr dd .en.long{font-size:12.5px; letter-spacing:-.3px}
+  .abbr dd .mean{color:var(--sub); font-weight:600; white-space:nowrap}
+
+  /* phone: one screen, no scroll */
+  @media (max-width:480px){
+    .tabs button{font-size:14px; letter-spacing:-.5px; white-space:nowrap; min-height:42px; padding:4px 0}
+    .xcond{font-size:13.5px}
+    .xpick button{gap:5px}
+    .xpick .nm{font-size:13px}
+    .xmean .big{font-size:18.5px}
+    .xguide{font-size:13.5px}
+    .pidcard .en{font-size:11.5px}
+    .status{gap:8px}
+    .status .pv{font-size:24px}
+    .status .pv small{font-size:12px}
+    .status .sp{font-size:15px}
+    .status .mv{font-size:12.5px; letter-spacing:-.4px}
+    .verdict{font-size:15px}
+  }
+  @media (max-height:860px){
+    .panel{gap:6px}
+    .node{padding:6px 12px}
+    .node .big{font-size:21px}
+    .node .en{font-size:12px}
+    .arrow{font-size:15px; line-height:1.1}
+    .pidcard{padding:7px 6px}
+    .pidcard .L{font-size:27px}
+    .pidcard .ko{font-size:14.5px}
+    .oneline{font-size:18.5px; padding:0}
+    details{padding:7px 13px}
+    summary{min-height:32px; font-size:15px}
+  }
+  @media (max-height:760px){
+    .ftrack{height:92px}
+    .graphwrap{height:88px}
+    .anim{min-height:104px}
+    .verdict{height:38px}
+  }
+  @media (max-height:700px){
+    #t5 .sec{padding:5px 10px}
+    #t5 .sec h2{font-size:15px; margin-bottom:2px}
+    .sec.ship p{font-size:12.5px; line-height:1.38; margin-top:4px}
+    .shaperow{padding:2px 0}
+    .shaperow svg{height:18px}
+    .shaperow .desc{font-size:12.5px; line-height:1.3}
+    .abbr{row-gap:2px; font-size:12.5px}
+    .abbr dt{font-size:13px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .switch::after,.xsknob{transition:none}
+    .ftrack:active .fthumb{transform:translate(-50%,50%)}
+  }
+  @media (max-height:700px){
+    .ftrack{height:66px}
+    .graphwrap{height:70px}
+    .anim{min-height:78px}
+    .verdict{height:36px; font-size:15px}
+    .btnrow button{min-height:38px}
+    .bar{height:15px}
+    .status{height:32px}
+    .srow,.toggle{height:32px}
+    .fname{margin-top:2px; font-size:15px}
+    .fdesc{min-height:26px; font-size:11px}
+    .fval{height:19px; font-size:15px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="tabwrap">
+    <div class="simlabel">Simulation</div>
+    <nav class="tabs" role="tablist" aria-label="단계">
+      <button data-tab="t1" id="tab-t1" role="tab" aria-selected="true" aria-controls="t1" class="on">① 개념</button>
+      <button data-tab="t2" id="tab-t2" role="tab" aria-selected="false" aria-controls="t2" tabindex="-1">② 비교</button>
+      <button data-tab="t3" id="tab-t3" role="tab" aria-selected="false" aria-controls="t3" tabindex="-1">③ 밸브</button>
+      <button data-tab="t4" id="tab-t4" role="tab" aria-selected="false" aria-controls="t4" tabindex="-1">④ 막대</button>
+      <button data-tab="t5" id="tab-t5" role="tab" aria-selected="false" aria-controls="t5" tabindex="-1">⑤ 정리</button>
+    </nav>
+  </div>
+
+  <!-- ① PID란? -->
+  <section class="panel scroll on" id="t1" role="tabpanel" aria-labelledby="tab-t1">
+    <div class="chain">
+      <div class="feedback" id="feedback" aria-hidden="true"><i class="fbtail"></i><span>FEEDBACK</span></div>
+      <div class="node"><div class="big">목표값 SP</div><div class="en">Set Point · 가고 싶은 값</div></div>
+      <div class="arrow">↓</div>
+      <div class="node"><div class="big">오차 e = SP − PV</div><div class="en">Error · 목표와 지금의 차이</div></div>
+      <div class="arrow">↓</div>
+      <div class="node pid"><div class="big">PID 컨트롤러</div><div class="en">Controller · 얼마나 밀지 계산합니다</div></div>
+      <div class="arrow">↓</div>
+      <div class="node"><div class="big">조작량 MV</div><div class="en">Manipulated Variable · 실제로 미는 힘</div></div>
+      <div class="arrow">↓</div>
+      <div class="node"><div class="big">대상 → 측정값 PV</div><div class="en">Process Variable · 지금 값</div></div>
+    </div>
+    <div class="pidcards">
+      <div class="pidcard"><div class="L cP">P</div><div class="en">Proportional<br>비례</div>
+        <div class="ko">지금 오차에<br>반응합니다</div></div>
+      <div class="pidcard"><div class="L cI">I</div><div class="en">Integral<br>적분</div>
+        <div class="ko">쌓인 오차를<br>기억합니다</div></div>
+      <div class="pidcard"><div class="L cD">D</div><div class="en">Derivative<br>미분</div>
+        <div class="ko">다가가는 속도를<br>보고 제동합니다</div></div>
+    </div>
+    <div class="oneline"><span class="cP">P는 반응</span>, <span class="cI">I는 기억</span>, <span class="cD">D는 제동</span>입니다.</div>
+    <details>
+      <summary>자세히 보기</summary>
+      <div class="formula">MV = Kp·e + Ki·∫e dt + Kd·de/dt</div>
+      <p>P항은 오차가 클수록 세게 밀고, 오차가 줄면 힘도 줄어듭니다. 그래서 부하가 있으면
+        목표에 못 미친 곳에서 힘과 부하가 균형을 이뤄 멈춥니다. 이것이 정상상태 오차입니다.</p>
+      <p>I항은 오차가 남아 있는 동안 계속 쌓여, 남은 오차를 끝까지 밀어 없앱니다.
+        대신 너무 세면 목표를 넘쳤다 돌아오는 출렁임이 커집니다.</p>
+      <p>D항은 목표에 다가가는 속도를 보고 미리 힘을 빼서, 넘치지 않게 제동합니다.</p>
+      <p>이 시뮬레이터는 출력 포화(힘의 한계), 적분 와인드업 방지(한계에 닿으면 적분을 멈춤),
+        미분 필터(측정 노이즈 완화)를 넣어 실제 컨트롤러처럼 계산합니다.
+        D항은 목표값이 아니라 측정값 PV의 변화로 계산하므로, 목표를 바꿔도 갑자기 튀지 않습니다.</p>
+    </details>
+  </section>
+
+  <!-- ② 비교 -->
+  <section class="panel" id="t2" role="tabpanel" aria-labelledby="tab-t2">
+    <div class="xhead">
+      <span class="xbadge">비교</span>
+      <span class="xcond" id="xCond">개도 10% → 목표 70%</span>
+      <button class="xreplay" id="xReplay">다시 보기</button>
+    </div>
+    <div class="xmode" id="xMode" role="group" aria-label="밸브와 막대 중 선택">
+      <button data-mode="valve" class="on" aria-pressed="true">밸브 여닫기</button>
+      <button data-mode="rod" aria-pressed="false">막대 세우기</button>
+    </div>
+    <div class="xpick" id="xPick" role="group" aria-label="바꿀 값 선택">
+      <button data-term="0" class="on" aria-pressed="true"><span class="L cP">P</span><span class="nm">미는 힘</span></button>
+      <button data-term="1" aria-pressed="false"><span class="L cI">I</span><span class="nm">쌓이는 힘</span></button>
+      <button data-term="2" aria-pressed="false"><span class="L cD">D</span><span class="nm">제동하는 힘</span></button>
+    </div>
+    <div class="xmean">
+      <div class="big"><span class="L cP" id="xMeanL">P</span> <span id="xMeanText">오차가 클수록 세게 밉니다</span></div>
+      <div class="xguide" id="xGuide">I·D는 적정입니다. P만 낮음·적정·높음으로 바꿉니다.</div>
+    </div>
+    <div class="xgrid">
+      <div class="xcard xlow">
+        <div class="xtitle"><span class="lv lv-low">낮음</span></div>
+        <div class="xset" aria-hidden="true">
+          <div class="xsrow"><span class="sl">P</span><span class="xstrack"><span class="xsknob"></span></span></div>
+          <div class="xsrow"><span class="sl">I</span><span class="xstrack"><span class="xsknob"></span></span></div>
+          <div class="xsrow"><span class="sl">D</span><span class="xstrack"><span class="xsknob"></span></span></div>
+        </div>
+        <svg class="xdisc" viewBox="0 0 100 84" role="img" aria-label="낮음 경우 밸브 디스크">
+          <rect x="4" y="19" width="92" height="46" stroke-width="2.5" style="fill:var(--pipe);stroke:var(--pvline)"/>
+          <rect x="14" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
+          <rect x="79" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
+          <line id="xDisc0" x1="50" y1="19" x2="50" y2="65" style="stroke:var(--x-low)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="50" cy="42" r="4.5" stroke-width="2.5" style="fill:var(--cream);stroke:var(--pvline)"/>
+        </svg>
+        <svg class="xrod" viewBox="0 0 120 84" role="img" aria-label="낮음 경우 바퀴와 막대">
+          <g class="xstripes" id="xStripes0" stroke-width="3" style="stroke:var(--stripe)"></g>
+          <line x1="0" y1="76" x2="120" y2="76" stroke-width="2.5" style="stroke:var(--ground)"/>
+          <line id="xTarget0" x1="52" y1="65" x2="52" y2="17" stroke-width="2.5" stroke-dasharray="5 4" style="stroke:var(--orange)"/>
+          <line id="xRod0" x1="52" y1="65" x2="59" y2="18" style="stroke:var(--x-low)" stroke-width="5.5" stroke-linecap="round"/>
+          <circle id="xBall0" cx="59" cy="18" r="5.5" style="fill:var(--x-low)"/>
+          <g id="xWheel0">
+            <circle cx="0" cy="0" r="11" stroke-width="3.5" style="fill:var(--cream);stroke:var(--inksvg)"/>
+            <g stroke-width="2.5" stroke-linecap="round" style="stroke:var(--inksvg)">
+              <line x1="0" y1="0" x2="0" y2="-8"/><line x1="0" y1="0" x2="7" y2="4"/>
+              <line x1="0" y1="0" x2="-7" y2="4"/>
+            </g>
+            <circle cx="0" cy="0" r="2.8" style="fill:var(--inksvg)"/>
+          </g>
+          <path d="M47.5 68 L56.5 68 L52 76.5 Z" stroke-width="1.2" style="fill:var(--orange);stroke:var(--cream)"/>
+        </svg>
+        <div class="xval"><span id="xVal0">10</span><span class="xunit">% <small>개도</small></span></div>
+        <canvas class="xgraph" id="xGraph0" role="img" aria-label="낮음 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
+        <div class="xverdict" id="xVerdict0">목표에 붙기까지 너무 느립니다.</div>
+      </div>
+      <div class="xcard base xbase">
+        <div class="xtitle"><span class="lv lv-base">적정</span><span class="std">기준</span></div>
+        <div class="xset" aria-hidden="true">
+          <div class="xsrow"><span class="sl">P</span><span class="xstrack"><span class="xsknob"></span></span></div>
+          <div class="xsrow"><span class="sl">I</span><span class="xstrack"><span class="xsknob"></span></span></div>
+          <div class="xsrow"><span class="sl">D</span><span class="xstrack"><span class="xsknob"></span></span></div>
+        </div>
+        <svg class="xdisc" viewBox="0 0 100 84" role="img" aria-label="적정 경우 밸브 디스크">
+          <rect x="4" y="19" width="92" height="46" stroke-width="2.5" style="fill:var(--pipe);stroke:var(--pvline)"/>
+          <rect x="14" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
+          <rect x="79" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
+          <line id="xDisc1" x1="50" y1="19" x2="50" y2="65" style="stroke:var(--x-base)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="50" cy="42" r="4.5" stroke-width="2.5" style="fill:var(--cream);stroke:var(--pvline)"/>
+        </svg>
+        <svg class="xrod" viewBox="0 0 120 84" role="img" aria-label="적정 경우 바퀴와 막대">
+          <g class="xstripes" id="xStripes1" stroke-width="3" style="stroke:var(--stripe)"></g>
+          <line x1="0" y1="76" x2="120" y2="76" stroke-width="2.5" style="stroke:var(--ground)"/>
+          <line id="xTarget1" x1="52" y1="65" x2="52" y2="17" stroke-width="2.5" stroke-dasharray="5 4" style="stroke:var(--orange)"/>
+          <line id="xRod1" x1="52" y1="65" x2="59" y2="18" style="stroke:var(--x-base)" stroke-width="5.5" stroke-linecap="round"/>
+          <circle id="xBall1" cx="59" cy="18" r="5.5" style="fill:var(--x-base)"/>
+          <g id="xWheel1">
+            <circle cx="0" cy="0" r="11" stroke-width="3.5" style="fill:var(--cream);stroke:var(--inksvg)"/>
+            <g stroke-width="2.5" stroke-linecap="round" style="stroke:var(--inksvg)">
+              <line x1="0" y1="0" x2="0" y2="-8"/><line x1="0" y1="0" x2="7" y2="4"/>
+              <line x1="0" y1="0" x2="-7" y2="4"/>
+            </g>
+            <circle cx="0" cy="0" r="2.8" style="fill:var(--inksvg)"/>
+          </g>
+          <path d="M47.5 68 L56.5 68 L52 76.5 Z" stroke-width="1.2" style="fill:var(--orange);stroke:var(--cream)"/>
+        </svg>
+        <div class="xval"><span id="xVal1">10</span><span class="xunit">% <small>개도</small></span></div>
+        <canvas class="xgraph" id="xGraph1" role="img" aria-label="적정 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
+        <div class="xverdict" id="xVerdict1">스윽 올라가 목표에 붙습니다.</div>
+      </div>
+      <div class="xcard xhigh">
+        <div class="xtitle"><span class="lv lv-high">높음</span></div>
+        <div class="xset" aria-hidden="true">
+          <div class="xsrow"><span class="sl">P</span><span class="xstrack"><span class="xsknob"></span></span></div>
+          <div class="xsrow"><span class="sl">I</span><span class="xstrack"><span class="xsknob"></span></span></div>
+          <div class="xsrow"><span class="sl">D</span><span class="xstrack"><span class="xsknob"></span></span></div>
+        </div>
+        <svg class="xdisc" viewBox="0 0 100 84" role="img" aria-label="높음 경우 밸브 디스크">
+          <rect x="4" y="19" width="92" height="46" stroke-width="2.5" style="fill:var(--pipe);stroke:var(--pvline)"/>
+          <rect x="14" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
+          <rect x="79" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
+          <line id="xDisc2" x1="50" y1="19" x2="50" y2="65" style="stroke:var(--x-high)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="50" cy="42" r="4.5" stroke-width="2.5" style="fill:var(--cream);stroke:var(--pvline)"/>
+        </svg>
+        <svg class="xrod" viewBox="0 0 120 84" role="img" aria-label="높음 경우 바퀴와 막대">
+          <g class="xstripes" id="xStripes2" stroke-width="3" style="stroke:var(--stripe)"></g>
+          <line x1="0" y1="76" x2="120" y2="76" stroke-width="2.5" style="stroke:var(--ground)"/>
+          <line id="xTarget2" x1="52" y1="65" x2="52" y2="17" stroke-width="2.5" stroke-dasharray="5 4" style="stroke:var(--orange)"/>
+          <line id="xRod2" x1="52" y1="65" x2="59" y2="18" style="stroke:var(--x-high)" stroke-width="5.5" stroke-linecap="round"/>
+          <circle id="xBall2" cx="59" cy="18" r="5.5" style="fill:var(--x-high)"/>
+          <g id="xWheel2">
+            <circle cx="0" cy="0" r="11" stroke-width="3.5" style="fill:var(--cream);stroke:var(--inksvg)"/>
+            <g stroke-width="2.5" stroke-linecap="round" style="stroke:var(--inksvg)">
+              <line x1="0" y1="0" x2="0" y2="-8"/><line x1="0" y1="0" x2="7" y2="4"/>
+              <line x1="0" y1="0" x2="-7" y2="4"/>
+            </g>
+            <circle cx="0" cy="0" r="2.8" style="fill:var(--inksvg)"/>
+          </g>
+          <path d="M47.5 68 L56.5 68 L52 76.5 Z" stroke-width="1.2" style="fill:var(--orange);stroke:var(--cream)"/>
+        </svg>
+        <div class="xval"><span id="xVal2">10</span><span class="xunit">% <small>개도</small></span></div>
+        <canvas class="xgraph" id="xGraph2" role="img" aria-label="높음 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
+        <div class="xverdict" id="xVerdict2">빨리 올라가지만 넘치고 출렁입니다.</div>
+      </div>
+    </div>
+    <div class="xlegend" id="xLegend">주황 점선 = 목표 70%</div>
+    <div class="xcore">하나만 잘못 잡아도 그래프 모양이 무너집니다. 적정값이 필요합니다.
+      <span class="xnote">낮음·높음은 과장한 값 · 5초를 9초로 느리게 재생</span></div>
+  </section>
+
+  <!-- ③ 밸브 -->
+  <section class="panel" id="t3" role="tabpanel" aria-labelledby="tab-t3">
+    <div class="simtitle"><span>Control Valve 개도</span>
+      <small class="mvfull">MV = Manipulated Variable</small></div>
+    <div class="status">
+      <span class="pv"><small>지금 개도 PV</small> <span id="vPv">10</span>%</span>
+      <span class="sp">목표 SP <span id="vSp">70</span>%</span>
+      <span class="mv">MV 조작량 <span id="vMv">0</span>%</span>
+    </div>
+    <div class="anim">
+      <svg viewBox="0 0 360 220" role="img" aria-label="Control Valve 버터플라이 디스크가 배관 안에서 돌아 열리는 그림">
+        <text x="346" y="24" font-size="13" font-weight="700" text-anchor="end" style="fill:var(--sub)">유량 Flow →</text>
+        <!-- actuator -->
+        <rect x="146" y="34" width="68" height="34" rx="9" stroke-width="2.5" style="fill:var(--actfill);stroke:var(--pvline)"/>
+        <line id="vNeedle" x1="180" y1="51" x2="180" y2="39" stroke-width="3.5" stroke-linecap="round" style="stroke:var(--orange)"/>
+        <circle cx="180" cy="51" r="4" style="fill:var(--pvline)"/>
+        <text x="222" y="50" font-size="13" font-weight="700" style="fill:var(--inksvg)">Actuator</text>
+        <text x="222" y="66" font-size="11.5" font-weight="700" style="fill:var(--sub)">바늘 = 지금 개도</text>
+        <rect x="175" y="68" width="10" height="30" stroke-width="2" style="fill:var(--stem);stroke:var(--pvline)"/>
+        <!-- pipe -->
+        <rect x="8" y="98" width="344" height="58" stroke-width="3" style="fill:var(--pipe);stroke:var(--pvline)"/>
+        <rect id="vFlowFill" x="11" y="101" width="338" height="52" opacity="0.12" style="fill:var(--blue)"/>
+        <rect x="52" y="90" width="12" height="74" rx="3" stroke-width="2.5" style="fill:var(--flange);stroke:var(--pvline)"/>
+        <rect x="296" y="90" width="12" height="74" rx="3" stroke-width="2.5" style="fill:var(--flange);stroke:var(--pvline)"/>
+        <g id="vChevrons" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--blue)"></g>
+        <!-- discs -->
+        <line id="vDiscSp" x1="180" y1="98" x2="180" y2="156" stroke-width="5"
+              stroke-dasharray="7 6" stroke-linecap="round" style="stroke:var(--orange)"/>
+        <line id="vDisc" x1="180" y1="98" x2="180" y2="156" stroke-width="9" stroke-linecap="round" style="stroke:var(--pvline)"/>
+        <circle cx="180" cy="127" r="6" stroke-width="3" style="fill:var(--cream);stroke:var(--pvline)"/>
+        <text x="14" y="196" font-size="13.5" font-weight="800" style="fill:var(--orange)">- - 목표 개도</text>
+        <text x="346" y="196" font-size="13.5" font-weight="800" text-anchor="end" style="fill:var(--pvline)">━ 지금 개도</text>
+        <text x="180" y="196" font-size="12.5" font-weight="700" text-anchor="middle" style="fill:var(--sub)">닫으려는 부하</text>
+      </svg>
+    </div>
+    <div class="graphwrap">
+      <div class="graphhead"><span>개도 그래프</span><span class="lg-sp">- - 목표 SP</span>
+        <span class="lg-pv">━ 지금 PV</span><span class="win">최근 12초</span></div>
+      <canvas id="vGraph" role="img" aria-label="개도 그래프. 주황 점선이 목표 SP, 실선이 지금 개도 PV이며 최근 12초를 보여줍니다."></canvas>
+    </div>
+    <div class="bars" id="vBars"></div>
+    <div class="verdict" id="vVerdict" aria-live="polite">목표를 향해 여는 중입니다.</div>
+    <div class="btnrow" id="vPresets">
+      <button class="preset on" data-p="P" aria-pressed="true">P만</button>
+      <button class="preset" data-p="PI" aria-pressed="false">PI</button>
+      <button class="preset" data-p="PID" aria-pressed="false">PID</button>
+      <button class="act" id="vDist">압력 외란</button>
+      <button id="vReset">처음부터</button>
+    </div>
+    <div class="sliders">
+      <div class="srow"><label for="vSpSlider">목표 개도 <small>SP</small></label>
+        <input type="range" id="vSpSlider" min="0" max="100" step="1" value="70" style="accent-color:var(--orange)">
+        <span class="sv" id="vSpVal">70%</span></div>
+      <div class="faders">
+        <div class="fader" style="--fc:var(--orange)">
+          <span class="fval" id="vKpVal">1.20</span>
+          <div class="ftrack" id="vKp" role="slider" tabindex="0" aria-label="Kp, 오차가 클수록 세게"
+               aria-valuemin="0" aria-valuemax="4" aria-valuenow="1.2"
+               data-min="0" data-max="4" data-step="0.05" data-value="1.2">
+            <span class="ffill" style="height:calc((100% - 28px)*0.3)"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.3)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.3)">적정</span>
+            <span class="fthumb" style="bottom:calc(14px + (100% - 28px)*0.3)"></span>
+          </div>
+          <div class="fname cP">Kp</div>
+          <div class="fdesc">오차가 클수록 세게</div>
+        </div>
+        <div class="fader" style="--fc:var(--blue)">
+          <span class="fval" id="vKiVal">0.00</span>
+          <div class="ftrack" id="vKi" role="slider" tabindex="0" aria-label="Ki, 오차가 남아 있는 동안 계속 더 세게"
+               aria-valuemin="0" aria-valuemax="1.5" aria-valuenow="0"
+               data-min="0" data-max="1.5" data-step="0.01" data-value="0">
+            <span class="ffill" style="height:0"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.233)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.233)">적정</span>
+            <span class="fthumb" style="bottom:14px"></span>
+          </div>
+          <div class="fname cI">Ki</div>
+          <div class="fdesc">오차가 남아 있는 동안 계속 더 세게</div>
+        </div>
+        <div class="fader" style="--fc:var(--green)">
+          <span class="fval" id="vKdVal">0.00</span>
+          <div class="ftrack" id="vKd" role="slider" tabindex="0" aria-label="Kd, 지금값이 빠르게 변하면 제동"
+               aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"
+               data-min="0" data-max="4" data-step="0.05" data-value="0">
+            <span class="ffill" style="height:0"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.35)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.35)">적정</span>
+            <span class="fthumb" style="bottom:14px"></span>
+          </div>
+          <div class="fname cD">Kd</div>
+          <div class="fdesc">지금값이 빠르게 변하면 제동</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 막대 세우기 -->
+  <section class="panel" id="t4" role="tabpanel" aria-labelledby="tab-t4">
+    <div class="simtitle"><span>막대 세우기</span>
+      <small class="mvfull">MV = Manipulated Variable</small></div>
+    <div class="status">
+      <span class="pv"><small>각도 PV</small> <span id="pPv">+8.0</span>°</span>
+      <span class="sp">목표 0°</span>
+      <span class="mv">위치 <span id="pPos">+0.00</span>m · MV 조작량 <span id="pMv">0.0</span></span>
+    </div>
+    <div class="anim">
+      <svg viewBox="0 0 360 220" role="img" aria-label="바퀴 하나 위에 막대를 세우는 그림">
+        <g id="pStripes" stroke-width="4" style="stroke:var(--stripe)"></g>
+        <line x1="0" y1="196" x2="360" y2="196" stroke-width="3" style="stroke:var(--ground)"/>
+        <g id="pFlag">
+          <line x1="0" y1="196" x2="0" y2="162" stroke-width="3" style="stroke:var(--orange)"/>
+          <path d="M0 162 L20 168 L0 175 Z" style="fill:var(--orange)"/>
+          <text x="0" y="214" font-size="12.5" font-weight="800" text-anchor="middle" style="fill:var(--orange)">처음 자리</text>
+        </g>
+        <line id="pTarget" x1="180" y1="170" x2="180" y2="48" stroke-width="3" stroke-dasharray="7 6" style="stroke:var(--orange)"/>
+        <path id="pArc" fill="none" stroke-width="2.5" style="stroke:var(--orange)"/>
+        <line id="pRod" x1="180" y1="170" x2="196" y2="57" stroke-width="8" stroke-linecap="round" style="stroke:var(--pvline)"/>
+        <circle id="pBall" cx="196" cy="57" r="11" style="fill:var(--pvline)"/>
+        <circle id="pBallHi" cx="192" cy="53" r="3.5" opacity="0.85" style="fill:var(--cream)"/>
+        <g id="pWheel">
+          <circle cx="0" cy="0" r="26" stroke-width="5" style="fill:var(--cream);stroke:var(--inksvg)"/>
+          <g stroke-width="3.5" stroke-linecap="round" style="stroke:var(--inksvg)">
+            <line x1="0" y1="0" x2="0" y2="-21"/><line x1="0" y1="0" x2="18" y2="10"/>
+            <line x1="0" y1="0" x2="-18" y2="10"/>
+          </g>
+          <circle cx="0" cy="0" r="6" style="fill:var(--inksvg)"/>
+        </g>
+        <g id="pCenter" transform="translate(180 0)">
+          <path d="M-8 186 L8 186 L0 196 Z" stroke-width="1.5" style="fill:var(--orange);stroke:var(--cream)"/>
+        </g>
+        <g id="pMvArrow">
+          <line id="pMvLine" x1="180" y1="210" x2="210" y2="210" stroke-width="4" stroke-linecap="round" style="stroke:var(--green)"/>
+          <path id="pMvHead" d="M210 210 l-9 -5 v10 Z" style="fill:var(--green)"/>
+        </g>
+        <text x="14" y="24" font-size="13.5" font-weight="800" style="fill:var(--orange)">- - 목표 0°</text>
+        <text x="346" y="24" font-size="12.5" font-weight="700" text-anchor="end" style="fill:var(--sub)">초록 화살표 = 바퀴를 미는 힘 MV</text>
+      </svg>
+    </div>
+    <div class="graphwrap">
+      <div class="graphhead"><span>각도 그래프</span><span class="lg-sp">- - 목표 0°</span>
+        <span class="lg-pv">━ 지금 PV</span><span class="win">최근 12초</span></div>
+      <canvas id="pGraph" role="img" aria-label="각도 그래프. 주황 점선이 목표 0도, 실선이 지금 각도 PV이며 최근 12초를 보여줍니다."></canvas>
+    </div>
+    <div class="bars" id="pBars"></div>
+    <div class="verdict" id="pVerdict" aria-live="polite">기울어진 쪽으로 바퀴가 달려갑니다.</div>
+    <div class="btnrow" id="pPresets">
+      <button class="preset" data-p="P" aria-pressed="false">P만</button>
+      <button class="preset" data-p="PI" aria-pressed="false">PI</button>
+      <button class="preset on" data-p="PID" aria-pressed="true">PID</button>
+      <button class="act" id="pTap">툭 치기 →</button>
+      <button id="pReset">처음부터</button>
+    </div>
+    <div class="sliders">
+      <div class="toggle"><span>위치 유지 <small>Cascade 이중 루프</small></span>
+        <button class="switch" id="pHold" aria-pressed="true" aria-label="위치 유지 켜기 끄기"></button></div>
+      <div class="faders">
+        <div class="fader" style="--fc:var(--orange)">
+          <span class="fval" id="pKpVal">18.0</span>
+          <div class="ftrack" id="pKp" role="slider" tabindex="0" aria-label="Kp, 오차가 클수록 세게"
+               aria-valuemin="0" aria-valuemax="32" aria-valuenow="18"
+               data-min="0" data-max="32" data-step="0.5" data-value="18">
+            <span class="ffill" style="height:calc((100% - 28px)*0.5625)"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.5625)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.5625)">적정</span>
+            <span class="fthumb" style="bottom:calc(14px + (100% - 28px)*0.5625)"></span>
+          </div>
+          <div class="fname cP">Kp</div>
+          <div class="fdesc">오차가 클수록 세게</div>
+        </div>
+        <div class="fader" style="--fc:var(--blue)">
+          <span class="fval" id="pKiVal">6.00</span>
+          <div class="ftrack" id="pKi" role="slider" tabindex="0" aria-label="Ki, 오차가 남아 있는 동안 계속 더 세게"
+               aria-valuemin="0" aria-valuemax="8" aria-valuenow="6"
+               data-min="0" data-max="8" data-step="0.1" data-value="6">
+            <span class="ffill" style="height:calc((100% - 28px)*0.75)"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.75)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.75)">적정</span>
+            <span class="fthumb" style="bottom:calc(14px + (100% - 28px)*0.75)"></span>
+          </div>
+          <div class="fname cI">Ki</div>
+          <div class="fdesc">오차가 남아 있는 동안 계속 더 세게</div>
+        </div>
+        <div class="fader" style="--fc:var(--green)">
+          <span class="fval" id="pKdVal">3.0</span>
+          <div class="ftrack" id="pKd" role="slider" tabindex="0" aria-label="Kd, 지금값이 빠르게 변하면 제동"
+               aria-valuemin="0" aria-valuemax="6" aria-valuenow="3"
+               data-min="0" data-max="6" data-step="0.1" data-value="3">
+            <span class="ffill" style="height:calc((100% - 28px)*0.5)"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.5)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.5)">적정</span>
+            <span class="fthumb" style="bottom:calc(14px + (100% - 28px)*0.5)"></span>
+          </div>
+          <div class="fname cD">Kd</div>
+          <div class="fdesc">지금값이 빠르게 변하면 제동</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 정리·약자 -->
+  <section class="panel scroll" id="t5" role="tabpanel" aria-labelledby="tab-t5">
+    <div class="sec">
+      <h2>그래프 모양 읽기</h2>
+      <div class="shapes">
+        <div class="shaperow"><span class="tag cP">P만</span>
+          <svg viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true">
+            <line class="target" x1="0" y1="8" x2="220" y2="8" stroke-dasharray="6 5"/>
+            <path class="curve" d="M2 33 C55 33 70 20 110 19 L217 19"/></svg>
+          <span class="desc">목표 아래에서 멈춥니다. 정상상태 오차입니다.</span></div>
+        <div class="shaperow"><span class="tag cI">PI</span>
+          <svg viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true">
+            <line class="target" x1="0" y1="8" x2="220" y2="8" stroke-dasharray="6 5"/>
+            <path class="curve" d="M2 33 C48 33 62 2 95 3 C126 4 132 16 162 12 C186 9 198 8 217 8"/></svg>
+          <span class="desc">오차는 사라지지만 넘나들며 출렁입니다.</span></div>
+        <div class="shaperow"><span class="tag cD">PID</span>
+          <svg viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true">
+            <line class="target" x1="0" y1="8" x2="220" y2="8" stroke-dasharray="6 5"/>
+            <path class="curve" d="M2 33 C62 33 96 9 144 8 L217 8"/></svg>
+          <span class="desc">오차도 출렁임도 줄어 차분히 붙습니다.</span></div>
+      </div>
+    </div>
+    <div class="sec ship">
+      <h2>선박에서는</h2>
+      <p>온도·압력·레벨을 재서 목표값과 비교합니다. 차이가 있으면 컨트롤러가
+        밸브를 더 열거나 닫는데, 이때 내보내는 값이 <mark>MV</mark>입니다.</p>
+      <p><span class="simname">Simulation "밸브"</span>의 PV는 밸브 개도 자체입니다.
+        실제 선박에서는 <span class="nb">포지셔너(Positioner)가</span> 명령한 만큼
+        열렸는지 확인해 디스크 위치를 맞춥니다.</p>
+      <p><span class="simname">Simulation "막대"</span>는 각도만 맞추면 바퀴가
+        흘러갑니다. 위치 제어가 각도 목표를 조금씩 바꿔 중심으로 돌려보내는데,
+        제어가 두 겹이라 <span class="nb">Cascade입니다.</span></p>
+    </div>
+    <div class="sec">
+      <h2>약자</h2>
+      <dl class="abbr">
+        <dt>PID</dt><dd><span class="en long">Proportional-Integral-Derivative</span><br>
+          <span class="mean">비례·적분·미분</span></dd>
+        <dt>SP</dt><dd><span class="en">Set Point</span> <span class="mean">= 목표값</span></dd>
+        <dt>PV</dt><dd><span class="en">Process Variable</span> <span class="mean">= 측정값 (지금값)</span></dd>
+        <dt>MV</dt><dd><span class="en">Manipulated Variable</span> <span class="mean">= 조작량</span></dd>
+        <dt>e</dt><dd><span class="en">Error</span> <span class="mean">= 오차 (SP − PV)</span></dd>
+        <dt>Kp·Ki·Kd</dt><dd><span class="en">Gain</span> <span class="mean">= 게인, 각 항의 세기</span></dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return Math.max(a, Math.min(b, v)); };
+
+/* ---------- tabs ---------- */
+var activeTab = "t1";
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function selectTab(btn, focus){
+  activeTab = btn.dataset.tab;
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    var on = b === btn;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.id===activeTab); });
+  if(activeTab === "t2"){ X.t = reducedMotion ? X_DUR : 0; X.playing = !reducedMotion; xRender(); }
+  if(activeTab === "t1") layoutFeedback();
+  if(focus) btn.focus();
+}
+document.querySelectorAll(".tabs button").forEach(function(btn, i, all){
+  btn.addEventListener("click", function(){ selectTab(btn, false); });
+  btn.addEventListener("keydown", function(ev){
+    var j = null;
+    if(ev.key === "ArrowRight") j = (i+1) % all.length;
+    else if(ev.key === "ArrowLeft") j = (i-1+all.length) % all.length;
+    else if(ev.key === "Home") j = 0;
+    else if(ev.key === "End") j = all.length-1;
+    if(j !== null){ ev.preventDefault(); selectTab(all[j], true); }
+  });
+});
+/* FEEDBACK line ends exactly at the error node (top) and the PV node
+   (bottom), whatever the node heights are at this screen size. */
+function layoutFeedback(){
+  var chain = document.querySelector(".chain");
+  var nodes = chain.querySelectorAll(".node");
+  var fb = $("feedback");
+  if(!nodes.length || !chain.clientHeight) return;
+  var cTop = chain.getBoundingClientRect().top;
+  var mid = function(el){ var r = el.getBoundingClientRect(); return r.top - cTop + r.height/2; };
+  var gap = fb.getBoundingClientRect().left - nodes[1].getBoundingClientRect().right;
+  fb.style.setProperty("--fbgap", Math.max(10, gap) + "px");
+  fb.style.top = mid(nodes[1]) + "px";
+  fb.style.bottom = (chain.clientHeight - mid(nodes[nodes.length-1])) + "px";
+}
+window.addEventListener("resize", layoutFeedback);
+
+/* ---------- contribution bars ---------- */
+function makeBars(el){
+  var rows = [];
+  [["P","var(--orange)"],["I","var(--blue)"],["D","var(--green)"]].forEach(function(cfg){
+    var row = document.createElement("div"); row.className = "bar";
+    row.innerHTML = '<span class="bl" style="color:'+cfg[1]+'">'+cfg[0]+'</span>'+
+      '<span class="track"><span class="fill" style="background:'+cfg[1]+'"></span></span>'+
+      '<span class="bv">0</span>';
+    el.appendChild(row);
+    rows.push({ fill: row.querySelector(".fill"), val: row.querySelector(".bv") });
+  });
+  return rows;
+}
+function drawBars(rows, terms, scale, dec){
+  terms.forEach(function(v,i){
+    var pct = Math.min(50, Math.abs(v)/scale*50);
+    rows[i].fill.style.left = (v>=0 ? 50 : 50-pct) + "%";
+    rows[i].fill.style.width = pct + "%";
+    rows[i].val.textContent = (v>0?"+":"") + v.toFixed(dec);
+  });
+}
+
+/* ---------- graph ---------- */
+var themeCols = null;
+function cols(){
+  if(!themeCols){
+    var cs = getComputedStyle(document.documentElement);
+    var g = function(n){ return cs.getPropertyValue(n).trim(); };
+    themeCols = { line:g("--line"), sub:g("--sub"), orange:g("--orange"),
+                  pv:g("--pvline"), card:g("--card") };
+  }
+  return themeCols;
+}
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){
+  themeCols = null;
+});
+function drawGraph(canvas, hist, tNow, yMin, yMax, grid){
+  var dpr = window.devicePixelRatio || 1;
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if(!w || !h) return;
+  if(canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  var padL = 30, padR = 6, padT = 4, padB = 4;
+  var t1 = Math.max(12, tNow), t0 = t1 - 12;
+  var X = function(t){ return padL + (t-t0)/12*(w-padL-padR); };
+  var Y = function(v){ return padT + (yMax-v)/(yMax-yMin)*(h-padT-padB); };
+  ctx.font = "11px sans-serif"; ctx.textBaseline = "middle";
+  grid.forEach(function(g){
+    ctx.strokeStyle = cols().line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, Y(g)); ctx.lineTo(w-padR, Y(g)); ctx.stroke();
+    ctx.fillStyle = cols().sub; ctx.textAlign = "right";
+    ctx.fillText(String(g), padL-4, Y(g));
+  });
+  if(hist.length < 2) return;
+  /* SP dashed */
+  ctx.strokeStyle = cols().orange; ctx.lineWidth = 2; ctx.setLineDash([6,5]);
+  ctx.beginPath();
+  hist.forEach(function(p,i){ var x=X(p.t), y=Y(clamp(p.sp,yMin,yMax));
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.stroke(); ctx.setLineDash([]);
+  /* PV solid */
+  ctx.strokeStyle = cols().pv; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+  ctx.beginPath();
+  hist.forEach(function(p,i){ var x=X(p.t), y=Y(clamp(p.v,yMin,yMax));
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+  ctx.stroke();
+  var last = hist[hist.length-1];
+  ctx.fillStyle = cols().pv;
+  ctx.beginPath(); ctx.arc(X(last.t), Y(clamp(last.v,yMin,yMax)), 3.5, 0, 7); ctx.fill();
+}
+
+/* ---------- vertical fader / preset wiring ---------- */
+/* Custom fader (not a rotated range input) so the handle can be big and
+   vertical dragging never scrolls the page: touch-action:none in CSS,
+   pointer capture here. Up = bigger value. */
+function makeFader(el, onInput){
+  var min = Number(el.dataset.min), max = Number(el.dataset.max), step = Number(el.dataset.step);
+  var fill = el.querySelector(".ffill"), thumb = el.querySelector(".fthumb");
+  var fader = { el: el, value: Number(el.dataset.value) };
+  fader.set = function(v, fire){
+    v = clamp(Math.round(v/step)*step, min, max);
+    v = Math.round(v*1000)/1000;
+    fader.value = v;
+    var f = (v-min)/(max-min);
+    thumb.style.bottom = "calc(14px + (100% - 28px) * " + f + ")";
+    fill.style.height = "calc((100% - 28px) * " + f + ")";
+    el.setAttribute("aria-valuenow", v);
+    if(fire) onInput();
+  };
+  var drag = null;
+  el.addEventListener("pointerdown", function(ev){
+    ev.preventDefault();
+    el.focus();
+    try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+    var r = el.getBoundingClientRect(), travel = r.height - 28;
+    var targetF = clamp(1 - (ev.clientY - r.top - 14)/travel, 0, 1);
+    var curF = (fader.value-min)/(max-min);
+    /* Tap far from the handle jumps there; grabbing the handle drags
+       relative, so it does not jump under the finger. */
+    if(Math.abs(targetF-curF)*travel > 18) fader.set(min + targetF*(max-min), true);
+    drag = { y: ev.clientY, f: (fader.value-min)/(max-min), travel: travel };
+  });
+  el.addEventListener("pointermove", function(ev){
+    if(!drag) return;
+    var f = clamp(drag.f + (drag.y - ev.clientY)/drag.travel, 0, 1);
+    fader.set(min + f*(max-min), true);
+  });
+  function endDrag(){ drag = null; }
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+  el.addEventListener("keydown", function(ev){
+    var v = null;
+    if(ev.key === "ArrowUp" || ev.key === "ArrowRight") v = fader.value + step;
+    else if(ev.key === "ArrowDown" || ev.key === "ArrowLeft") v = fader.value - step;
+    else if(ev.key === "PageUp") v = fader.value + step*10;
+    else if(ev.key === "PageDown") v = fader.value - step*10;
+    else if(ev.key === "Home") v = min;
+    else if(ev.key === "End") v = max;
+    if(v !== null){ ev.preventDefault(); fader.set(v, true); }
+  });
+  fader.set(fader.value, false);
+  return fader;
+}
+function wireSim(prefix, sim, presets, decs, onReset){
+  var vals = [$(prefix+"KpVal"), $(prefix+"KiVal"), $(prefix+"KdVal")];
+  var presetBtns = document.querySelectorAll("#"+prefix+"Presets .preset");
+  var faders = ["Kp","Ki","Kd"].map(function(k){
+    return makeFader($(prefix+k), function(){
+      readGains();
+      presetBtns.forEach(function(b){
+        b.classList.remove("on"); b.setAttribute("aria-pressed", "false");
+      });
+    });
+  });
+  function showVals(){
+    faders.forEach(function(s,i){
+      vals[i].textContent = s.value.toFixed(decs[i]);
+      s.el.setAttribute("aria-valuetext", s.value.toFixed(decs[i]));
+    });
+  }
+  function readGains(){
+    sim.Kp = faders[0].value; sim.Ki = faders[1].value; sim.Kd = faders[2].value;
+    showVals();
+  }
+  presetBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var g = presets[btn.dataset.p];
+      faders[0].set(g[0]); faders[1].set(g[1]); faders[2].set(g[2]);
+      readGains();
+      presetBtns.forEach(function(b){
+        b.classList.toggle("on", b===btn);
+        b.setAttribute("aria-pressed", String(b===btn));
+      });
+      onReset();
+    });
+  });
+  readGains();
+}
+
+/* ================= ③ valve ================= */
+var V = { Kp:1.2, Ki:0, Kd:0, sp:70, x:10, v:0, integ:0, df:0, t:0,
+          hist:[], lastHist:-1, terms:[0,0,0], mv:0, distUntil:-1,
+          peakBeyond:0, stepSign:1 };
+var vBars = makeBars($("vBars"));
+/* flow chevrons */
+var vChev = [];
+(function(){
+  var g = $("vChevrons");
+  for(var i=0;i<6;i++){
+    var p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d","M-8 -13 L6 0 L-8 13");
+    g.appendChild(p); vChev.push(p);
+  }
+})();
+function valveReset(){
+  V.x = 10; V.v = 0; V.integ = 0; V.df = 0; V.t = 0; V.hist = []; V.lastHist = -1;
+  V.distUntil = -1; V.peakBeyond = 0; V.stepSign = V.sp >= V.x ? 1 : -1;
+  $("vDist").disabled = false; $("vDist").textContent = "압력 외란";
+}
+function valveStep(dt){
+  V.t += dt;
+  var e = V.sp - V.x;
+  V.df += (V.v - V.df) * (dt/(dt+0.12));            /* derivative filter, on PV */
+  var p = V.Kp*e, i = V.Ki*V.integ, d = -V.Kd*V.df;
+  var u = clamp(p+i+d, 0, 100);                      /* output saturation */
+  if(!((u>=100 && e>0) || (u<=0 && e<0))) V.integ += e*dt;   /* anti-windup */
+  V.integ = clamp(V.integ, -400, 400);
+  var dist = V.t < V.distUntil ? 25 : 0;             /* pressure disturbance load */
+  var load = 0.55*V.x + 4*Math.tanh(V.v/2) + dist;   /* spring + fluid torque + friction */
+  var a = 0.6*(u - load) - 0.55*V.v;
+  V.v += a*dt; V.x += V.v*dt;
+  if(V.x < 0){ V.x = 0; V.v = Math.max(0, V.v); }
+  if(V.x > 100){ V.x = 100; V.v = Math.min(0, V.v); }
+  V.terms = [p,i,d]; V.mv = u;
+  V.peakBeyond = Math.max(V.peakBeyond, (V.x - V.sp)*V.stepSign);
+}
+function discEnds(openPct){
+  var a = openPct/100 * 80 * Math.PI/180, r = 29;
+  var dx = Math.sin(a)*r, dy = Math.cos(a)*r;
+  return [180-dx, 127+dy, 180+dx, 127-dy];
+}
+var vVerdictText = "";
+function valveRender(){
+  $("vPv").textContent = Math.round(V.x);
+  $("vSp").textContent = Math.round(V.sp);
+  $("vMv").textContent = Math.round(V.mv);
+  var e1 = discEnds(V.x), e2 = discEnds(V.sp);
+  var disc = $("vDisc"), dsp = $("vDiscSp");
+  disc.setAttribute("x1",e1[0]); disc.setAttribute("y1",e1[1]);
+  disc.setAttribute("x2",e1[2]); disc.setAttribute("y2",e1[3]);
+  dsp.setAttribute("x1",e2[0]); dsp.setAttribute("y1",e2[1]);
+  dsp.setAttribute("x2",e2[2]); dsp.setAttribute("y2",e2[3]);
+  $("vNeedle").setAttribute("transform","rotate("+(-40+V.x*0.8)+" 180 51)");
+  var flow = Math.pow(V.x/100, 1.5);
+  /* closed valve: no flow marks at all, and they do not move */
+  var vis = clamp((V.x-0.5)/4, 0, 1);
+  $("vFlowFill").setAttribute("opacity", (0.32*flow*vis).toFixed(3));
+  var speed = vis*(6 + flow*104), spacing = 64;
+  $("vChevrons").setAttribute("opacity", (vis*(0.25+0.75*flow)).toFixed(3));
+  $("vChevrons").setAttribute("stroke-width", (2.5+3.5*flow).toFixed(2));
+  vChev.forEach(function(p,i){
+    var x = 16 + ((i*spacing + V.t*speed) % (spacing*6));
+    p.setAttribute("transform","translate("+x.toFixed(1)+" 127)");
+  });
+  drawBars(vBars, V.terms, 80, 0);
+  drawGraph($("vGraph"), V.hist, V.t, -4, 104, [0,50,100]);
+  var e = V.sp - V.x, msg;
+  if(V.t < V.distUntil){
+    msg = "압력 외란! 어떻게 버티나 보세요.";
+  } else if(Math.abs(e) <= 2 && Math.abs(V.v) < 1.2){
+    msg = "목표에 붙었습니다. 오버슈트 " + Math.max(0,V.peakBeyond).toFixed(0) + "%p";
+  } else if(e > 3 && Math.abs(V.v) < 0.8 && V.t > 2.5){
+    msg = "목표 아래 " + e.toFixed(0) + "%p 멈춤 · I를 올리세요";
+  } else if(e < -3 && Math.abs(V.v) < 0.8 && V.t > 2.5){
+    msg = "목표 위 " + (-e).toFixed(0) + "%p 멈춤 · I를 올리세요";
+  } else if(e > 0){
+    msg = "목표를 향해 여는 중입니다.";
+  } else {
+    msg = "목표를 향해 닫는 중입니다.";
+  }
+  if(msg !== vVerdictText){ vVerdictText = msg; $("vVerdict").textContent = msg; }
+  var distBtn = $("vDist"), distOn = V.t < V.distUntil;
+  if(distBtn.disabled !== distOn){
+    distBtn.disabled = distOn;
+    distBtn.textContent = distOn ? "외란 중…" : "압력 외란";
+  }
+}
+wireSim("v", V, { P:[1.2,0,0], PI:[1.2,0.35,0], PID:[1.2,0.35,1.4] }, [2,2,2], valveReset);
+$("vSpSlider").addEventListener("input", function(){
+  V.sp = Number(this.value);
+  $("vSpVal").textContent = V.sp + "%";
+  V.peakBeyond = 0; V.stepSign = V.sp >= V.x ? 1 : -1;
+});
+$("vDist").addEventListener("click", function(){ V.distUntil = V.t + 2.5; });
+$("vReset").addEventListener("click", valveReset);
+
+/* ================= ② extreme compare ================= */
+/* Same valve equations as ③, opening 10% -> SP 70%. One term (P/I/D) is
+   picked and shown at low/base/high; the other two stay at the PID preset
+   (Kp 1.2, Ki 0.35, Kd 1.4).
+   5s of process is played over 9s, then repeats. */
+var X_DUR = 9, X_SIM = 5;
+function xColor(level){
+  return getComputedStyle(document.documentElement).getPropertyValue("--x-"+level).trim();
+}
+var X_COLS = [
+  { gains:{ low:[0.25,0.35,1.4], base:[1.2,0.35,1.4], high:[4,0.35,1.4] },
+    verdict:{ low:"목표에 붙기까지 너무 느립니다.", base:"스윽 올라가 목표에 붙습니다.",
+              high:"빨리 올라가지만 넘치고 출렁입니다." } },
+  { gains:{ low:[1.2,0.02,1.4], base:[1.2,0.35,1.4], high:[1.2,1.2,1.4] },
+    verdict:{ low:"남은 오차가 오래 갑니다.", base:"남은 오차가 차분히 사라집니다.",
+              high:"쌓인 힘이 늦게 풀려 크게 출렁입니다." } },
+  { gains:{ low:[1.2,0.35,0], base:[1.2,0.35,1.4], high:[1.2,0.35,4] },
+    verdict:{ low:"제동이 약해 목표를 넘칩니다.", base:"넘치지 않고 차분히 붙습니다.",
+              high:"제동이 너무 세서 느려집니다." } }
+];
+function xTraj(g){
+  var dt = 1/240, x = 10, v = 0, integ = 0, df = 0, sp = 70, out = [x], step;
+  for(step=1; step<=X_SIM*240; step++){
+    var e = sp - x;
+    df += (v - df) * (dt/(dt+0.12));
+    var u = clamp(g[0]*e + g[1]*integ - g[2]*df, 0, 100);
+    if(!((u>=100 && e>0) || (u<=0 && e<0))) integ += e*dt;
+    integ = clamp(integ, -400, 400);
+    var load = 0.55*x + 4*Math.tanh(v/2);
+    v += (0.6*(u - load) - 0.55*v) * dt;
+    x += v*dt;
+    if(x < 0){ x = 0; v = Math.max(0, v); }
+    if(x > 100){ x = 100; v = Math.min(0, v); }
+    if(step % 12 === 0) out.push(x);
+  }
+  return out;
+}
+X_COLS.forEach(function(col){
+  col.traj = { low:xTraj(col.gains.low), base:xTraj(col.gains.base), high:xTraj(col.gains.high) };
+});
+/* Rod mode: same equations as ④ with position return (Cascade)
+   always on, rod starts leaning 8°, target 0° at the first spot.
+   Base gains are Kp 18, Ki 6, Kd 3 — the same 적정 values as the
+   ④ faders/presets — and a small constant load
+   (0.5 m/s², like the valve's spring load) acts on the wheel, so
+   I's job of removing the leftover offset is visible: with I low
+   the rod stands but stays displaced from the centre mark, while
+   the base returns to it. The extremes are deliberately far past
+   the ④ fader ends (the card note says so) so the shapes split in 5s
+   (checked numerically): P low falls to the lean side, P high
+   shakes ±7° across the centre, I high swings ±8.5°, D low keeps
+   swinging ±8°, D high wanders wide around the centre. */
+var XR_COLS = [
+  { gains:{ low:[2,6,3], base:[18,6,3], high:[80,6,3] },
+    verdict:{ low:"받치는 힘이 약해 쓰러집니다.", base:"받치고 중심으로 돌아와 섭니다.",
+              high:"중심을 지나쳐 좌우로 흔들립니다." } },
+  { gains:{ low:[18,0.05,3], base:[18,6,3], high:[18,24,3] },
+    verdict:{ low:"중심에서 벗어난 채 오래 남습니다.", base:"벗어남까지 없애 중심으로 돌아옵니다.",
+              high:"쌓인 힘이 늦게 풀려 좌우로 출렁입니다." } },
+  { gains:{ low:[18,6,1.4], base:[18,6,3], high:[18,6,6] },
+    verdict:{ low:"제동이 약해 흔들림이 줄지 않습니다.", base:"흔들림을 잡아 중심에서 차분히 섭니다.",
+              high:"반응이 굼떠 중심을 크게 오갑니다." } }
+];
+function xRodTraj(g){
+  var dt = 1/240, L = 0.55, grav = 9.81;
+  var th = 8*Math.PI/180, om = 0, omf = 0, s = 0, vs = 0, integ = 0, fallen = false;
+  var deg = [th*180/Math.PI], pos = [0], step;
+  for(step=1; step<=X_SIM*240; step++){
+    if(fallen){
+      vs *= (1 - 1.5*dt); s += vs*dt;
+      om += (grav*Math.sin(th)/L)*dt; th += om*dt;
+      if(Math.abs(th) > 1.48){ th = Math.sign(th)*1.48; om = 0; }
+    } else {
+      /* position return always on: outer loop tilts the angle target */
+      var thSp = clamp(-0.055*s - 0.045*vs, -0.12, 0.12);
+      var e = thSp - th;
+      omf += (om - omf) * (dt/(dt+0.05));
+      var u = -g[0]*e - g[1]*integ + g[2]*omf;
+      var a = clamp(u, -7, 7);
+      if(!((a>=7 && u>7) || (a<=-7 && u<-7))) integ += e*dt;
+      integ = clamp(integ, -3, 3);
+      var ae = a - 0.5;   /* small constant load on the wheel */
+      om += ((grav*Math.sin(th) - ae*Math.cos(th))/L - 0.12*om) * dt;
+      th += om*dt;
+      vs += ae*dt; vs *= (1 - 0.02*dt); s += vs*dt;
+      if(Math.abs(th) > 0.96) fallen = true;
+    }
+    if(step % 12 === 0){ deg.push(th*180/Math.PI); pos.push(s); }
+  }
+  return { deg:deg, pos:pos };
+}
+XR_COLS.forEach(function(col){
+  col.traj = { low:xRodTraj(col.gains.low), base:xRodTraj(col.gains.base),
+               high:xRodTraj(col.gains.high) };
+});
+var X_LEVELS = ["low","base","high"];
+var X_TERMS = [
+  { letter:"P", cls:"cP", mean:"오차가 클수록 세게 밉니다",
+    guide:"I·D는 적정입니다. P만 낮음·적정·높음으로 바꿉니다." },
+  { letter:"I", cls:"cI", mean:"오차가 남으면 계속 더 세게 밉니다",
+    guide:"P·D는 적정입니다. I만 바꿉니다." },
+  { letter:"D", cls:"cD", mean:"지금값이 빠르게 변하면 제동합니다",
+    guide:"P·I는 적정입니다. D만 바꿉니다." }
+];
+var X = { term:0, t:0, mode:"valve", playing:true };
+/* ground stripes under each rod card; they scroll with wheel travel */
+document.querySelectorAll(".xstripes").forEach(function(g){
+  for(var x=-12;x<=132;x+=12){
+    var l = document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.setAttribute("x1",x); l.setAttribute("y1",76);
+    l.setAttribute("x2",x-4); l.setAttribute("y2",83);
+    g.appendChild(l);
+  }
+});
+/* mini setting sliders above each disc: display positions only.
+   The picked term's knob sits left/centre/right per card; the other
+   two stay centred (적정) in every card. */
+function xUpdateSet(){
+  var pos = [14, 50, 86];
+  document.querySelectorAll(".xcard").forEach(function(card, ci){
+    card.querySelectorAll(".xsrow").forEach(function(row, ri){
+      var on = ri === X.term;
+      row.classList.toggle("on", on);
+      row.querySelector(".xsknob").style.left = (on ? pos[ci] : 50) + "%";
+    });
+  });
+}
+xUpdateSet();
+function xValAt(traj, simT){
+  var f = clamp(simT/0.05, 0, traj.length-1), i = Math.floor(f);
+  if(i >= traj.length-1) return traj[traj.length-1];
+  return traj[i] + (traj[i+1]-traj[i]) * (f-i);
+}
+function xSetDisc(line, pct){
+  var a = pct/100 * 80 * Math.PI/180, r = 23;
+  var dx = Math.sin(a)*r, dy = Math.cos(a)*r;
+  line.setAttribute("x1", (50-dx).toFixed(1)); line.setAttribute("y1", (42+dy).toFixed(1));
+  line.setAttribute("x2", (50+dx).toFixed(1)); line.setAttribute("y2", (42-dy).toFixed(1));
+}
+function xDrawGraph(canvas, traj, level, simT){
+  var dpr = window.devicePixelRatio || 1;
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if(!w || !h) return;
+  if(canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  var pad = 5;
+  var rod = X.mode === "rod";
+  var Xp = function(t){ return pad + t/X_SIM*(w-2*pad); };
+  /* valve: 0..105% opening, target 70. rod: -12..+12 degrees (a fall
+     runs off the top of the chart), target 0. */
+  var Yp = rod
+    ? function(v){ return pad + (12-clamp(v,-12,12))/24*(h-2*pad); }
+    : function(v){ return pad + (105-v)/105*(h-2*pad); };
+  ctx.strokeStyle = cols().line; ctx.lineWidth = 1;
+  if(!rod){
+    ctx.beginPath(); ctx.moveTo(pad, Yp(0)); ctx.lineTo(w-pad, Yp(0)); ctx.stroke();
+  }
+  var n = Math.floor(simT/0.05);
+  var color = xColor(level);
+  ctx.strokeStyle = color; ctx.lineWidth = 3.2;
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();
+  for(var i=0;i<=n;i++){
+    var px = Xp(i*0.05), py = Yp(traj[i]);
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.lineTo(Xp(simT), Yp(xValAt(traj, simT)));
+  ctx.stroke();
+  /* orange target dashes over the curve: both stay readable on overlap */
+  ctx.strokeStyle = cols().orange; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(pad, Yp(rod ? 0 : 70)); ctx.lineTo(w-pad, Yp(rod ? 0 : 70)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(Xp(simT), Yp(xValAt(traj, simT)), 4.2, 0, 7);
+  ctx.fill();
+  ctx.strokeStyle = cols().card; ctx.lineWidth = 1.6;
+  ctx.stroke();
+}
+/* Wheel travel is drawn at 20px per metre around the centre mark
+   (x=52, the first spot) but the wheel centre is clamped inside
+   the card (further left than right, so a rod falling to the right
+   still fits); past the clamp the ground stripes keep scrolling
+   and the wheel keeps turning, so the direction and the continued
+   travel stay readable. */
+function xSetRod(i, deg, s){
+  var cx = 52 + clamp(s*20, -40, 13), hubY = 65, len = 48;
+  var th = deg*Math.PI/180;
+  var tipX = cx + len*Math.sin(th), tipY = hubY - len*Math.cos(th);
+  var rod = $("xRod"+i), tgt = $("xTarget"+i);
+  rod.setAttribute("x1", cx.toFixed(1)); rod.setAttribute("y1", hubY);
+  rod.setAttribute("x2", tipX.toFixed(1)); rod.setAttribute("y2", tipY.toFixed(1));
+  tgt.setAttribute("x1", cx.toFixed(1)); tgt.setAttribute("x2", cx.toFixed(1));
+  $("xBall"+i).setAttribute("cx", tipX.toFixed(1));
+  $("xBall"+i).setAttribute("cy", tipY.toFixed(1));
+  $("xWheel"+i).setAttribute("transform", "translate("+cx.toFixed(1)+" "+hubY+
+    ") rotate("+((s*20/11)*180/Math.PI % 360).toFixed(1)+")");
+  var off = -(((s*20) % 12) + 12) % 12;
+  $("xStripes"+i).setAttribute("transform", "translate("+off.toFixed(1)+" 0)");
+}
+function xRender(){
+  var simT = X.t / X_DUR * X_SIM;
+  var rod = X.mode === "rod";
+  var col = (rod ? XR_COLS : X_COLS)[X.term];
+  X_LEVELS.forEach(function(level, i){
+    if(rod){
+      var deg = xValAt(col.traj[level].deg, simT);
+      $("xVal"+i).textContent = (deg > 0.5 ? "+" : "") + Math.round(deg);
+      xSetRod(i, deg, xValAt(col.traj[level].pos, simT));
+      xDrawGraph($("xGraph"+i), col.traj[level].deg, level, simT);
+    } else {
+      var val = xValAt(col.traj[level], simT);
+      $("xVal"+i).textContent = Math.round(val);
+      xSetDisc($("xDisc"+i), val);
+      xDrawGraph($("xGraph"+i), col.traj[level], level, simT);
+    }
+    var verdict = col.verdict[level];
+    if($("xVerdict"+i).textContent !== verdict) $("xVerdict"+i).textContent = verdict;
+  });
+}
+document.querySelectorAll("#xMode button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    X.mode = btn.dataset.mode; X.t = reducedMotion ? X_DUR : 0; X.playing = !reducedMotion;
+    document.querySelectorAll("#xMode button").forEach(function(b){
+      b.classList.toggle("on", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    var rod = X.mode === "rod";
+    $("t2").classList.toggle("rod", rod);
+    $("xCond").textContent = rod ? "막대 8° 기울임 → 목표 0°" : "개도 10% → 목표 70%";
+    $("xLegend").textContent = rod ? "위치 복귀 켬 · 점선 = 목표 0° · ▼ = 처음 자리" : "주황 점선 = 목표 70%";
+    document.querySelectorAll(".xunit").forEach(function(u){
+      u.innerHTML = rod ? "° <small>각도</small>" : "% <small>개도</small>";
+    });
+    xRender();
+  });
+});
+document.querySelectorAll("#xPick button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    X.term = Number(btn.dataset.term); X.t = reducedMotion ? X_DUR : 0; X.playing = !reducedMotion;
+    document.querySelectorAll("#xPick button").forEach(function(b){
+      b.classList.toggle("on", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    var term = X_TERMS[X.term];
+    var meanL = $("xMeanL");
+    meanL.textContent = term.letter;
+    meanL.className = "L " + term.cls;
+    $("xMeanText").textContent = term.mean;
+    $("xGuide").textContent = term.guide;
+    xUpdateSet();
+    xRender();
+  });
+});
+$("xReplay").addEventListener("click", function(){ X.t = 0; X.playing = true; xRender(); });
+
+/* ================= ④ pendulum ================= */
+var P = { Kp:18, Ki:6, Kd:3, th:8*Math.PI/180, om:0, omf:0, s:0, vs:0,
+          integ:0, t:0, hist:[], lastHist:-1, terms:[0,0,0], mv:0,
+          hold:true, fallen:false };   /* position return on by default;
+            presets/reset keep it, toggling off shows the drift */
+var pBars = makeBars($("pBars"));
+(function(){
+  var g = $("pStripes");
+  for(var x=-72;x<=432;x+=36){
+    var l = document.createElementNS("http://www.w3.org/2000/svg","line");
+    l.setAttribute("x1",x); l.setAttribute("y1",196);
+    l.setAttribute("x2",x-10); l.setAttribute("y2",208);
+    g.appendChild(l);
+  }
+})();
+function pendReset(){
+  P.th = 8*Math.PI/180; P.om = 0; P.omf = 0; P.s = 0; P.vs = 0;
+  P.integ = 0; P.t = 0; P.hist = []; P.lastHist = -1; P.fallen = false;
+}
+function pendStep(dt){
+  P.t += dt;
+  var L = 0.55, g = 9.81, a = 0;
+  if(P.fallen){
+    P.vs *= (1 - 1.5*dt); P.s += P.vs*dt;
+    P.om += (g*Math.sin(P.th)/L)*dt; P.th += P.om*dt;
+    if(Math.abs(P.th) > 1.48){ P.th = Math.sign(P.th)*1.48; P.om = 0; }
+    P.terms = [0,0,0]; P.mv = 0;
+    return;
+  }
+  var thSp = P.hold ? clamp(-0.055*P.s - 0.045*P.vs, -0.12, 0.12) : 0;  /* cascade outer loop */
+  var e = thSp - P.th;
+  P.omf += (P.om - P.omf) * (dt/(dt+0.05));          /* derivative filter, on PV */
+  /* reverse-acting: lean right (e<0) must accelerate the wheel right */
+  var p = -P.Kp*e, i = -P.Ki*P.integ, d = P.Kd*P.omf;
+  a = clamp(p+i+d, -7, 7);                            /* output saturation */
+  if(!((a>=7 && p+i+d>7) || (a<=-7 && p+i+d<-7))) P.integ += e*dt;  /* anti-windup */
+  P.integ = clamp(P.integ, -3, 3);
+  var thdd = (g*Math.sin(P.th) - a*Math.cos(P.th))/L - 0.12*P.om;
+  P.om += thdd*dt; P.th += P.om*dt;
+  P.vs += a*dt; P.vs *= (1 - 0.02*dt); P.s += P.vs*dt;
+  P.terms = [p,i,d]; P.mv = a;
+  if(Math.abs(P.th) > 0.96) P.fallen = true;
+}
+var pVerdictText = "";
+function pendRender(){
+  var deg = P.th*180/Math.PI;
+  $("pPv").textContent = (deg>=0?"+":"") + deg.toFixed(1);
+  $("pPos").textContent = (P.s>=0?"+":"") + P.s.toFixed(2);
+  $("pMv").textContent = (P.mv>=0?"+":"") + P.mv.toFixed(1);
+  var wheelCx = 180 + clamp(P.s*30, -112, 112), hubY = 170;
+  var camX = P.s*30 - (wheelCx - 180);
+  $("pStripes").setAttribute("transform","translate("+(-(camX % 36)).toFixed(1)+" 0)");
+  $("pFlag").setAttribute("transform","translate("+(wheelCx - P.s*30).toFixed(1)+" 0)");
+  $("pCenter").setAttribute("transform","translate("+(wheelCx - P.s*30).toFixed(1)+" 0)");
+  $("pWheel").setAttribute("transform",
+    "translate("+wheelCx.toFixed(1)+" "+hubY+") rotate("+((P.s/0.26)*180/Math.PI % 360).toFixed(1)+")");
+  var tipX = wheelCx + 115*Math.sin(P.th), tipY = hubY - 115*Math.cos(P.th);
+  var rod = $("pRod");
+  rod.setAttribute("x1",wheelCx); rod.setAttribute("y1",hubY);
+  rod.setAttribute("x2",tipX); rod.setAttribute("y2",tipY);
+  $("pBall").setAttribute("cx",tipX); $("pBall").setAttribute("cy",tipY);
+  $("pBallHi").setAttribute("cx",tipX-4); $("pBallHi").setAttribute("cy",tipY-4);
+  var tgt = $("pTarget");
+  tgt.setAttribute("x1",wheelCx); tgt.setAttribute("x2",wheelCx);
+  var arcR = 62, arc = $("pArc");
+  if(Math.abs(deg) > 1 && !P.fallen){
+    var ax = wheelCx + arcR*Math.sin(P.th), ay = hubY - arcR*Math.cos(P.th);
+    arc.setAttribute("d","M"+wheelCx+" "+(hubY-arcR)+" A"+arcR+" "+arcR+" 0 0 "+
+      (deg>0?1:0)+" "+ax.toFixed(1)+" "+ay.toFixed(1));
+    arc.setAttribute("opacity","1");
+  } else arc.setAttribute("opacity","0");
+  var arrowLen = P.mv*9, showArrow = Math.abs(P.mv) > 0.25 && !P.fallen;
+  $("pMvArrow").setAttribute("opacity", showArrow ? "1" : "0");
+  if(showArrow){
+    var x2 = wheelCx + arrowLen;
+    var line = $("pMvLine");
+    line.setAttribute("x1",wheelCx); line.setAttribute("x2",x2);
+    $("pMvHead").setAttribute("d","M"+x2.toFixed(1)+" 210 l"+(arrowLen>0?-9:9)+" -5 v10 Z");
+  }
+  drawBars(pBars, P.terms, 7, 1);
+  drawGraph($("pGraph"), P.hist, P.t, -16, 16, [-15,0,15]);
+  var recentPeak = 0;
+  for(var k=P.hist.length-1;k>=0 && P.hist[k].t > P.t-3;k--)
+    recentPeak = Math.max(recentPeak, Math.abs(P.hist[k].v));
+  var balanced = Math.abs(deg) < 1.5 && Math.abs(P.om) < 0.08;
+  var msg;
+  if(P.fallen){
+    msg = "넘어졌습니다. 처음부터를 누르세요.";
+  } else if(P.hold && P.Kd < 0.5 && Math.abs(deg) > 4){
+    msg = "위치 유지엔 D 제동이 필요합니다.";
+  } else if(P.t > 4 && recentPeak > 5 && P.Kd < 1){
+    msg = "출렁임이 안 줍니다. D를 올리세요.";
+  } else if(balanced && !P.hold && (Math.abs(P.s) > 0.5 || Math.abs(P.vs) > 0.18)){
+    msg = "섰지만 흘러갑니다. 위치 유지 켜세요";
+  } else if(balanced && P.hold && Math.abs(P.s) < 0.2){
+    msg = "막대도 서고 자리도 지킵니다.";
+  } else if(P.hold && Math.abs(P.s) >= 0.2 && Math.abs(deg) < 6){
+    msg = "처음 자리로 돌아오는 중입니다.";
+  } else if(deg > 2){
+    msg = "오른쪽으로 기울어 달려갑니다.";
+  } else if(deg < -2){
+    msg = "왼쪽으로 기울어 달려갑니다.";
+  } else {
+    msg = "막대가 서 있습니다.";
+  }
+  if(msg !== pVerdictText){ pVerdictText = msg; $("pVerdict").textContent = msg; }
+}
+wireSim("p", P, { P:[18,0,0], PI:[18,6,0], PID:[18,6,3] }, [1,2,1], pendReset);
+var pTapDir = 1;
+$("pTap").addEventListener("click", function(){
+  if(P.fallen) return;
+  P.om += 1.15 * pTapDir;
+  pTapDir = -pTapDir;
+  this.textContent = pTapDir > 0 ? "툭 치기 →" : "← 툭 치기";
+});
+$("pReset").addEventListener("click", pendReset);
+$("pHold").addEventListener("click", function(){
+  P.hold = !P.hold;
+  this.setAttribute("aria-pressed", String(P.hold));
+});
+
+/* ---------- main loop: 240Hz substeps, only the visible sim advances ---------- */
+var lastTs = null;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(lastTs === null){ lastTs = ts; return; }
+  var dt = Math.min(0.05, (ts - lastTs)/1000);
+  lastTs = ts;
+  if(dt <= 0) return;
+  var n = Math.max(1, Math.ceil(dt*240)), h = dt/n, i;
+  if(activeTab === "t3"){
+    for(i=0;i<n;i++) valveStep(h);
+    if(V.t - V.lastHist >= 0.04){
+      V.hist.push({t:V.t, v:V.x, sp:V.sp}); V.lastHist = V.t;
+      while(V.hist.length && V.hist[0].t < V.t-12.5) V.hist.shift();
+    }
+    valveRender();
+  } else if(activeTab === "t2"){
+    if(X.playing){
+      X.t += dt;
+      if(X.t >= X_DUR){
+        if(reducedMotion){ X.t = X_DUR; X.playing = false; }
+        else X.t -= X_DUR;
+      }
+      xRender();
+    }
+  } else if(activeTab === "t4"){
+    for(i=0;i<n;i++) pendStep(h);
+    if(P.t - P.lastHist >= 0.04){
+      P.hist.push({t:P.t, v:P.th*180/Math.PI, sp:0}); P.lastHist = P.t;
+      while(P.hist.length && P.hist[0].t < P.t-12.5) P.hist.shift();
+    }
+    pendRender();
+  }
+}
+valveReset(); pendReset();
+layoutFeedback();
+valveRender(); xRender(); pendRender();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
