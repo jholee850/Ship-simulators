@@ -74,7 +74,7 @@ a{color:var(--blue);font-weight:700}
 </div>
   <p class="lead">선저에 고인 물을 모아, 기름을 걸러내고, 깨끗할 때만 바다로 버립니다.</p>
   <div class="bigchain" style="font-size:clamp(15px,4.2vw,32px);white-space:nowrap">빌지 웰 → Bilge Pump → <span class="hl">OWS</span> → 선외 배출</div>
-  <p class="note">설계 목적: 기관실 바닥으로 새어 나온 물과 기름이 선저에 고이지 않게 모아 처리하는 것입니다. 기름이 섞인 물은 그대로 버리면 해양오염이 되므로, OWS(Oily Water Separator, 유수분리기)로 걸러 15ppm 이하일 때만 배출합니다. 15ppm을 넘으면 Bilge Holding Tank(빌지 홀딩 탱크)로 돌아가, 다시 OWS로 넣어 처리합니다. OWS에서 분리된 기름은 Sludge Tank(슬러지 탱크)로 보내고, 육상 배출 연결구(Shore Connection)로 육상 시설에 넘깁니다. 기관실 침수 시에는 Emergency Bilge Suction으로 냉각수 펌프가 빌지 웰을 직접 흡입합니다.</p>
+  <p class="note">설계 목적: 기관실 바닥으로 새어 나온 물과 기름이 선저에 고이지 않게 모아 처리하는 것입니다. 기름이 섞인 물은 그대로 버리면 해양오염이 되므로, OWS(Oily Water Separator, 유수분리기)로 걸러 15ppm 이하일 때만 배출합니다. 15ppm을 넘으면 Bilge Holding Tank(빌지 홀딩 탱크)로 돌아가, 다시 OWS로 넣어 처리합니다. OWS에서 분리된 기름은 Sludge Tank(슬러지 탱크)로 보내고, 육상 배출 연결구(Shore Connection)로 육상 시설에 넘깁니다. 기관실 침수 시에는 Emergency Bilge Suction으로 Main C.S.W. Pump(주 냉각수 펌프)가 빌지 웰을 직접 흡입합니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 200" role="img" aria-label="빌지 흐름">
     <rect x="4" y="30" width="472" height="120" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="22" font-size="17" font-weight="700">빌지 처리 흐름</text>
@@ -85,7 +85,7 @@ a{color:var(--blue);font-weight:700}
     <text x="190" y="140" text-anchor="middle" font-size="11">Bilge Pump</text>
     <g class="eq"><path d="M268.0 128.0L265.0 136.0H276.0V130.0M340.0 128.0L343.0 136.0H332.0V130.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M258.0 84.0Q258.0 70.0 304.0 70.0Q350.0 70.0 350.0 84.0V116.0Q350.0 130.0 304.0 130.0Q258.0 130.0 258.0 116.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M258.0 84.0H350.0M258.0 116.0H350.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M299.0 70.0V65.0H309.0V70.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <text x="304" y="96" text-anchor="middle" font-size="14" font-weight="800">OWS</text>
-    <text x="304" y="114" text-anchor="middle" font-size="10.5">유수분리기</text>
+    <text x="304" y="111" text-anchor="middle" font-size="10.5">유수분리기</text>
     <text x="404" y="92" text-anchor="middle" font-size="11">15ppm 검사</text>
     <text x="404" y="120" text-anchor="middle" font-size="11">선외 배출</text>
     <text x="240" y="178" text-anchor="middle" font-size="13" font-weight="700">15ppm을 넘으면 배출이 끊기고 홀딩 탱크로 돌아갑니다.</text>
@@ -99,7 +99,6 @@ a{color:var(--blue);font-weight:700}
 <section class="page" id="p2"><div class="card">
   <p class="lead">OWS와 펌프는 기관실 안, 빌지 웰과 홀딩 탱크는 탱크톱 아래 이중저에 있습니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 252" role="img" aria-label="빌지 장비 선박 내 위치와 기관실 구역">
-    <text x="40" y="24" class="m">선미</text><text x="460" y="122" text-anchor="end" class="m">선수</text>
     <path d="M58 124 L58 198 Q60 222 92 230 L356 234 Q404 232 428 204 L458 150 Q462 140 452 138 L150 130 L150 124 Z" fill="#eef2f5" stroke="#33424f" stroke-width="2.6"/>
     <rect x="66" y="44" width="62" height="80" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
     <rect x="60" y="34" width="74" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
@@ -121,24 +120,24 @@ a{color:var(--blue);font-weight:700}
     <rect x="8" y="34" width="464" height="262" fill="#fffaf0" stroke="#e07a1f" stroke-width="3" stroke-dasharray="8 5"/>
     <rect x="8" y="216" width="464" height="80" fill="#dcebf0" fill-opacity="0.65"/>
     <line x1="8" y1="216" x2="472" y2="216" stroke="#33424f" stroke-width="4"/>
-    <text x="464" y="208" text-anchor="end" font-size="11">Tank Top (바닥)</text>
+    <text x="464" y="208" text-anchor="end" font-size="11">Tank Top</text>
 
     <path d="M139 232 L139 196 L124 186" stroke="#33424f" stroke-width="4" fill="none"/>
     <path d="M170 176 L248 176" stroke="#33424f" stroke-width="4" fill="none"/>
     <polygon points="238,168 238,184 252,176" fill="#33424f"/>
     <path d="M330 96 L330 64 L452 64" stroke="#33424f" stroke-width="4" fill="none"/>
     <polygon points="452,56 452,72 466,64" fill="#33424f"/>
-    <text x="474" y="86" text-anchor="end" font-size="11" style="font-size:10.5px">Overboard 선외 배출</text>
+    <text x="474" y="82" text-anchor="end" font-size="11" style="font-size:10.5px">Overboard</text><text x="474" y="96" text-anchor="end" font-size="11" style="font-size:10.5px">선외 배출</text>
     <path d="M398 64 L398 232" stroke="#33424f" stroke-width="4" fill="none"/>
     <polygon points="391,222 405,222 398,234" fill="#33424f"/>
     <g stroke="#1d2733" stroke-width="1.8" stroke-linejoin="round"><polygon points="386,52 386,76 398,64" fill="#fff"/><polygon points="410,52 410,76 398,64" fill="#fff"/><polygon points="386,76 410,76 398,64" fill="#fff"/></g>
     <text x="398" y="44" text-anchor="middle" font-size="11">3-Way Valve</text>
     <path d="M252 284 L252 296 L210 296 L210 186 L246 186" stroke="#2b78c5" stroke-width="3.6" fill="none"/>
     <polygon points="236,179 236,193 250,186" fill="#2b78c5"/>
-    <text x="214" y="288" font-size="10.5" style="font-size:10px">재순환 처리</text>
+    <text x="231" y="306" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2b78c5">재처리</text>
     <text x="436" y="228" text-anchor="middle" font-size="10.5" style="font-size:10px">15ppm 초과</text><text x="436" y="242" text-anchor="middle" font-size="10.5" style="font-size:10px">시 복귀</text>
     <g class="eq"><path d="M56.0 191.0H98.0V196.0H56.0Z" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M59.0 164.0H90.0V191.0H59.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M64.0 164.0V191.0M69.0 164.0V191.0M74.0 164.0V191.0M79.0 164.0V191.0M84.0 164.0V191.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M90.0 173.0H98.0V181.0H90.0ZM66.0 164.0V158.0H80.0V164.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
-    <text x="77" y="180" text-anchor="middle" font-size="10">Motor</text>
+    <text x="77" y="152" text-anchor="middle" font-size="10">Motor</text>
     <circle cx="140" cy="176" r="28" class="sym"/><polygon points="126,160 126,192 158,176" fill="#1d2733"/><rect x="106" y="208" width="68" height="8" fill="#c9d6de" stroke="#33424f" stroke-width="1.6"/>
     <text x="140" y="128" text-anchor="middle" font-size="12.5">Bilge Pump</text>
     <g class="eq"><path d="M260.0 214.0L257.0 222.0H268.0V216.0M350.0 214.0L353.0 222.0H342.0V216.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M250.0 110.0Q250.0 96.0 305.0 96.0Q360.0 96.0 360.0 110.0V202.0Q360.0 216.0 305.0 216.0Q250.0 216.0 250.0 202.0Z" fill="#fff" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M250.0 110.0H360.0M250.0 202.0H360.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M300.0 96.0V91.0H310.0V96.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
@@ -162,7 +161,7 @@ a{color:var(--blue);font-weight:700}
   <p class="note">순서: ① 흡입 라인업 ② 펌프 기동 ③ 15ppm 확인. 초록 LED가 열림·운전입니다. OWS를 거치지 않은 배출은 <b>비상시에만</b> 허용되며 Oil Record Book에 기록하셔야 합니다.</p>
   <div class="simGrid">
     <div><div class="pidwrap"><svg id="pid" viewBox="0 0 480 500" role="img" aria-label="Bilge System P&amp;ID 라인업 시뮬레이션"></svg></div>
-    <p class="note">노란 LAH 태그를 누르면 레벨 기기 페이지로 내려갑니다. 흰 점선이 흐르는 물입니다.</p></div>
+    <p class="note">LAH 태그를 누르면 레벨 기기 페이지로 내려갑니다. 흰 점선이 흐르는 물입니다.</p></div>
     <div>
       <div class="ctl"><label>빌지 웰 수위 <output id="levelOut">70%</output></label>
       <input type="range" id="level" min="0" max="100" value="70"></div>
@@ -172,7 +171,7 @@ a{color:var(--blue);font-weight:700}
       <details><summary>자세히 보기</summary>
         <p>평상시에는 Bilge Pump가 Bilge Main으로 각 웰을 흡입해 OWS로 보내고, 15ppm 이하일 때만 선외로 배출합니다. 15ppm을 넘으면 3-Way Valve가 회송으로 바뀌어 Bilge Holding Tank로 돌아갑니다. 홀딩 탱크 물은 재처리 흡입 밸브를 열어 다시 OWS로 넣어 처리합니다.</p>
         <p>G.S. Pump는 Bilge Main 흡입과 Direct Bilge Suction(E/R Well 직접 흡입)으로, Main C.S.W. Pump는 Emergency Bilge Suction으로 배출할 수 있습니다. 셋 다 OWS를 거치지 않으므로 선박이 위험한 비상시에만 사용합니다. S.W. 밸브는 각 펌프의 해수 흡입(Sea Suction)입니다. 대량 침수 시에는 Sea Suction을 서서히 닫으며 Emergency 흡입으로 바꿉니다.</p>
-        <p>OWS에서 분리된 기름은 Sludge Tank에 모이고, Shore Connection 밸브를 열면 빌지 펌프 운전과 관계없이 육상 시설로 배출합니다.</p>
+        <p>OWS에서 분리된 기름은 Sludge Tank에 모이고, Shore Connection 밸브를 열면 Bilge Pump 운전과 관계없이 육상 시설로 배출합니다.</p>
       </details>
     </div>
   </div>
@@ -187,16 +186,16 @@ a{color:var(--blue);font-weight:700}
     <path class="pipe" d="M30 84 L450 84"/><path class="flow on" d="M30 84 L450 84"/>
     <g class="eq"><path d="M160.0 108.0L157.0 116.0H168.0V110.0M240.0 108.0L243.0 116.0H232.0V110.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M150.0 72.0Q150.0 58.0 200.0 58.0Q250.0 58.0 250.0 72.0V96.0Q250.0 110.0 200.0 110.0Q150.0 110.0 150.0 96.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M150.0 72.0H250.0M150.0 96.0H250.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M195.0 58.0V53.0H205.0V58.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <text x="200" y="89" text-anchor="middle" font-size="13" font-weight="800">OWS</text>
-    <text x="80" y="76" text-anchor="middle" font-size="11">Bilge Pump</text>
-    <text x="330" y="76" text-anchor="middle" font-size="11">15ppm 검사</text>
-    <text x="420" y="76" text-anchor="middle" font-size="11">선외 배출</text>
+    <text x="80" y="72" text-anchor="middle" font-size="11">Bilge Pump</text>
+    <text x="330" y="72" text-anchor="middle" font-size="11">15ppm 검사</text>
+    <text x="420" y="72" text-anchor="middle" font-size="11">선외 배출</text>
     <rect x="4" y="162" width="472" height="104" rx="10" fill="none" stroke="#c96a5b" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="154" font-size="17" font-weight="700">이상 — 15ppm 초과 시 자동 회송</text>
     <path class="pipe" d="M30 216 L300 216 L300 252 L420 252"/><path class="flow on" d="M30 216 L300 216 L300 252 L420 252"/>
     <g class="eq"><path d="M160.0 240.0L157.0 248.0H168.0V242.0M240.0 240.0L243.0 248.0H232.0V242.0" fill="#8c9aa6" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/><path d="M150.0 204.0Q150.0 190.0 200.0 190.0Q250.0 190.0 250.0 204.0V228.0Q250.0 242.0 200.0 242.0Q150.0 242.0 150.0 228.0Z" fill="#dcebf0" stroke="#1d2733" stroke-width="2" stroke-linejoin="round"/><path d="M150.0 204.0H250.0M150.0 228.0H250.0" fill="none" stroke="#1d2733" stroke-width="1" stroke-linejoin="round"/><path d="M195.0 190.0V185.0H205.0V190.0" fill="#b9c7d1" stroke="#1d2733" stroke-width="1.6" stroke-linejoin="round"/></g>
     <text x="200" y="221" text-anchor="middle" font-size="13" font-weight="800">OWS</text>
-    <text x="80" y="208" text-anchor="middle" font-size="11">Bilge Pump</text>
-    <text x="330" y="208" text-anchor="middle" font-size="11">3방향 밸브 회송</text>
+    <text x="80" y="204" text-anchor="middle" font-size="11">Bilge Pump</text>
+    <text x="330" y="204" text-anchor="middle" font-size="11">3-Way Valve 회송</text>
     <text x="408" y="244" text-anchor="middle" font-size="11">Bilge Holding Tank</text>
     <rect x="120" y="272" width="240" height="24" rx="12" fill="#2e9e5b"/>
     <text x="240" y="288" text-anchor="middle" font-size="12.5" fill="#fff" font-weight="700">15ppm 이하일 때만 배출합니다</text>
@@ -204,7 +203,7 @@ a{color:var(--blue);font-weight:700}
   <table>
     <tr><th>신호</th><th>언제</th><th>무슨 일이 일어납니까</th></tr>
     <tr><td><b>LAH</b> 고수위 알람</td><td>빌지 웰 수위가 높을 때</td><td>기관실에 알람이 울립니다. 펌프를 돌려 빼내야 합니다.</td></tr>
-    <tr><td><b>15ppm 알람</b></td><td>OWS 출구 기름이 15ppm을 넘을 때</td><td>알람과 함께 3방향 밸브가 회송으로 바뀌어 배출이 끊깁니다.</td></tr>
+    <tr><td><b>15ppm 알람</b></td><td>OWS 출구 기름이 15ppm을 넘을 때</td><td>알람과 함께 3-Way Valve가 회송으로 바뀌어 배출이 끊깁니다.</td></tr>
     <tr><td><b>OWS 이상</b></td><td>필터 막힘, 유분 과다</td><td>농도가 서서히 올라 15ppm 알람으로 이어집니다.</td></tr>
   </table>
   <details><summary>자세히 보기</summary>
@@ -217,16 +216,16 @@ a{color:var(--blue);font-weight:700}
   <p class="lead">이 시스템에서 새로 나온 약자입니다.</p>
   <table>
     <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
-    <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면입니다</td></tr>
-    <tr><td><b>OWS</b></td><td>Oily Water Separator</td><td>유수분리기, 기름과 물을 나누는 기계입니다</td></tr>
-    <tr><td><b>LAH</b></td><td>Level Alarm High</td><td>수위가 높다는 알람입니다</td></tr>
-    <tr><td><b>ppm</b></td><td>parts per million</td><td>100만분의 1, 여기서는 물속 기름 농도입니다</td></tr>
-    <tr><td><b>G.S.</b></td><td>General Service</td><td>잡용수, 여러 용도로 쓰는 해수 펌프입니다</td></tr>
-    <tr><td><b>C.S.W.</b></td><td>Cooling Sea Water</td><td>냉각 해수, Main C.S.W. Pump는 주 냉각수 펌프입니다</td></tr>
-    <tr><td><b>S.W.</b></td><td>Sea Water</td><td>해수, 펌프의 해수 흡입(Sea Suction)입니다</td></tr>
-    <tr><td><b>E/R</b></td><td>Engine Room</td><td>기관실입니다</td></tr>
-    <tr><td><b>MARPOL</b></td><td>Marine Pollution Convention</td><td>해양오염방지협약입니다</td></tr>
-  </table>
+    <tr><td><b>OWS</b></td><td>Oily Water Separator</td><td>유수분리기, 기름과 물을 나누는 기계</td></tr>
+    <tr><td><b>LAH</b></td><td>Level Alarm High</td><td>수위가 높다는 알람</td></tr>
+    <tr><td><b>ppm</b></td><td>parts per million</td><td>100만분의 1, 여기서는 물속 기름 농도</td></tr>
+    <tr><td><b>G.S.</b></td><td>General Service</td><td>잡용수, 여러 용도로 쓰는 해수 펌프</td></tr>
+    <tr><td><b>C.S.W.</b></td><td>Cooling Sea Water</td><td>냉각 해수, Main C.S.W. Pump는 주 냉각수 펌프</td></tr>
+    <tr><td><b>S.W.</b></td><td>Sea Water</td><td>해수, 펌프의 해수 흡입(Sea Suction)</td></tr>
+    <tr><td><b>E/R</b></td><td>Engine Room</td><td>기관실</td></tr>
+    <tr><td><b>MARPOL</b></td><td>Marine Pollution Convention</td><td>해양오염방지협약</td></tr>
+      <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
+</table>
   <p class="note">공통 약자와 신호 기초는 <a href="https://jholee850.github.io/Ship-simulators/basics/" target="_blank" rel="noopener">공통기초 페이지</a>에 있습니다.</p>
 </div></section>
 </main>
@@ -395,7 +394,7 @@ function draw(){
     :(flowB&&over)?'15ppm 초과입니다. 3-Way Valve가 회송으로 바뀌어 Holding Tank로 돌아갑니다. 선외 배출은 끊겼습니다.'
     :(flowB&&vRepro)?'Holding Tank 재처리 중입니다. 15ppm 이하라 선외로 배출됩니다.'
     :flowB?'정상 배출 중입니다. Bilge Pump → OWS → 15ppm 확인 후 선외로 나갑니다. 기름 농도 '+pp+'ppm, 기준 15ppm 이내입니다.'
-    :vShore?'Shore Connection이 열려 Sludge Tank 분리유를 육상 시설로 배출합니다. 빌지 펌프 운전과는 관계없습니다.'
+    :vShore?'Shore Connection이 열려 Sludge Tank 분리유를 육상 시설로 배출합니다. Bilge Pump 운전과는 관계없습니다.'
     :(gsSW||cswSW)?'S.W. Sea Suction으로 해수를 흡입해 선외로 배출 중입니다. 빌지 배출이 아닙니다.'
     :lv>=75?'고수위 알람입니다. Bilge Pump를 돌려 빼내세요.'
     :'밸브와 펌프를 직접 눌러 라인업을 만들어 보세요. 평상시는 Bilge Pump만 기동하면 됩니다.';

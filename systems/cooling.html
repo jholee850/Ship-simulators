@@ -71,10 +71,10 @@ a{color:var(--blue);font-weight:700}
   <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">기관과 보조기기 열을 청수가 받아 바다로 배출</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">흡열</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">순환</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">방열</span></div>
 </div>
-  <p class="lead">선박의 엔진과 보조기기를 냉각하는 중앙 냉각 시스템입니다. 해수(SW)와 청수(FW)를 열교환하여 장비를 냉각하며, 청수는 HT와 LT 두 개의 독립된 회로로 구성됩니다.</p>
+  <p class="lead">선박의 엔진과 보조기기를 냉각하는 중앙 냉각 시스템입니다. 해수(SW = Sea Water = 바닷물)와 청수(FW = Fresh Water = 청수)를 열교환하여 장비를 냉각하며, 청수는 HT와 LT 두 개의 독립된 회로로 구성됩니다.</p>
   <div class="bigchain" style="font-size:clamp(13px,4vw,26px)">Sea Water → Sea Water Strainer → Central Cooling Pump 2대 병렬 → <span class="hl">Central Cooler</span> → 선외 배출</div>
   <p class="note"><b>① LT</b> = Low Temperature = 저온 청수 회로(약 36°C). Generator LO Cooler·Charge Air Cooler, Air Compressor, Scavenge Air Cooler, Package A/C(ECR·W/H)를 냉각합니다.<br>
-  <b>② HT</b> = High Temperature = 고온 청수 회로(약 75~80°C). Main Engine과 Generator의 Jacket을 냉각하고, 3-way TCV로 온도를 조절하며, HT Cooler를 통해 열을 LT 회로로 전달합니다.</p>
+  <b>② HT</b> = High Temperature = 고온 청수 회로(약 75~80°C). Main Engine과 Generator의 Jacket을 냉각하고, 3-way TCV(Temperature Control Valve = 온도조절 밸브)로 온도를 조절하며, HT Cooler를 통해 열을 LT 회로로 전달합니다.</p>
   <p class="note"><b>핵심:</b> 해수는 Central Cooler에서 열을 제거하고 선외로 배출되며, 청수 HT/LT는 각 장비를 순환하는 폐회로입니다. Central Cooler가 LT를 식히는 쿨러이므로 LT Cooler라고도 부르며, 별도 장비가 아닙니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 878" role="img" aria-label="Central Cooling System HT LT 구조">
     <rect x="4" y="6" width="472" height="306" rx="10" fill="none" stroke="#c98a4a" stroke-width="1.8" stroke-dasharray="6 4"/>
@@ -96,7 +96,7 @@ a{color:var(--blue);font-weight:700}
     <text x="150" y="116" text-anchor="middle" font-size="10">HT Pump</text>
     <path class="pipe" d="M215 176 L215 86"/>
     <path class="flow on" d="M215 176 L215 86" style="stroke:#d1493a"/>
-    <polygon points="209,122 221,122 215,110" fill="#d1493a"/><text x="198" y="124" text-anchor="middle" font-size="10">바이패스</text>
+    <polygon points="209,122 221,122 215,110" fill="#d1493a"/><text x="186" y="142" text-anchor="middle" font-size="10">바이패스</text>
     <path class="pipe" d="M292 178 L292 176 M410 178 L410 176 L130 176 L130 140 L94 140"/>
     <path class="flow on" d="M292 178 L292 176 M410 178 L410 176 L130 176 L130 140 L94 140" style="stroke:#d1493a"/>
     <polygon points="190,169 190,183 176,176" fill="#d1493a"/><polygon points="346,169 346,183 332,176" fill="#d1493a"/>
@@ -233,7 +233,6 @@ a{color:var(--blue);font-weight:700}
   <button type="button" id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션 끄기</button>
   <p class="note">설계 목적: 해수를 기관에 직접 넣으면 소금 스케일과 부식이 생기므로, 해수는 Cooler에서만 열을 받고 청수 회로와 섞이지 않습니다.</p>
   <details><summary>자세히 보기</summary>
-    <p>Sea Water는 Central Cooler만 거치고 선외로 배출됩니다. LT가 HT Cooler와 소모처를 식히고, HT가 M/E·G/E Jacket를 식힙니다. 입구 약 75~80°C·출구 약 85~90°C입니다.</p>
     <p>Expansion Tank가 각 회로의 수위와 압력을 유지합니다. FWG는 M/E Jacket 출구 HT 폐열로 청수를 만듭니다.</p>
   </details>
 </div>
@@ -276,13 +275,16 @@ a{color:var(--blue);font-weight:700}
     <rect x="4" y="146" width="472" height="128" rx="10" fill="none" stroke="#c98a4a" stroke-width="1.6" stroke-dasharray="6 4"/>
     <text x="14" y="168" font-size="17" font-weight="700">HT — LT가 식히는 HT Cooler로 유지</text>
     <path class="pipe" d="M30 224 L450 224"/><path class="flow on" d="M30 224 L450 224" style="stroke:#e07a1f"/>
-    <polygon data-sm="1" points="229.6,218 229.6,230 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <polygon data-sm="1" points="250.4,218 250.4,230 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <polygon data-sm="1" points="234,234.4 246,234.4 240,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <path d="M240 252 L240 224" stroke="#2e9e5b" stroke-width="4"/>
-    <text x="240" y="268" text-anchor="middle" font-size="11">HT Cooler 쪽 (냉각 측은 LT)</text>
-    <text x="92" y="214" text-anchor="middle" font-size="11">M/E·G/E Jacket 출구</text>
-    <text x="392" y="214" text-anchor="middle" font-size="11">M/E·G/E Jacket 입구</text>
+    <rect x="180" y="198" width="110" height="52" fill="#fdebd7" stroke="#1d2733" stroke-width="2.2"/>
+    <path d="M194 198 L202 250 M214 198 L222 250 M234 198 L242 250 M254 198 L262 250" stroke="#e07a1f" stroke-width="2.4"/>
+    <text x="235" y="266" text-anchor="middle" font-size="11">HT Cooler (냉각 측은 LT)</text>
+    <path d="M120 224 L120 192 L350 192 L350 224" fill="none" stroke="#33424f" stroke-width="3"/>
+    <text x="300" y="184" text-anchor="middle" font-size="11">바이패스</text>
+    <polygon data-sm="1" points="109.6,218 109.6,230 120,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="130.4,218 130.4,230 120,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <polygon data-sm="1" points="114,213.6 126,213.6 120,224" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
+    <text x="62" y="214" text-anchor="middle" font-size="11">Jacket 출구</text>
+    <text x="408" y="214" text-anchor="middle" font-size="11">Jacket 입구</text>
   </svg></div>
   <table>
     <tr><th>구분</th><th>LT Circuit</th><th>HT Circuit</th></tr>
@@ -317,14 +319,17 @@ a{color:var(--blue);font-weight:700}
     <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
     <tr><td><b>HT</b></td><td>High Temperature</td><td>고온 청수, 기관을 직접 식히는 회로</td></tr>
     <tr><td><b>LT</b></td><td>Low Temperature</td><td>저온 청수, 보조기기를 식히는 회로</td></tr>
-    <tr><td><b>SW</b></td><td>Sea Water</td><td>바닷물, Central Cooler만 거치고 선외로 배출됩니다</td></tr>
+    <tr><td><b>SW</b></td><td>Sea Water</td><td>바닷물, Central Cooler만 거치고 선외 배출</td></tr>
     <tr><td><b>TCV</b></td><td>Temperature Control Valve</td><td>온도조절 밸브, 3방 밸브 구동부</td></tr>
-    <tr><td><b>G/E</b></td><td>Generator Engine</td><td>발전기, Jacket는 HT·LO/Charge Air Cooler는 LT</td></tr>
+    <tr><td><b>G/E</b></td><td>Generator Engine</td><td>발전기관, Jacket는 HT·LO/Charge Air Cooler는 LT</td></tr>
     <tr><td><b>FWG</b></td><td>Fresh Water Generator</td><td>조수기, HT 폐열로 가열합니다</td></tr>
     <tr><td><b>ECR</b></td><td>Engine Control Room</td><td>기관 제어실, Package A/C가 식힙니다</td></tr>
     <tr><td><b>W/H</b></td><td>Wheel House</td><td>조타실, Package A/C가 식힙니다</td></tr>
     <tr><td><b>TAH</b></td><td>Temperature Alarm High</td><td>온도 고 알람</td></tr>
-    <tr><td><b>PDT</b></td><td>Pressure Differential Transmitter</td><td>차압 전송기, Central Cooler 막힘 감시</td></tr>
+    <tr><td><b>FW</b></td><td>Fresh Water</td><td>청수, HT·LT 회로를 순환합니다</td></tr>
+    <tr><td><b>TT</b></td><td>Temperature Transmitter</td><td>온도 전송기, HT 출구 온도를 재서 TCV 구동</td></tr>
+    <tr><td><b>M/E</b></td><td>Main Engine</td><td>주기관, Jacket는 HT로 식힙니다</td></tr>
+    <tr><td><b>LO</b></td><td>Lubricating Oil</td><td>윤활유, G/E LO Cooler에서 LT로 식힙니다</td></tr>
     <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
   </table>
 </div></section>
@@ -426,7 +431,7 @@ function draw(){
   const F=(cond,d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path class="flow seg ${cond?'on':''}" d="${d}"/>`;
   const anyLT=open.length>0, ltTo=sx=>ltCirc&&open.some(c=>c[1]>sx);
   const swOn=V.sw&&(pump1||pump2);const cooled=swOn&&ltCirc;
-  const ltSupply=(cooled||!open.length)?36:36+open.length*3;
+  const ltSupply=(ltCirc&&anyLT&&!cooled)?36+open.length*3:36;
   const ltReturn=(ltCirc&&open.length)?ltSupply+6+open.length*2:ltSupply;
   const htIn=htCirc?(cooled?78:92):78, htOut=htCirc?htIn+8:htIn;
   let h='<g>';
@@ -491,7 +496,7 @@ function draw(){
       ${F(ltCirc,'M78 162 L78 336',cooled?'#e8933a':'#d1493a')}
       <polygon points="34,196 46,196 40,184" fill="${ltCirc?(cooled?'#2f7fe0':'#e8933a'):'#b6bec7'}"/>
       <polygon points="72,254 84,254 78,266" fill="${ltCirc?(cooled?'#e8933a':'#d1493a'):'#b6bec7'}"/>
-      <text x="92" y="196" style="font-size:9.5px">LT 공급</text>
+      <path d="M88 192 L44 192" stroke="#33424f" stroke-width="1.4"/><text x="92" y="196" style="font-size:9.5px">LT 공급</text>
       <path d="M88 220 L82 220" stroke="#33424f" stroke-width="1.4"/><text x="92" y="224" style="font-size:9.5px">LT 복귀</text>
       ${chk(22,253,'u')}${pumpCtl('pumpB',22,272,15,pumpB,'up',8,296)}
       ${chk(54,253,'u')}${pumpCtl('pumpB2',54,272,15,pumpB2,'up',68,296)}
@@ -543,7 +548,7 @@ function draw(){
       <path class="pipe" d="M428 238 L96 238 L96 180 L82 180"/>
       ${F(ltTo(368),'M428 238 L368 238','#e8933a')}${F(ltTo(308),'M368 238 L308 238','#e8933a')}${F(ltTo(248),'M308 238 L248 238','#e8933a')}${F(ltTo(188),'M248 238 L188 238','#e8933a')}${F(ltTo(128),'M188 238 L128 238','#e8933a')}${F(ltCirc&&anyLT,'M128 238 L96 238 L96 180 L82 180','#e8933a')}
       <polygon points="224,231 224,245 210,238" fill="${ltTo(188)?'#e8933a':'#b6bec7'}"/>
-      <text x="262" y="262" text-anchor="middle" font-size="12" fill="#e8933a">LT 복귀 약 ${ltReturn}°C</text>`;
+      <text x="262" y="262" text-anchor="middle" font-size="12" fill="#e8933a">LT 복귀${(ltCirc&&anyLT)?' 약 '+ltReturn+'°C':''}</text>`;
   CONS.forEach(([id,x,label,sub])=>{
     const on=ltCirc&&V[id], by=122, lines=label.split('|');
     g+=`<path class="pipe" d="M${x} 80 L${x} ${by} M${x} ${by+76} L${x} 238"/>
@@ -591,14 +596,14 @@ function draw(){
     :!(V.me||V.geHT)?'M/E·G/E 밸브가 닫혀 HT가 순환하지 않습니다.'
     :(V.fwg&&!V.me)?'FWG는 M/E 밸브를 열어야 흐릅니다.'
     :!ltOn?'LT Pump가 서 있어 HT Cooler가 식히지 못합니다.'
-    :!swOn?'Sea Water 라인업이 안 돼 LT가 뜨거워집니다. HT 출구 약 '+htOut+'°C'
+    :!swOn?'Sea Water 라인업이 안 돼 LT가 뜨거워집니다. HT 출구 약 '+htOut+'°C입니다.'
     :'HT 순환 중입니다. 입구 약 '+htIn+'°C · 출구 약 '+htOut+'°C';
   const ltBad=!!notice||(ltCirc&&anyLT&&!cooled);
   const ltTxt=notice?notice
     :!ltOn?'LT Pump를 기동하고 소모처 밸브를 여세요.'
     :!anyLT?'소모처 밸브를 여세요.'
-    :!swOn?'Sea Water 라인업이 안 돼 LT가 뜨거워집니다. 공급 약 '+ltSupply+'°C'
-    :'LT 공급 중입니다. 공급 약 '+ltSupply+'°C · 복귀 약 '+ltReturn+'°C';
+    :!swOn?'Sea Water 라인업이 안 돼 LT가 뜨거워집니다. 공급 약 '+ltSupply+'°C입니다.'
+    :'LT 공급 중입니다. 공급 약 '+ltSupply+'°C · 복귀 약 '+ltReturn+'°C입니다.';
   const vh=$('verdictHT');vh.classList.toggle('bad',htBad);vh.textContent=htTxt;
   const vl=$('verdictLT');vl.classList.toggle('bad',ltBad);vl.textContent=ltTxt;
   pidHT.innerHTML=h;pidLT.innerHTML=g;bindPid();
@@ -606,7 +611,7 @@ function draw(){
 draw();
 const load=$('loadSlider');
 function loadDraw(){const v=+load.value;$('loadVal').textContent=v+'%';
-  $('loadTxt').textContent='부하가 오르면 기관에서 나오는 열이 늘어 HT 출구 온도가 약 '+Math.round(65+v*0.25)+'°C 쪽으로 오릅니다. HT 3방 온도조절 밸브가 HT Cooler를 거치는 양을 늘리고, LT가 그 열을 가져가 출구 약 85~90°C로 유지합니다.';}
+  $('loadTxt').textContent=v<40?'부하가 낮으면 기관에서 나오는 열이 적습니다. HT 3방 온도조절 밸브가 바이패스 쪽으로 더 보내 과냉각을 막고, 출구를 약 85~90°C로 유지합니다.':'부하가 오르면 기관에서 나오는 열이 늘어납니다. HT 3방 온도조절 밸브가 HT Cooler를 거치는 양을 늘리고, LT가 그 열을 가져가 출구를 약 85~90°C로 유지합니다.';}
 load.addEventListener('input',loadDraw);loadDraw();
 const flowToggle=$('flowToggle');
 flowToggle.addEventListener('click',()=>{

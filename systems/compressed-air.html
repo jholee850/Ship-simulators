@@ -72,11 +72,11 @@ a{color:var(--blue);font-weight:700}
   <div style="font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.4;color:var(--mut);margin-bottom:13px;white-space:nowrap">압축·저장한 공기를 시동·제어·공압기기에 공급</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--mut)">핵심</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">압축</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">저장</span><span style="font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue)">공급</span></div>
 </div>
-  <p class="lead">30 bar으로 저장하고, 감압해서 7 bar과 10 bar로 나눠 씁니다.</p>
+  <p class="lead">30 bar로 저장하고, 감압해서 7 bar와 10 bar로 나눠 씁니다.</p>
   <div class="bigchain" style="font-size:clamp(14px,4.3vw,30px);white-space:nowrap">저장: 컴프레서 → <span class="hl">30 bar Reservoir</span> → 시동</div>
   <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">7 bar Control Air</span></div>
   <div class="bigchain" style="font-size:clamp(15px,4.6vw,30px);white-space:nowrap">사용: 감압 → <span class="hl">10 bar Working Air</span></div>
-  <p class="note">설계 목적은 두 가지입니다. 첫째, 기관 시동에 필요한 큰 에너지를 30 bar으로 저장해 두는 것입니다. 둘째, 자동화 기기가 쓰는 Control Air 컨트롤 에어는 7 bar으로 감압하고 말리고 걸러서 깨끗하게 보내는 것입니다. 공구·청소용 Working Air 워킹 에어는 10 bar입니다.</p>
+  <p class="note">설계 목적은 두 가지입니다. 첫째, 기관 시동에 필요한 큰 에너지를 30 bar로 저장해 두는 것입니다. 둘째, 자동화 기기가 쓰는 Control Air는 7 bar로 감압하고 말리고 걸러서 깨끗하게 보내는 것입니다. 공구·청소용 Working Air는 10 bar입니다.</p>
   <div class="pidwrap" style="margin-top:12px"><svg viewBox="0 0 480 230" role="img" aria-label="압축공기 압력 단계"><style>.flow{stroke-width:6}</style>
     <path class="pipe" d="M96 92 L196 92"/><path class="flow on" d="M96 92 L196 92"/>
     <rect x="24" y="62" width="72" height="60" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2"/>
@@ -90,7 +90,7 @@ a{color:var(--blue);font-weight:700}
     <path class="pipe" d="M260 96 L450 96"/><path class="flow on" d="M260 96 L450 96"/>
     <polygon data-sm="1" points="305.6,90 305.6,102 316,96" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
     <polygon data-sm="1" points="326.4,90 326.4,102 316,96" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
-    <text x="292" y="122" text-anchor="end" font-size="10.5">Reducing Valve</text>
+    <text x="316" y="114" text-anchor="middle" font-size="10.5">Reducing Valve</text>
     <text x="452" y="82" text-anchor="end" font-size="10.5">Control Air 7 bar</text>
     <path class="pipe" d="M260 140 L450 140"/><path class="flow on" d="M260 140 L450 140"/>
     <polygon data-sm="1" points="305.6,134 305.6,146 316,140" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
@@ -103,15 +103,14 @@ a{color:var(--blue);font-weight:700}
   <button id="flowToggle" class="on" aria-pressed="true" style="margin-top:8px">흐름 애니메이션 켜짐</button>
   <p class="note">규칙: Reservoir 저장량으로 가역 기관 12회 연속 시동이 가능해야 하고, 컴프레서는 1시간 안에 최대 압력까지 충전할 수 있어야 합니다. Reservoir는 2기를 독립으로 쓸 수 있게 두며, P&amp;ID에는 No.1·No.2를 병렬로 표시했습니다.</p>
   <details><summary>자세히 보기</summary>
-    <p>Control Air 컨트롤 에어는 물기와 기름이 섞이면 포지셔너와 액추에이터가 붙어 버립니다. 그래서 감압 뒤에 드라이어와 필터를 거치고, 끝단마다 에어 셋(Air Set = 필터+감압기)을 답니다.</p>
-    <p>Working Air 워킹 에어를 11 bar로 올려 달라는 요청이 현장에서 나오기도 합니다. 공구 힘은 세지지만 호스와 기기 정격, 누설이 늘어나므로 임의로 올리지 말고 정격을 확인한 뒤 조정하세요.</p>
+    <p>Control Air는 물기와 기름이 섞이면 포지셔너와 액추에이터가 붙어 버립니다. 그래서 감압 뒤에 드라이어와 필터를 거치고, 끝단마다 에어 셋(Air Set = 필터+감압기)을 답니다.</p>
+    <p>Working Air를 11 bar로 올려 달라는 요청이 현장에서 나오기도 합니다. 공구 힘은 세지지만 호스와 기기 정격, 누설이 늘어나므로 임의로 올리지 말고 정격을 확인한 뒤 조정하세요.</p>
   </details>
 </div></section>
 
 <section class="page" id="p2"><div class="card">
-  <p class="lead">Air Compressor와 Air Reservoir는 기관실에 있고, Control Air 컨트롤 에어는 배 전체로 갑니다.</p>
+  <p class="lead">Air Compressor와 Air Reservoir는 기관실에 있고, Control Air는 배 전체로 갑니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 212" role="img" aria-label="선박 내 Engine Room 위치">
-    <text x="14" y="24" class="m">선미</text><text x="466" y="24" text-anchor="end" class="m">선수</text>
     <rect x="66" y="40" width="56" height="76" fill="#dcebf0" stroke="#33424f" stroke-width="2.2"/>
     <rect x="60" y="30" width="68" height="12" fill="#dcebf0" stroke="#33424f" stroke-width="2"/>
     <path d="M94 30 L94 14 M84 20 L104 20" stroke="#33424f" stroke-width="2.4"/>
@@ -151,7 +150,7 @@ a{color:var(--blue);font-weight:700}
     <path d="M306 106 L352 106" fill="none" stroke="#33424f" stroke-width="3"/>
     <polygon data-sm="1" points="318.6,100 318.6,112 329,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
     <polygon data-sm="1" points="339.4,100 339.4,112 329,106" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
-    <text x="318" y="92" text-anchor="middle" font-size="10" style="font-size:9.5px">Reducing Valve</text>
+    <path d="M329 74 L329 98" stroke="#33424f" stroke-width="1.4"/><text x="329" y="70" text-anchor="middle" font-size="10" style="font-size:9.5px">Reducing Valve</text>
     <rect x="352" y="84" width="80" height="44" rx="8" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
     <text x="392" y="103" text-anchor="middle" font-size="10.5">Air Dryer</text>
     <text x="392" y="119" text-anchor="middle" font-size="10.5">· Filter</text>
@@ -163,7 +162,7 @@ a{color:var(--blue);font-weight:700}
     <polygon data-sm="1" points="350.4,172 350.4,184 340,178" fill="#2e9e5b" stroke="#1d2733" stroke-width="1.8"/>
     <path d="M340 168 L340 158 M330 158 L350 158" stroke="#1d2733" stroke-width="1.8"/>
     <polygon points="446,170 462,178 446,186" fill="#1d6fb8"/>
-    <text x="462" y="166" text-anchor="end" font-size="10.5">Working Air 10 bar →</text>
+    <text x="473" y="155" text-anchor="end" font-size="10.5">Working Air 10 bar →</text>
     <path d="M306 222 L458 222" fill="none" stroke="#33424f" stroke-width="3.2"/>
     <polygon points="446,214 462,222 446,230" fill="#33424f"/>
     <text x="462" y="212" text-anchor="end" font-size="11">Starting Air 30 bar → M/E · G/E</text>
@@ -171,7 +170,7 @@ a{color:var(--blue);font-weight:700}
     <text x="20" y="262" font-size="10.5">Tank Top (기관실 바닥)</text>
     <text x="462" y="262" text-anchor="end" font-size="10.5">이중저</text>
   </svg></div>
-  <p class="note">Air Compressor는 Tank Top 위에 앉고, Air Reservoir는 세로로 길게 서서 물이 아래로 모입니다. 아래쪽 Drain을 주기적으로 빼 주세요. Reducing Valve와 Air Dryer · Filter는 상부 Platform에 두어 감압하고 말린 공기를 Control Air 컨트롤 에어로 보냅니다. Working Air 워킹 에어도 Reducing Valve로 10 bar까지 낮춰 보냅니다. Safety Valve 세이프티 밸브는 Main Air Reservoir 압력이 31 bar에 도달하면 열려 공기를 분출합니다.</p>
+  <p class="note">Air Compressor는 Tank Top 위에 앉고, Air Reservoir는 세로로 길게 서서 물이 아래로 모입니다. 아래쪽 Drain을 주기적으로 빼 주세요. Reducing Valve와 Air Dryer · Filter는 상부 Platform에 두어 감압하고 말린 공기를 Control Air로 보냅니다. Working Air도 Reducing Valve로 10 bar까지 낮춰 보냅니다. Safety Valve는 Main Air Reservoir 압력이 31 bar에 도달하면 열려 공기를 분출합니다.</p>
 </div></section>
 
 <section class="page" id="p3">
@@ -182,7 +181,7 @@ a{color:var(--blue);font-weight:700}
     <div class="card">
       <div class="verdict" id="verdict">라인업부터 하세요. 토출 밸브를 열고 컴프레서를 기동하세요.</div>
       <details><summary>자세히 보기</summary>
-        <p>Main Air Reservoir를 30 bar까지 채우는 운전에서 압력이 31 bar에 도달하면 Safety Valve 세이프티 밸브가 열려 공기를 분출하고, 압력이 내려가면 닫힙니다. 컴프레서를 계속 돌려 압력이 차오르는 모습을 확인해 보세요.</p>
+        <p>Main Air Reservoir를 30 bar까지 채우는 운전에서 압력이 31 bar에 도달하면 Safety Valve가 열려 공기를 분출하고, 압력이 내려가면 닫힙니다. 컴프레서를 계속 돌려 압력이 차오르는 모습을 확인해 보세요.</p>
         <p>실무에서는 압력 스위치가 Air Reservoir 압력을 보고 Air Compressor를 자동 기동·정지합니다. 이 화면에서도 압력이 21 bar 이하로 떨어지면 PS가 Air Compressor A를 자동 기동합니다.</p><p>After Cooler와 Water Separator는 별도 장비가 아니라 각 Air Compressor 스키드 안에 내장되어 있습니다. 토출 공기는 스키드 안에서 After Cooler로 식히고 Water Separator로 물·기름을 분리하며, 모인 물은 Separator 하단 Auto Drain으로 빠집니다. Main Air Reservoir No.1·No.2는 각 격리 밸브로 따로 끊을 수 있습니다. 저장된 공기는 각 Reservoir 출구로 나와 공통 헤더에 모인 뒤, 아래 Starting Air·Control Air·Working Air 세 라인으로 나갑니다.</p><p>Control Air는 Reducing Valve로 감압하고, Air Dryer 정비 시에는 Dryer Bypass로 우회합니다. 감압 뒤 PI 게이지로 압력을 확인하고, Relief Valve가 과압을 막습니다. Starting Air에는 격리 밸브와 Non-Return Valve가 있어 역류를 막고, Emergency Compressor와 Aux Reservoir가 Main Reservoir 옆에서 Starting Air 끝부분에 이어져 비상 시동 공기를 따로 공급합니다. Safety Valve는 Reservoir마다 하나씩 둡니다.</p>
       </details>
     </div>
@@ -190,11 +189,11 @@ a{color:var(--blue);font-weight:700}
 </section>
 
 <section class="page" id="p4"><div class="card">
-  <p class="lead">감압 밸브가 30 bar을 7 bar과 10 bar로 낮춥니다.</p>
+  <p class="lead">감압 밸브가 30 bar를 7 bar와 10 bar로 낮춥니다.</p>
   <p class="note">감압 밸브(Reducing Valve = 압력을 낮춰 일정하게 유지하는 밸브)는 출구 압력을 보고 스스로 여닫습니다. 입구가 흔들려도 출구는 설정값으로 유지됩니다.</p>
   <div class="pidwrap"><svg viewBox="0 0 480 310" role="img" aria-label="감압 흐름"><style>.flow{stroke-width:6}</style>
     <rect x="4" y="6" width="472" height="128" rx="10" fill="none" stroke="#8aa5b1" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="28" font-size="16" font-weight="700">Control Air 컨트롤 에어 — 30 bar → 7 bar</text>
+    <text x="14" y="28" font-size="16" font-weight="700">Control Air — 30 bar → 7 bar</text>
     <path class="pipe" d="M30 84 L450 84"/><path class="flow on" d="M30 84 L450 84"/>
     <text x="58" y="74" text-anchor="middle" font-size="11">Air Reservoir 30 bar</text>
     <polygon data-sm="1" points="147.6,78 147.6,90 158,84" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
@@ -210,7 +209,7 @@ a{color:var(--blue);font-weight:700}
     <text x="420" y="74" text-anchor="middle" font-size="11">Positioner</text>
     <text x="420" y="104" text-anchor="middle" font-size="11">7 bar</text>
     <rect x="4" y="146" width="472" height="118" rx="10" fill="none" stroke="#c9a34a" stroke-width="1.6" stroke-dasharray="6 4"/>
-    <text x="14" y="168" font-size="16" font-weight="700">Working Air 워킹 에어 — 30 bar → 10 bar</text>
+    <text x="14" y="168" font-size="16" font-weight="700">Working Air — 30 bar → 10 bar</text>
     <path class="pipe" d="M30 220 L450 220"/><path class="flow on" d="M30 220 L450 220"/>
     <text x="58" y="210" text-anchor="middle" font-size="11">Air Reservoir 30 bar</text>
     <polygon data-sm="1" points="147.6,214 147.6,226 158,220" fill="#2e9e5b" stroke="#1d2733" stroke-width="2"/>
@@ -219,16 +218,16 @@ a{color:var(--blue);font-weight:700}
     <text x="158" y="252" text-anchor="middle" font-size="11">Reducing Valve</text>
     <text x="330" y="210" text-anchor="middle" font-size="11">공구 · 청소 · 갑판 작업</text>
     <text x="430" y="210" text-anchor="middle" font-size="11">10 bar</text>
-    <text x="240" y="294" text-anchor="middle" font-size="12.5" font-weight="700">Control Air 컨트롤 에어만 말리고 거릅니다</text>
+    <text x="240" y="294" text-anchor="middle" font-size="12.5" font-weight="700">Control Air만 말리고 거릅니다</text>
   </svg></div>
   <table>
     <tr><th>구분</th><th>압력</th><th>쓰는 곳</th></tr>
-    <tr><td><b>Starting Air</b></td><td>30 bar</td><td>주기관·발전기 시동</td></tr>
-    <tr><td><b>Control Air 컨트롤 에어</b></td><td>7 bar</td><td>포지셔너, 에어 셋, 자동화 기기</td></tr>
-    <tr><td><b>Working Air 워킹 에어</b></td><td>10 bar</td><td>공구, 청소, 갑판 작업</td></tr>
+    <tr><td><b>Starting Air</b></td><td style="white-space:nowrap">30 bar</td><td>주기관·발전기 시동</td></tr>
+    <tr><td><b>Control Air</b></td><td style="white-space:nowrap">7 bar</td><td>포지셔너, 에어 셋, 자동화 기기</td></tr>
+    <tr><td><b>Working Air</b></td><td style="white-space:nowrap">10 bar</td><td>공구, 청소, 갑판 작업</td></tr>
   </table>
   <details><summary>자세히 보기</summary>
-    <p>Control Air 컨트롤 에어 압력이 떨어지면 밸브가 정해진 안전 위치로 갑니다. 어떤 밸브는 열리고(Fail Open = 고장 시 열림), 어떤 밸브는 닫힙니다(Fail Close = 고장 시 닫힘).</p>
+    <p>Control Air 압력이 떨어지면 밸브가 정해진 안전 위치로 갑니다. 어떤 밸브는 열리고(Fail Open = 고장 시 열림), 어떤 밸브는 닫힙니다(Fail Close = 고장 시 닫힘).</p>
   </details>
 </div></section>
 
@@ -236,10 +235,10 @@ a{color:var(--blue);font-weight:700}
   <p class="lead">이 시스템에서 새로 나온 약자</p>
   <table>
     <tr><th>약자</th><th>영문 전체</th><th>쉬운 뜻</th></tr>
-    <tr><td><b>kg</b></td><td>kg/cm²</td><td>현장 압력 표기, 1kg/cm²는 약 0.98 bar입니다</td></tr>
     <tr><td><b>bar</b></td><td>bar</td><td>압력 단위</td></tr>
-    <tr><td><b>PT</b></td><td>Pressure Transmitter</td><td>압력 전송기</td></tr>
-    <tr><td><b>PI</b></td><td>Pressure Indicator</td><td>압력 게이지, 감압 뒤 압력 확인</td></tr><tr><td><b>PS</b></td><td>Pressure Switch</td><td>압력 스위치, 컴프레서 자동 기동</td></tr><tr><td><b>SV</b></td><td>Safety Valve</td><td>안전밸브, 31 bar에서 열림</td></tr><tr><td><b>PSL</b></td><td>Pressure Switch Low</td><td>압력 저하 스위치, 저압 알람</td></tr>
+    <tr><td><b>PI</b></td><td>Pressure Indicator</td><td>압력 게이지, 감압 뒤 압력 확인</td></tr><tr><td><b>PS</b></td><td>Pressure Switch</td><td>압력 스위치, 컴프레서 자동 기동</td></tr><tr><td><b>SV</b></td><td>Safety Valve</td><td>안전밸브, 31 bar에서 열림</td></tr>
+    <tr><td><b>M/E</b></td><td>Main Engine</td><td>주기관, Starting Air로 기동합니다</td></tr>
+    <tr><td><b>G/E</b></td><td>Generator Engine</td><td>발전기관, Starting Air로 기동합니다</td></tr>
     <tr><td><b>P&amp;ID</b></td><td>Piping and Instrumentation Diagram</td><td>배관·계장 도면</td></tr>
   </table>
 </div></section>
@@ -267,7 +266,7 @@ let pumpA=false,pumpB=false,pumpC=false,notice=''; const pend={};
 let press=24,safetyOpen=false;
 const V={dis:false,res1:true,res2:true,start:false,ctrl:false,bypass:false,work:false,emg:false};
 function valve(id,x,y,label,dx,dy,short){
-  const open=V[id],c=open?'#2e9e5b':'#d1493a';
+  const open=V[id],c=open?'#2e9e5b':'#ffffff';
   return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-19}" width="38" height="38" fill="transparent"/><circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
     <polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
@@ -334,8 +333,8 @@ function draw(){
       +comp(64,cy,on,label,id,38)
       +`<rect x="116" y="${cy-17}" width="54" height="34" rx="6" fill="#dcebf0" stroke="#1d2733" stroke-width="2.2"/>
       <path d="M124 ${cy+11} L134 ${cy-11} L144 ${cy+11} L154 ${cy-11}" fill="none" stroke="#2b78c5" stroke-width="2.2"/>
-      <text x="143" y="${cy-1}" text-anchor="middle" font-size="9.5" style="font-size:9.5px">After</text>
-      <text x="143" y="${cy+11}" text-anchor="middle" font-size="9.5" style="font-size:9.5px">Cooler</text>
+      <text x="143" y="${cy-1}" text-anchor="middle" font-size="9.5" style="font-size:9.5px;paint-order:stroke;stroke:#dcebf0;stroke-width:3px">After</text>
+      <text x="143" y="${cy+11}" text-anchor="middle" font-size="9.5" style="font-size:9.5px;paint-order:stroke;stroke:#dcebf0;stroke-width:3px">Cooler</text>
       <rect x="184" y="${cy-22}" width="46" height="44" rx="21" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
       <rect x="188" y="${cy+7}" width="38" height="12" rx="6" fill="#bfe0f2"/>
       <text x="207" y="${cy-5}" text-anchor="middle" font-size="9" style="font-size:9px">Water</text>
@@ -348,23 +347,23 @@ function draw(){
   const chk=(x,y,dir=1)=>`<g stroke="#1d2733" stroke-width="2.2"><polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${dir<0?'#1d2733':'#fff'}"/><polygon data-sm="1" points="${x+10.4},${y-6} ${x+10.4},${y+6} ${x},${y}" fill="${dir>0?'#1d2733':'#fff'}"/></g>`;
   g+=skid(66,pumpA,'Air Compressor A','pumpA','Compressor Skid A')
     +skid(162,pumpB,'Air Compressor B','pumpB','Compressor Skid B')
-    +chk(244,66)+chk(244,162)
-    +`<text x="254" y="36" text-anchor="end" font-size="9.5" style="font-size:9.5px">Check Valve</text>`;
+    +chk(244,66)+chk(244,162);
   /* PS 자동 기동 + Safety Valve */
   g+=`<path d="M420 84 L432 84" stroke="#33424f" stroke-width="1.6" stroke-dasharray="4 3"/>
       <circle cx="448" cy="84" r="16" fill="#fff" stroke="#1d2733" stroke-width="2"/>
       <text x="448" y="89" text-anchor="middle" font-size="11">PS</text>
       <text x="448" y="114" text-anchor="middle" font-size="9.5" style="font-size:9.5px">자동 기동</text>
-      <text x="448" y="127" text-anchor="middle" font-size="9.5" style="font-size:9.5px">·정지</text>`;
+      <text x="448" y="127" text-anchor="middle" font-size="9.5" style="font-size:9.5px">정지</text>`;
   /* Main Air Reservoir No.1 / No.2 병렬 + Drain */
   const fh=Math.min(110,press/32*110);
   const reservoir=(cx,no)=>{
     return `<rect x="${cx-32}" y="248" width="64" height="130" rx="30" fill="#fff" stroke="#1d2733" stroke-width="2.2"/>
       <rect x="${cx-28}" y="${374-fh}" width="56" height="${fh}" rx="24" fill="#bfe0f2"/>
       <path d="M${cx-32} 272 L${cx+32} 272 M${cx-32} 354 L${cx+32} 354" stroke="#1d2733" stroke-width="1"/>
-      <text x="${cx}" y="292" text-anchor="middle" font-size="10">Main Air</text>
-      <text x="${cx}" y="307" text-anchor="middle" font-size="10">Reservoir ${no}</text>
-      <text x="${cx}" y="334" text-anchor="middle" font-size="12"${safetyOpen?' style="fill:#d1493a;font-weight:800"':''}>${press.toFixed(1)} bar</text>
+      <text x="${cx}" y="290" text-anchor="middle" font-size="10">Main Air</text>
+      <text x="${cx}" y="304" text-anchor="middle" font-size="10">Reservoir</text>
+      <text x="${cx}" y="318" text-anchor="middle" font-size="10">${no}</text>
+      <text x="${cx}" y="340" text-anchor="middle" font-size="12"${safetyOpen?' style="fill:#d1493a;font-weight:800"':''}>${press.toFixed(1)} bar</text>
       <path d="M${cx-20} 378 L${cx-24} 392 M${cx+20} 378 L${cx+24} 392" stroke="#33424f" stroke-width="3"/>
       <path class="pipe" d="M${cx} 378 L${cx} 406"/>
       <polygon points="${cx-6},391.6 ${cx+6},391.6 ${cx},402" fill="#fff" stroke="#1d2733" stroke-width="2"/>
@@ -390,7 +389,7 @@ function draw(){
       <text x="310" y="322" text-anchor="middle" font-size="10">30 bar</text>
       <path d="M296 357 L293 366 M324 357 L327 366" stroke="#33424f" stroke-width="2.4"/>`;
   /* 감압 밸브 / PI / Relief 헬퍼 */
-  const red=(x,y,open,id)=>{const c=open?'#2e9e5b':'#d1493a';
+  const red=(x,y,open,id)=>{const c=open?'#2e9e5b':'#ffffff';
     return `<g class="vlv" data-v="${id}"><rect x="${x-19}" y="${y-30}" width="38" height="49" fill="transparent"/>
     <circle cx="${x+14}" cy="${y-14}" r="4.5" fill="${open?'#2e9e5b':'#9aa7b4'}" stroke="#fff" stroke-width="1.6"/>
     <polygon data-sm="1" points="${x-10.4},${y-6} ${x-10.4},${y+6} ${x},${y}" fill="${c}" stroke="#1d2733" stroke-width="2.2"/>
@@ -424,13 +423,13 @@ function draw(){
   /* 밸브 */
   g+=valve('dis',382,36,'토출',0,-20,true);
   g+=valve('res1',110,231,'격리',-24,16,true)+valve('res2',205,231,'격리',-24,16,true);
-  g+=valve('start',118,448,'격리',70,-18,true);
+  g+=valve('start',118,448,'격리',0,-18,true);
   g+=valve('bypass',234,480,'',0,-20,true);
   g+=valve('emg',310,418,'비상 격리',-38,4,true);
   const v=$('verdict');
   const low=press<18;
   v.classList.toggle('bad',low||safetyOpen||(!resOpen&&(chargePath||V.start||ctrlEff||V.work))||!!notice);
-  v.textContent=safetyOpen?'Safety Valve 세이프티 밸브가 31 bar에서 열려 공기를 분출하고 있습니다. 압력이 내려가면 닫힙니다.'
+  v.textContent=safetyOpen?'Safety Valve가 31 bar에서 열려 공기를 분출하고 있습니다. 압력이 내려가면 닫힙니다.'
     :notice?notice
     :!resOpen&&(chargePath||V.start||ctrlEff||V.work)?'Main Air Reservoir No.1·No.2 격리 밸브가 모두 닫혀 있습니다. 최소 1기의 격리 밸브를 여세요.'
     :charging&&using?'충전하면서 사용 중입니다. Main Air Reservoir 압력을 지켜보세요.'
