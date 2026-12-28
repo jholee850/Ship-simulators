@@ -249,8 +249,14 @@
   .xval{font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; flex:none; line-height:1.2}
   .xval small{font-size:12px; font-weight:700; color:var(--sub)}
   .xgraph{flex:1 1 0; min-height:56px; max-height:262px; width:100%}
-  .xverdict{flex:none; height:56px; word-break:keep-all; display:flex; align-items:center; justify-content:center;
-    text-align:center; font-size:13.5px; font-weight:800; line-height:1.3}
+  /* verdict text carries its own line breaks (\n in the verdict strings):
+     every mode/term fits this fixed height in 2-3 balanced lines, with no
+     mid-word break and no single-word last line, at phone width too.
+     Font scales with viewport so narrow phones keep the same line shape. */
+  .xverdict{flex:none; height:56px; word-break:keep-all; white-space:pre-line;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center; font-size:clamp(11px,3.35vw,13.5px); font-weight:800;
+    line-height:1.3; letter-spacing:-.4px}
   .xcore .xnote{display:block; font-size:12px; font-weight:700; color:var(--sub); margin-top:2px}
   .xcore{flex:none; text-align:center; background:var(--card); border:2px solid var(--line);
     border-radius:14px; font-size:15.5px; font-weight:800; line-height:1.35; padding:8px 10px}
@@ -473,7 +479,7 @@
         </svg>
         <div class="xval"><span id="xVal0">40</span><span class="xunit">°C <small>온도</small></span></div>
         <canvas class="xgraph" id="xGraph0" role="img" aria-label="낮음 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
-        <div class="xverdict" id="xVerdict0">목표에 붙기까지 너무 느립니다.</div>
+        <div class="xverdict" id="xVerdict0">목표에 붙기까지<br>너무 느립니다.</div>
       </div>
       <div class="xcard base xbase">
         <div class="xtitle"><span class="lv lv-base">적정</span><span class="std">기준</span></div>
@@ -513,7 +519,7 @@
         </svg>
         <div class="xval"><span id="xVal1">40</span><span class="xunit">°C <small>온도</small></span></div>
         <canvas class="xgraph" id="xGraph1" role="img" aria-label="적정 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
-        <div class="xverdict" id="xVerdict1">넘치지 않고 차분히 오릅니다.</div>
+        <div class="xverdict" id="xVerdict1">넘치지 않고<br>차분히 오릅니다.</div>
       </div>
       <div class="xcard xhigh">
         <div class="xtitle"><span class="lv lv-high">높음</span></div>
@@ -553,7 +559,7 @@
         </svg>
         <div class="xval"><span id="xVal2">40</span><span class="xunit">°C <small>온도</small></span></div>
         <canvas class="xgraph" id="xGraph2" role="img" aria-label="높음 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
-        <div class="xverdict" id="xVerdict2">빨리 오르지만 목표를 넘칩니다.</div>
+        <div class="xverdict" id="xVerdict2">빨리 오르지만<br>목표를 넘칩니다.</div>
       </div>
     </div>
     <div class="xlegend" id="xLegend">주황 점선 = 목표 80°C</div>
@@ -1370,14 +1376,14 @@ function xColor(level){
 }
 var X_COLS = [
   { gains:{ low:[0.25,0.35,1.4], base:[1.2,0.35,1.4], high:[4,0.35,1.4] },
-    verdict:{ low:"목표에 붙기까지 너무 느립니다.", base:"스윽 올라가 목표에 붙습니다.",
-              high:"빨리 올라가지만 넘치고 출렁입니다." } },
+    verdict:{ low:"목표에 붙기까지\n너무 느립니다.", base:"스윽 올라가\n목표에 붙습니다.",
+              high:"빨리 올라가\n넘쳐 출렁입니다." } },
   { gains:{ low:[1.2,0.02,1.4], base:[1.2,0.35,1.4], high:[1.2,1.2,1.4] },
-    verdict:{ low:"남은 오차가 오래 갑니다.", base:"남은 오차가 차분히 사라집니다.",
-              high:"쌓인 힘이 늦게 풀려 크게 출렁입니다." } },
+    verdict:{ low:"남은 오차가\n오래 갑니다.", base:"남은 오차가\n차분히 사라져\n목표에 붙습니다.",
+              high:"쌓인 힘이\n늦게 풀려\n크게 출렁입니다." } },
   { gains:{ low:[1.2,0.35,0], base:[1.2,0.35,1.4], high:[1.2,0.35,4] },
-    verdict:{ low:"제동이 약해 목표를 넘칩니다.", base:"넘치지 않고 차분히 붙습니다.",
-              high:"제동이 너무 세서 느려집니다." } }
+    verdict:{ low:"제동이 약해\n목표를 넘칩니다.", base:"넘치지 않고\n차분히 붙습니다.",
+              high:"제동이 세서\n반응이 굼뜹니다." } }
 ];
 function xTraj(g){
   var dt = 1/240, x = 10, v = 0, integ = 0, df = 0, sp = 70, out = [x], step;
@@ -1413,14 +1419,14 @@ X_COLS.forEach(function(col){
    80°C, and D high 20 brakes so hard it wanders below 75°C. */
 var XH_COLS = [
   { dur:9, gains:{ low:[0.3,0.6,4], base:[4,0.6,4], high:[14,0.6,4] },
-    verdict:{ low:"목표에 붙기까지 너무 느립니다.", base:"넘치지 않고 차분히 오릅니다.",
-              high:"빨리 오르지만 목표를 넘칩니다." } },
+    verdict:{ low:"목표에 붙기까지\n너무 느립니다.", base:"넘치지 않고\n차분히 오릅니다.",
+              high:"빨리 오르지만\n목표를 넘칩니다." } },
   { dur:9, gains:{ low:[4,0.03,4], base:[4,0.6,4], high:[4,2,4] },
-    verdict:{ low:"남은 오차가 오래 갑니다.", base:"남은 오차가 차분히 줄어듭니다.",
-              high:"쌓인 힘이 늦게 풀려 크게 넘칩니다." } },
+    verdict:{ low:"남은 오차가\n오래 갑니다.", base:"남은 오차가\n차분히 줄어\n목표에 붙습니다.",
+              high:"쌓인 힘이\n늦게 풀려\n크게 넘칩니다." } },
   { dur:20, gains:{ low:[4,0.6,0], base:[4,0.6,4], high:[4,0.6,20] },
-    verdict:{ low:"제동이 약해 출렁이며 목표를 넘칩니다.", base:"넘치지 않고 목표에 차분히 붙습니다.",
-              high:"제동이 너무 세서 오르는 게 느려집니다." } }
+    verdict:{ low:"제동이 약해\n출렁이며\n목표를 넘칩니다.", base:"넘치지 않고\n목표에 붙습니다.",
+              high:"제동이 세서\n천천히 오릅니다." } }
 ];
 function xHeatTraj(g, dur){
   var dt = 1/240, x = 40, integ = 0, df = 0, dT = 0, sp = 80;
@@ -1458,14 +1464,14 @@ XH_COLS.forEach(function(col){
    swinging ±8°, D high wanders wide around the centre. */
 var XR_COLS = [
   { gains:{ low:[2,6,3], base:[18,6,3], high:[80,6,3] },
-    verdict:{ low:"받치는 힘이 약해 쓰러집니다.", base:"받치고 중심으로 돌아와 섭니다.",
-              high:"중심을 지나쳐 좌우로 흔들립니다." } },
+    verdict:{ low:"받치는 힘이\n약해 쓰러집니다.", base:"받치고 중심으로\n돌아와 섭니다.",
+              high:"중심을 지나쳐\n크게 흔들립니다." } },
   { gains:{ low:[18,0.05,3], base:[18,6,3], high:[18,24,3] },
-    verdict:{ low:"중심에서 벗어난 채 오래 남습니다.", base:"벗어남까지 없애 중심으로 돌아옵니다.",
-              high:"쌓인 힘이 늦게 풀려 좌우로 출렁입니다." } },
+    verdict:{ low:"중심에서\n벗어난 채\n오래 남습니다.", base:"벗어남까지 없애\n중심에 섭니다.",
+              high:"쌓인 힘이\n늦게 풀려\n크게 출렁입니다." } },
   { gains:{ low:[18,6,1.4], base:[18,6,3], high:[18,6,6] },
-    verdict:{ low:"제동이 약해 흔들림이 줄지 않습니다.", base:"흔들림을 잡아 중심에서 차분히 섭니다.",
-              high:"반응이 굼떠 중심을 크게 오갑니다." } }
+    verdict:{ low:"제동이 약해\n계속 흔들립니다.", base:"흔들림을 잡아\n중심에서\n차분히 섭니다.",
+              high:"반응이 굼떠\n크게 오갑니다." } }
 ];
 function xRodTraj(g){
   var dt = 1/240, L = 0.55, grav = 9.81;
