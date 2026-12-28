@@ -40,12 +40,12 @@
   .tabwrap{display:flex; flex-direction:column; gap:2px; flex:none}
   .simlabel{position:relative; text-align:center; font-size:10.5px; font-weight:800;
     letter-spacing:1.5px; color:var(--sub); line-height:1.1; padding-bottom:6px;
-    margin-left:calc((100% - 20px)*2/5 + 10px); width:calc((100% - 20px)*2/5 + 5px)}
+    margin-left:calc((100% - 25px)*2/6 + 10px); width:calc((100% - 25px)*3/6 + 10px)}
   .simlabel::before{content:""; position:absolute; left:2px; right:2px; bottom:0; height:5px;
     border:1.5px solid var(--sub); border-bottom:none; border-radius:6px 6px 0 0; opacity:.65}
-  .tabs{display:grid; grid-template-columns:repeat(5,1fr); gap:5px; flex:none}
+  .tabs{display:grid; grid-template-columns:repeat(6,1fr); gap:5px; flex:none}
   .tabs button{min-height:44px; border:2px solid var(--line); border-radius:14px;
-    background:var(--card); font-size:15.5px; font-weight:700; padding:4px 2px}
+    background:var(--card); font-size:15.5px; font-weight:700; padding:4px 2px; white-space:nowrap}
   .tabs button.on{background:var(--navy); border-color:var(--navy); color:#fdfaf1}
   .panel{flex:1; min-height:0; display:none; flex-direction:column; gap:8px}
   .panel.on{display:flex}
@@ -102,6 +102,12 @@
   .status .sp{font-size:16.5px; font-weight:800; color:var(--orange); font-variant-numeric:tabular-nums}
   .status .mv{margin-left:auto; font-size:13.5px; font-weight:700; color:var(--sub);
     font-variant-numeric:tabular-nums; text-align:right}
+  /* temperature status: PV big at left, SP+error on one line, MV below it */
+  .status .hside{margin-left:auto; text-align:right; font-size:13.5px; font-weight:800;
+    line-height:1.35; font-variant-numeric:tabular-nums; letter-spacing:-.4px}
+  .status .hsp{color:var(--orange)}
+  .status .herr{color:var(--sub)}
+  .status .hmv{color:var(--green)}
   .anim{background:var(--panel); border:2px solid var(--line); border-radius:16px;
     flex:1 1 0; min-height:126px; overflow:hidden}
   .anim svg{width:100%; height:100%; display:block}
@@ -109,6 +115,8 @@
     height:clamp(88px,13dvh,124px); flex:none; display:flex; flex-direction:column; padding:5px 8px 4px}
   .graphhead{display:flex; gap:12px; font-size:12.5px; font-weight:700; color:var(--sub); flex:none}
   .graphhead .lg-sp{color:var(--orange)} .graphhead .lg-pv{color:var(--pvline)}
+  .graphhead .lg-mv{color:var(--green)}
+  .graphhead.tight{gap:8px; font-size:12px; white-space:nowrap}
   .graphhead .win{margin-left:auto}
   .graphwrap canvas{flex:1; min-height:0; width:100%}
   .bars{display:flex; flex-direction:column; gap:3px; flex:none; padding:0 2px}
@@ -129,6 +137,9 @@
     background:var(--card); font-size:15px; font-weight:800; padding:4px 2px}
   .btnrow button.preset.on{background:var(--navy); border-color:var(--navy); color:#fdfaf1}
   .btnrow button.act{border-color:var(--orange); color:var(--orange)}
+  .btnrow button.dist{flex:1.75; font-size:14px; letter-spacing:-.5px;
+    border-color:var(--blue); color:var(--blue)}
+  .btnrow button.dist[aria-pressed="true"]{background:var(--blue); color:#fff}
   .btnrow button:disabled{opacity:.45; cursor:default}
   .sliders{display:flex; flex-direction:column; flex:none}
   .srow{display:grid; grid-template-columns:206px minmax(64px,1fr) 50px; align-items:center; gap:6px; height:36px}
@@ -136,7 +147,7 @@
   .srow label small{font-size:11.5px; color:var(--sub); font-weight:700; letter-spacing:-.5px}
   .srow .sv{font-size:15px; font-weight:800; text-align:right; font-variant-numeric:tabular-nums}
   .srow input[type=range]{width:100%; height:36px; margin:0; cursor:pointer}
-  #t3,#t4{gap:6px}
+  #t3,#t4,#t5{gap:6px}
   /* vertical Kp/Ki/Kd faders: handle height = value size */
   .faders{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; flex:none; padding-top:2px}
   .fader{display:flex; flex-direction:column; align-items:center; min-width:0}
@@ -180,7 +191,7 @@
   .xcond{font-size:15px; font-weight:800; white-space:nowrap}
   .xreplay{margin-left:auto; min-height:38px; border-radius:12px; border:2px solid var(--line);
     background:var(--card); font-size:14.5px; font-weight:800; padding:4px 12px; white-space:nowrap}
-  .xmode{display:grid; grid-template-columns:1fr 1fr; flex:none; background:var(--track);
+  .xmode{display:grid; grid-template-columns:repeat(3,1fr); flex:none; background:var(--track);
     border:2px solid var(--line); border-radius:14px; padding:3px}
   .xmode button{min-height:38px; border:none; border-radius:11px; background:transparent;
     font-size:16px; font-weight:800; color:var(--sub); padding:2px}
@@ -228,9 +239,11 @@
   .xbase .xsrow.on .xsknob{background:var(--x-base); box-shadow:0 0 0 1.5px var(--x-base)}
   .xhigh .xsrow.on .sl{color:var(--x-high)}
   .xhigh .xsrow.on .xsknob{background:var(--x-high); box-shadow:0 0 0 1.5px var(--x-high)}
-  .xdisc{width:100%; max-width:88px; flex:none}
+  .xtank{width:100%; max-width:88px; flex:none}
+  .xdisc{width:100%; max-width:88px; flex:none; display:none}
   .xrod{width:100%; max-width:104px; flex:none; display:none}
-  #t2.rod .xdisc{display:none}
+  #t2.valve .xtank,#t2.rod .xtank{display:none}
+  #t2.valve .xdisc{display:block}
   #t2.rod .xrod{display:block}
   .xlow .xval{color:var(--x-low)} .xbase .xval{color:var(--x-base)} .xhigh .xval{color:var(--x-high)}
   .xval{font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; flex:none; line-height:1.2}
@@ -242,8 +255,8 @@
   .xcore{flex:none; text-align:center; background:var(--card); border:2px solid var(--line);
     border-radius:14px; font-size:15.5px; font-weight:800; line-height:1.35; padding:8px 10px}
 
-  /* ⑤ summary */
-  #t5{gap:6px}
+  /* ⑥ summary */
+  #t6{gap:6px}
   .sec{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:8px 12px}
   .sec h2{font-size:16px; margin:0 0 4px}
   .sec p{font-size:14.5px; line-height:1.5; letter-spacing:-.4px;
@@ -256,8 +269,8 @@
   .sec.ship p:first-of-type{margin-top:2px}
   .sec .sent{display:block}
   @media (max-height:760px){
-    #t5{gap:5px}
-    #t5 .sec{padding:6px 11px}
+    #t6{gap:5px}
+    #t6 .sec{padding:6px 11px}
     .sec.ship p{font-size:13px; line-height:1.4; margin-top:5px}
     .shaperow{padding:3px 0}
     .shaperow svg{height:22px}
@@ -287,7 +300,7 @@
 
   /* phone: one screen, no scroll */
   @media (max-width:480px){
-    .tabs button{font-size:14px; letter-spacing:-.5px; white-space:nowrap; min-height:42px; padding:4px 0}
+    .tabs button{font-size:13px; letter-spacing:-1px; white-space:nowrap; min-height:42px; padding:4px 0}
     .xcond{font-size:13.5px}
     .xpick button{gap:5px}
     .xpick .nm{font-size:13px}
@@ -321,8 +334,8 @@
     .verdict{height:38px}
   }
   @media (max-height:700px){
-    #t5 .sec{padding:5px 10px}
-    #t5 .sec h2{font-size:15px; margin-bottom:2px}
+    #t6 .sec{padding:5px 10px}
+    #t6 .sec h2{font-size:15px; margin-bottom:2px}
     .sec.ship p{font-size:12.5px; line-height:1.38; margin-top:4px}
     .shaperow{padding:2px 0}
     .shaperow svg{height:18px}
@@ -356,9 +369,10 @@
     <nav class="tabs" role="tablist" aria-label="단계">
       <button data-tab="t1" id="tab-t1" role="tab" aria-selected="true" aria-controls="t1" class="on">① 개념</button>
       <button data-tab="t2" id="tab-t2" role="tab" aria-selected="false" aria-controls="t2" tabindex="-1">② 비교</button>
-      <button data-tab="t3" id="tab-t3" role="tab" aria-selected="false" aria-controls="t3" tabindex="-1">③ 밸브</button>
-      <button data-tab="t4" id="tab-t4" role="tab" aria-selected="false" aria-controls="t4" tabindex="-1">④ 막대</button>
-      <button data-tab="t5" id="tab-t5" role="tab" aria-selected="false" aria-controls="t5" tabindex="-1">⑤ 정리</button>
+      <button data-tab="t3" id="tab-t3" role="tab" aria-selected="false" aria-controls="t3" tabindex="-1">③ 온도</button>
+      <button data-tab="t4" id="tab-t4" role="tab" aria-selected="false" aria-controls="t4" tabindex="-1">④ 밸브</button>
+      <button data-tab="t5" id="tab-t5" role="tab" aria-selected="false" aria-controls="t5" tabindex="-1">⑤ 막대</button>
+      <button data-tab="t6" id="tab-t6" role="tab" aria-selected="false" aria-controls="t6" tabindex="-1">⑥ 정리</button>
     </nav>
   </div>
 
@@ -403,11 +417,12 @@
   <section class="panel" id="t2" role="tabpanel" aria-labelledby="tab-t2">
     <div class="xhead">
       <span class="xbadge">비교</span>
-      <span class="xcond" id="xCond">개도 10% → 목표 70%</span>
+      <span class="xcond" id="xCond">온도 40°C → 목표 80°C</span>
       <button class="xreplay" id="xReplay">다시 보기</button>
     </div>
-    <div class="xmode" id="xMode" role="group" aria-label="밸브와 막대 중 선택">
-      <button data-mode="valve" class="on" aria-pressed="true">밸브 여닫기</button>
+    <div class="xmode" id="xMode" role="group" aria-label="온도와 밸브와 막대 중 선택">
+      <button data-mode="heat" class="on" aria-pressed="true">온도 데우기</button>
+      <button data-mode="valve" aria-pressed="false">밸브 여닫기</button>
       <button data-mode="rod" aria-pressed="false">막대 세우기</button>
     </div>
     <div class="xpick" id="xPick" role="group" aria-label="바꿀 값 선택">
@@ -427,6 +442,12 @@
           <div class="xsrow"><span class="sl">I</span><span class="xstrack"><span class="xsknob"></span></span></div>
           <div class="xsrow"><span class="sl">D</span><span class="xstrack"><span class="xsknob"></span></span></div>
         </div>
+        <svg class="xtank" viewBox="0 0 100 84" role="img" aria-label="낮음 경우 가열 탱크">
+          <rect id="xLiq0" x="20" y="30" width="60" height="44" fill="#408ac9" fill-opacity="0.55"/>
+          <rect x="17" y="12" width="66" height="65" rx="7" fill="none" stroke-width="3" style="stroke:var(--pvline)"/>
+          <path id="xCoil0" d="M25 70 L33 58 L41 70 L49 58 L57 70 L65 58 L73 70" fill="none"
+                stroke="#ff5410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <svg class="xdisc" viewBox="0 0 100 84" role="img" aria-label="낮음 경우 밸브 디스크">
           <rect x="4" y="19" width="92" height="46" stroke-width="2.5" style="fill:var(--pipe);stroke:var(--pvline)"/>
           <rect x="14" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
@@ -450,7 +471,7 @@
           </g>
           <path d="M47.5 68 L56.5 68 L52 76.5 Z" stroke-width="1.2" style="fill:var(--orange);stroke:var(--cream)"/>
         </svg>
-        <div class="xval"><span id="xVal0">10</span><span class="xunit">% <small>개도</small></span></div>
+        <div class="xval"><span id="xVal0">40</span><span class="xunit">°C <small>온도</small></span></div>
         <canvas class="xgraph" id="xGraph0" role="img" aria-label="낮음 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
         <div class="xverdict" id="xVerdict0">목표에 붙기까지 너무 느립니다.</div>
       </div>
@@ -461,6 +482,12 @@
           <div class="xsrow"><span class="sl">I</span><span class="xstrack"><span class="xsknob"></span></span></div>
           <div class="xsrow"><span class="sl">D</span><span class="xstrack"><span class="xsknob"></span></span></div>
         </div>
+        <svg class="xtank" viewBox="0 0 100 84" role="img" aria-label="적정 경우 가열 탱크">
+          <rect id="xLiq1" x="20" y="30" width="60" height="44" fill="#408ac9" fill-opacity="0.55"/>
+          <rect x="17" y="12" width="66" height="65" rx="7" fill="none" stroke-width="3" style="stroke:var(--pvline)"/>
+          <path id="xCoil1" d="M25 70 L33 58 L41 70 L49 58 L57 70 L65 58 L73 70" fill="none"
+                stroke="#ff5410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <svg class="xdisc" viewBox="0 0 100 84" role="img" aria-label="적정 경우 밸브 디스크">
           <rect x="4" y="19" width="92" height="46" stroke-width="2.5" style="fill:var(--pipe);stroke:var(--pvline)"/>
           <rect x="14" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
@@ -484,9 +511,9 @@
           </g>
           <path d="M47.5 68 L56.5 68 L52 76.5 Z" stroke-width="1.2" style="fill:var(--orange);stroke:var(--cream)"/>
         </svg>
-        <div class="xval"><span id="xVal1">10</span><span class="xunit">% <small>개도</small></span></div>
+        <div class="xval"><span id="xVal1">40</span><span class="xunit">°C <small>온도</small></span></div>
         <canvas class="xgraph" id="xGraph1" role="img" aria-label="적정 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
-        <div class="xverdict" id="xVerdict1">스윽 올라가 목표에 붙습니다.</div>
+        <div class="xverdict" id="xVerdict1">넘치지 않고 차분히 오릅니다.</div>
       </div>
       <div class="xcard xhigh">
         <div class="xtitle"><span class="lv lv-high">높음</span></div>
@@ -495,6 +522,12 @@
           <div class="xsrow"><span class="sl">I</span><span class="xstrack"><span class="xsknob"></span></span></div>
           <div class="xsrow"><span class="sl">D</span><span class="xstrack"><span class="xsknob"></span></span></div>
         </div>
+        <svg class="xtank" viewBox="0 0 100 84" role="img" aria-label="높음 경우 가열 탱크">
+          <rect id="xLiq2" x="20" y="30" width="60" height="44" fill="#408ac9" fill-opacity="0.55"/>
+          <rect x="17" y="12" width="66" height="65" rx="7" fill="none" stroke-width="3" style="stroke:var(--pvline)"/>
+          <path id="xCoil2" d="M25 70 L33 58 L41 70 L49 58 L57 70 L65 58 L73 70" fill="none"
+                stroke="#ff5410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <svg class="xdisc" viewBox="0 0 100 84" role="img" aria-label="높음 경우 밸브 디스크">
           <rect x="4" y="19" width="92" height="46" stroke-width="2.5" style="fill:var(--pipe);stroke:var(--pvline)"/>
           <rect x="14" y="14" width="7" height="56" rx="2" stroke-width="2" style="fill:var(--flange);stroke:var(--pvline)"/>
@@ -518,18 +551,128 @@
           </g>
           <path d="M47.5 68 L56.5 68 L52 76.5 Z" stroke-width="1.2" style="fill:var(--orange);stroke:var(--cream)"/>
         </svg>
-        <div class="xval"><span id="xVal2">10</span><span class="xunit">% <small>개도</small></span></div>
+        <div class="xval"><span id="xVal2">40</span><span class="xunit">°C <small>온도</small></span></div>
         <canvas class="xgraph" id="xGraph2" role="img" aria-label="높음 경우의 시간에 따른 값 그래프. 주황 점선이 목표입니다."></canvas>
-        <div class="xverdict" id="xVerdict2">빨리 올라가지만 넘치고 출렁입니다.</div>
+        <div class="xverdict" id="xVerdict2">빨리 오르지만 목표를 넘칩니다.</div>
       </div>
     </div>
-    <div class="xlegend" id="xLegend">주황 점선 = 목표 70%</div>
+    <div class="xlegend" id="xLegend">주황 점선 = 목표 80°C</div>
     <div class="xcore">하나만 잘못 잡아도 그래프 모양이 무너집니다. 적정값이 필요합니다.
-      <span class="xnote">낮음·높음은 과장한 값 · 5초를 9초로 느리게 재생</span></div>
+      <span class="xnote" id="xNote">낮음·높음은 과장한 값 · 온도 9초를 그대로 재생</span></div>
   </section>
 
-  <!-- ③ 밸브 -->
+  <!-- ③ 온도 -->
   <section class="panel" id="t3" role="tabpanel" aria-labelledby="tab-t3">
+    <div class="simtitle"><span>가열 탱크 온도</span>
+      <small class="mvfull">MV = Manipulated Variable</small></div>
+    <div class="status">
+      <span class="pv"><small>지금 온도 PV</small> <span id="hPv">40.0</span>°C</span>
+      <span class="hside">
+        <span class="hsp">목표 SP <span id="hSp">80</span>°C</span>
+        <span class="herr">· 오차 e <span id="hErr">+40.0</span>°C</span><br>
+        <span class="hmv">MV 히터 출력 <span id="hMv">100</span>%</span>
+      </span>
+    </div>
+    <div class="anim">
+      <svg viewBox="0 0 360 220" role="img" aria-label="가열 탱크 그림. 아래 히터 코일이 MV 출력만큼 밝아지고, 오른쪽 온도계가 지금 온도를 보여줍니다.">
+        <text id="hInletLabel" x="10" y="22" font-size="13" font-weight="800" opacity="0.45" style="fill:var(--blue)">차가운 유입</text>
+        <path d="M10 36 H92 V80" fill="none" stroke-width="11" style="stroke:var(--flange)"/>
+        <path id="hInletFlow" d="M10 36 H92 V80" fill="none" stroke-width="5"
+              stroke-dasharray="8 7" opacity="0" style="stroke:var(--blue)"/>
+        <path id="hInletHead" d="M84 78 L100 78 L92 91 Z" opacity="0" style="fill:var(--blue)"/>
+        <!-- TT head and probe -->
+        <rect x="196" y="14" width="48" height="30" rx="7" stroke-width="2.5" style="fill:var(--actfill);stroke:var(--pvline)"/>
+        <text x="220" y="35" font-size="15" font-weight="900" text-anchor="middle" style="fill:var(--pvline)">TT</text>
+        <line x1="220" y1="44" x2="220" y2="132" stroke-width="4" style="stroke:var(--pvline)"/>
+        <circle cx="220" cy="136" r="5" style="fill:var(--pvline)"/>
+        <!-- tank and liquid -->
+        <rect id="hLiquid" x="73" y="86" width="184" height="101" fill="#408ac9" fill-opacity="0.5"/>
+        <g id="hSteam" fill="none" stroke-width="3" stroke-linecap="round" opacity="0" style="stroke:var(--sub)">
+          <path d="M118 80 q6 -8 0 -16 q-6 -8 0 -14"/>
+          <path d="M158 80 q6 -8 0 -16 q-6 -8 0 -14"/>
+          <path d="M198 80 q6 -8 0 -16 q-6 -8 0 -14" transform="translate(-14 0)"/>
+        </g>
+        <rect x="70" y="52" width="190" height="138" rx="10" fill="none" stroke-width="3" style="stroke:var(--pvline)"/>
+        <!-- heater coil: brightness follows MV -->
+        <path id="hCoilGlow" d="M92 176 L105 158 L118 176 L131 158 L144 176 L157 158 L170 176 L183 158 L196 176 L209 158 L222 176 L235 158 L248 176"
+              fill="none" stroke="#ff7a1a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+        <path id="hCoil" d="M92 176 L105 158 L118 176 L131 158 L144 176 L157 158 L170 176 L183 158 L196 176 L209 158 L222 176 L235 158 L248 176"
+              fill="none" stroke="#ff5410" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text id="hMvSvg" x="165" y="211" font-size="14" font-weight="800" text-anchor="middle" style="fill:var(--orange)">Heater 히터 · MV 100%</text>
+        <!-- thermometer with SP tick -->
+        <text x="293" y="44" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--sub)">100</text>
+        <rect x="286" y="52" width="14" height="116" rx="7" stroke-width="2.5" style="fill:var(--cream);stroke:var(--pvline)"/>
+        <rect id="hThermoCol" x="289.5" y="123" width="7" height="45" fill="#e2571e"/>
+        <circle cx="293" cy="180" r="13" stroke-width="2.5" fill="#e2571e" style="stroke:var(--pvline)"/>
+        <line id="hSpTick" x1="278" y1="80" x2="308" y2="80" stroke-width="3" style="stroke:var(--orange)"/>
+        <text id="hSpTickLab" x="312" y="84" font-size="12" font-weight="900" style="fill:var(--orange)">SP</text>
+        <text x="293" y="211" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--sub)">온도계</text>
+      </svg>
+    </div>
+    <div class="graphwrap">
+      <div class="graphhead tight"><span>온도 그래프</span><span class="lg-sp">- - 목표 SP</span>
+        <span class="lg-pv">━ 지금 PV</span><span class="lg-mv">━ MV 출력</span><span class="win">최근 20초</span></div>
+      <canvas id="hGraph" role="img" aria-label="온도 그래프. 주황 점선이 목표 SP, 실선이 지금 온도 PV, 초록 선이 MV 히터 출력이며 최근 20초를 보여줍니다."></canvas>
+    </div>
+    <div class="bars" id="hBars"></div>
+    <div class="verdict" id="hVerdict" aria-live="polite">히터를 켰습니다 · 열이 늦게 닿습니다</div>
+    <div class="btnrow" id="hPresets">
+      <button class="preset on" data-p="P" aria-pressed="true">P만</button>
+      <button class="preset" data-p="PI" aria-pressed="false">PI</button>
+      <button class="preset" data-p="PID" aria-pressed="false">PID</button>
+      <button class="dist" id="hDist" aria-pressed="false">차가운 유입</button>
+      <button id="hReset">처음부터</button>
+    </div>
+    <div class="sliders">
+      <div class="srow"><label for="hSpSlider">목표 온도 <small>SP</small></label>
+        <input type="range" id="hSpSlider" min="30" max="95" step="1" value="80" style="accent-color:var(--orange)">
+        <span class="sv" id="hSpVal">80°C</span></div>
+      <div class="faders">
+        <div class="fader" style="--fc:var(--orange)">
+          <span class="fval" id="hKpVal">4.0</span>
+          <div class="ftrack" id="hKp" role="slider" tabindex="0" aria-label="Kp, 오차가 클수록 세게"
+               aria-valuemin="0" aria-valuemax="8" aria-valuenow="4"
+               data-min="0" data-max="8" data-step="0.1" data-value="4">
+            <span class="ffill" style="height:calc((100% - 28px)*0.5)"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.5)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.5)">적정</span>
+            <span class="fthumb" style="bottom:calc(14px + (100% - 28px)*0.5)"></span>
+          </div>
+          <div class="fname cP">Kp</div>
+          <div class="fdesc">오차가 클수록 세게</div>
+        </div>
+        <div class="fader" style="--fc:var(--blue)">
+          <span class="fval" id="hKiVal">0.00</span>
+          <div class="ftrack" id="hKi" role="slider" tabindex="0" aria-label="Ki, 오차가 남아 있는 동안 계속 더 세게"
+               aria-valuemin="0" aria-valuemax="1.2" aria-valuenow="0"
+               data-min="0" data-max="1.2" data-step="0.02" data-value="0">
+            <span class="ffill" style="height:0"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.5)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.5)">적정</span>
+            <span class="fthumb" style="bottom:14px"></span>
+          </div>
+          <div class="fname cI">Ki</div>
+          <div class="fdesc">오차가 남아 있는 동안 계속 더 세게</div>
+        </div>
+        <div class="fader" style="--fc:var(--green)">
+          <span class="fval" id="hKdVal">0.0</span>
+          <div class="ftrack" id="hKd" role="slider" tabindex="0" aria-label="Kd, 지금값이 빠르게 변하면 제동"
+               aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"
+               data-min="0" data-max="8" data-step="0.1" data-value="0">
+            <span class="ffill" style="height:0"></span>
+            <span class="ftick" style="bottom:calc(14px + (100% - 28px)*0.5)"></span>
+            <span class="fticklab" style="bottom:calc(14px + (100% - 28px)*0.5)">적정</span>
+            <span class="fthumb" style="bottom:14px"></span>
+          </div>
+          <div class="fname cD">Kd</div>
+          <div class="fdesc">지금값이 빠르게 변하면 제동</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 밸브 -->
+  <section class="panel" id="t4" role="tabpanel" aria-labelledby="tab-t4">
     <div class="simtitle"><span>Control Valve 개도</span>
       <small class="mvfull">MV = Manipulated Variable</small></div>
     <div class="status">
@@ -625,8 +768,8 @@
     </div>
   </section>
 
-  <!-- ④ 막대 세우기 -->
-  <section class="panel" id="t4" role="tabpanel" aria-labelledby="tab-t4">
+  <!-- ⑤ 막대 세우기 -->
+  <section class="panel" id="t5" role="tabpanel" aria-labelledby="tab-t5">
     <div class="simtitle"><span>막대 세우기</span>
       <small class="mvfull">MV = Manipulated Variable</small></div>
     <div class="status">
@@ -728,8 +871,8 @@
     </div>
   </section>
 
-  <!-- ⑤ 정리·약자 -->
-  <section class="panel scroll" id="t5" role="tabpanel" aria-labelledby="tab-t5">
+  <!-- ⑥ 정리·약자 -->
+  <section class="panel scroll" id="t6" role="tabpanel" aria-labelledby="tab-t6">
     <div class="sec">
       <h2>그래프 모양 읽기</h2>
       <div class="shapes">
@@ -753,13 +896,15 @@
     <div class="sec ship">
       <h2>선박에서는</h2>
       <p>온도·압력·레벨을 재서 목표값과 비교합니다. 차이가 있으면 컨트롤러가
-        밸브를 더 열거나 닫는데, 이때 내보내는 값이 <mark>MV</mark>입니다.</p>
-      <p><span class="simname">Simulation "밸브"</span>의 PV는 밸브 개도 자체입니다.
-        실제 선박에서는 <span class="nb">포지셔너(Positioner)가</span> 명령한 만큼
-        열렸는지 확인해 디스크 위치를 맞춥니다.</p>
+        밸브를 여닫는데, 이때 내보내는 값이 <mark>MV</mark>입니다.</p>
+      <p><span class="simname">Simulation "온도"</span>가 그 본보기입니다.
+        히터 출력 %가 MV이고, 온도 PV가 목표 SP에 붙습니다.</p>
+      <p><span class="simname">Simulation "밸브"</span>의 PV는 개도 자체입니다.
+        실제 선박에서는 <span class="nb">포지셔너(Positioner)가</span> 명령만큼
+        열렸는지 확인해 디스크를 맞춥니다.</p>
       <p><span class="simname">Simulation "막대"</span>는 각도만 맞추면 바퀴가
-        흘러갑니다. 위치 제어가 각도 목표를 조금씩 바꿔 중심으로 돌려보내는데,
-        제어가 두 겹이라 <span class="nb">Cascade입니다.</span></p>
+        흘러갑니다. 위치 제어가 각도 목표를 바꿔 중심으로 돌려보내는
+        <span class="nb">Cascade입니다.</span></p>
     </div>
     <div class="sec">
       <h2>약자</h2>
@@ -842,7 +987,9 @@ function drawBars(rows, terms, scale, dec){
     var pct = Math.min(50, Math.abs(v)/scale*50);
     rows[i].fill.style.left = (v>=0 ? 50 : 50-pct) + "%";
     rows[i].fill.style.width = pct + "%";
-    rows[i].val.textContent = (v>0?"+":"") + v.toFixed(dec);
+    var txt = v.toFixed(dec);
+    if(Number(txt) === 0) txt = (0).toFixed(dec);   /* never "+0" or "-0" */
+    rows[i].val.textContent = (v>0 && Number(txt)!==0 ? "+" : "") + txt;
   });
 }
 
@@ -853,14 +1000,14 @@ function cols(){
     var cs = getComputedStyle(document.documentElement);
     var g = function(n){ return cs.getPropertyValue(n).trim(); };
     themeCols = { line:g("--line"), sub:g("--sub"), orange:g("--orange"),
-                  pv:g("--pvline"), card:g("--card") };
+                  pv:g("--pvline"), card:g("--card"), green:g("--green") };
   }
   return themeCols;
 }
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){
   themeCols = null;
 });
-function drawGraph(canvas, hist, tNow, yMin, yMax, grid){
+function drawGraph(canvas, hist, tNow, yMin, yMax, grid, opts){
   var dpr = window.devicePixelRatio || 1;
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if(!w || !h) return;
@@ -871,8 +1018,9 @@ function drawGraph(canvas, hist, tNow, yMin, yMax, grid){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   var padL = 30, padR = 6, padT = 4, padB = 4;
-  var t1 = Math.max(12, tNow), t0 = t1 - 12;
-  var X = function(t){ return padL + (t-t0)/12*(w-padL-padR); };
+  var win = (opts && opts.win) || 12;
+  var t1 = Math.max(win, tNow), t0 = t1 - win;
+  var X = function(t){ return padL + (t-t0)/win*(w-padL-padR); };
   var Y = function(v){ return padT + (yMax-v)/(yMax-yMin)*(h-padT-padB); };
   ctx.font = "11px sans-serif"; ctx.textBaseline = "middle";
   grid.forEach(function(g){
@@ -882,6 +1030,16 @@ function drawGraph(canvas, hist, tNow, yMin, yMax, grid){
     ctx.fillText(String(g), padL-4, Y(g));
   });
   if(hist.length < 2) return;
+  /* MV output, normalised onto the axis (0% at the bottom, 100% at the top) */
+  if(opts && opts.mv){
+    ctx.strokeStyle = cols().green; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    hist.forEach(function(p,i){
+      var x = X(p.t), y = Y(yMin + clamp(p.mv || 0, 0, 100)/100*(yMax-yMin));
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  }
   /* SP dashed */
   ctx.strokeStyle = cols().orange; ctx.lineWidth = 2; ctx.setLineDash([6,5]);
   ctx.beginPath();
@@ -987,7 +1145,124 @@ function wireSim(prefix, sim, presets, decs, onReset){
   readGains();
 }
 
-/* ================= ③ valve ================= */
+/* ================= ③ temperature ================= */
+/* Heating tank, first-order lag plus dead time:
+     tau * dT/dt = -(T - Tamb) + K * MV(t - theta) - cold inflow
+   Heat leaks to the surroundings, so holding 80°C needs MV about 61%:
+   with P only that output needs a standing error (steady-state offset),
+   PI removes it but swings, PID brakes and settles calmly.
+   Gains Kp 4.0 / Ki 0.60 / Kd 4.0 checked numerically:
+   P settles near 68°C, PI sags and crosses, PID overshoots ~0.1°C. */
+var H = { Kp:4, Ki:0, Kd:0, sp:80, x:40, integ:0, df:0, dT:0, t:0,
+          hist:[], lastHist:-1, terms:[0,0,0], mv:0, inflow:false,
+          buf:[], bufHead:0, peakBeyond:0, stepSign:1 };
+var H_TAMB = 25, H_K = 0.9, H_TAU = 8, H_THETA = 2.5, H_DIST = 20;
+var hBars = makeBars($("hBars"));
+function heatReset(){
+  H.x = 40; H.integ = 0; H.df = 0; H.dT = 0; H.t = 0;
+  H.hist = []; H.lastHist = -1; H.inflow = false;
+  /* delay line pre-filled with the output that holds 40°C, so the tank
+     sits still until the new heat arrives (the dead time is visible) */
+  var hold = (40 - H_TAMB) / H_K, n = Math.round(H_THETA * 240), i;
+  H.buf = []; for(i=0;i<n;i++) H.buf.push(hold);
+  H.bufHead = 0; H.peakBeyond = 0; H.stepSign = H.sp >= H.x ? 1 : -1;
+  var b = $("hDist");
+  b.setAttribute("aria-pressed", "false"); b.textContent = "차가운 유입";
+}
+function heatStep(dt){
+  H.t += dt;
+  var e = H.sp - H.x;
+  H.df += (H.dT - H.df) * (dt/(dt+0.3));            /* derivative filter, on PV */
+  var p = H.Kp*e, i = H.Ki*H.integ, d = -H.Kd*H.df;
+  var u = clamp(p+i+d, 0, 100);                      /* output saturation */
+  if(!((u>=100 && e>0) || (u<=0 && e<0))) H.integ += e*dt;   /* anti-windup */
+  H.integ = clamp(H.integ, -600, 600);
+  var ud = H.buf[H.bufHead];                          /* dead time */
+  H.buf[H.bufHead] = u;
+  H.bufHead = (H.bufHead + 1) % H.buf.length;
+  var dist = H.inflow ? H_DIST : 0;                   /* cold inflow load */
+  H.dT = (-(H.x - H_TAMB) + H_K*ud - dist) / H_TAU;  /* heat loss + lag */
+  H.x = clamp(H.x + H.dT*dt, 0, 120);
+  H.terms = [p,i,d]; H.mv = u;
+  H.peakBeyond = Math.max(H.peakBeyond, (H.x - H.sp)*H.stepSign);
+}
+var hVerdictText = "";
+function heatRender(){
+  var e = H.sp - H.x;
+  $("hPv").textContent = H.x.toFixed(1);
+  $("hSp").textContent = Math.round(H.sp);
+  $("hErr").textContent = (e>=0?"+":"") + e.toFixed(1);
+  $("hMv").textContent = Math.round(H.mv);
+  $("hMvSvg").textContent = "Heater 히터 · MV " + Math.round(H.mv) + "%";
+  /* liquid colour: cold blue to hot orange */
+  var f = clamp((H.x - 25)/60, 0, 1);
+  $("hLiquid").setAttribute("fill", "rgb(" + Math.round(64+168*f) + "," +
+    Math.round(138-34*f) + "," + Math.round(201-169*f) + ")");
+  /* coil brightness follows MV */
+  var mf = H.mv/100;
+  var coil = $("hCoil");
+  coil.setAttribute("stroke", "rgb(" + Math.round(138+117*mf) + "," +
+    Math.round(148-64*mf) + "," + Math.round(158-142*mf) + ")");
+  coil.setAttribute("stroke-width", (5 + 2.5*mf).toFixed(2));
+  $("hCoilGlow").setAttribute("opacity", (0.55*mf).toFixed(3));
+  $("hSteam").setAttribute("opacity", (clamp((H.x-62)/25, 0, 1)*0.75).toFixed(3));
+  /* cold inflow stream */
+  $("hInletFlow").setAttribute("opacity", H.inflow ? "1" : "0");
+  $("hInletFlow").setAttribute("stroke-dashoffset", (-(H.t*46) % 15).toFixed(1));
+  $("hInletHead").setAttribute("opacity", H.inflow ? "1" : "0");
+  $("hInletLabel").setAttribute("opacity", H.inflow ? "1" : "0.45");
+  /* thermometer column and SP tick: 0°C at y=166, 100°C at y=58 */
+  var colY = 166 - 1.08*clamp(H.x, 0, 100);
+  var col = $("hThermoCol");
+  col.setAttribute("y", colY.toFixed(1));
+  col.setAttribute("height", (168 - colY).toFixed(1));
+  var tickY = 166 - 1.08*clamp(H.sp, 0, 100);
+  $("hSpTick").setAttribute("y1", tickY.toFixed(1));
+  $("hSpTick").setAttribute("y2", tickY.toFixed(1));
+  $("hSpTickLab").setAttribute("y", (tickY + 4).toFixed(1));
+  drawBars(hBars, H.terms, 100, 0);
+  drawGraph($("hGraph"), H.hist, H.t, 15, 105, [25,50,75,100], {win:20, mv:true});
+  /* settled means the last 3 seconds barely moved */
+  var lo = 1e9, hi = -1e9, k;
+  for(k=H.hist.length-1;k>=0 && H.hist[k].t > H.t-3;k--){
+    lo = Math.min(lo, H.hist[k].v); hi = Math.max(hi, H.hist[k].v);
+  }
+  var range = hi >= lo ? hi - lo : 0, msg;
+  if(H.inflow && e > 2.5){
+    msg = "차가운 유입! MV가 올라가 버티는 중입니다";
+  } else if(H.inflow && Math.abs(e) <= 2.5){
+    msg = "유입에도 목표를 지킵니다 · MV " + Math.round(H.mv) + "%";
+  } else if(Math.abs(e) <= 1.5 && range < 1.5 && H.t > 3){
+    msg = "목표에 붙었습니다 · 오버슈트 " + Math.max(0,H.peakBeyond).toFixed(1) + "°C";
+  } else if(e > 3 && range < 1.5 && H.t > 8){
+    msg = "목표 아래 " + e.toFixed(0) + "°C 멈춤 · I를 올리세요";
+  } else if(e < -3 && range < 1.5 && H.t > 8){
+    msg = "목표 위 " + (-e).toFixed(0) + "°C 멈춤 · I를 올리세요";
+  } else if(range > 5 && H.t > 9){
+    msg = "목표를 넘나들며 출렁입니다";
+  } else if(H.t < H_THETA + 0.4 && e > 3){
+    msg = "히터를 켰습니다 · 열이 늦게 닿습니다";
+  } else if(e > 0){
+    msg = "데워지는 중입니다 · MV " + Math.round(H.mv) + "%";
+  } else {
+    msg = "목표를 넘어 식는 중입니다";
+  }
+  if(msg !== hVerdictText){ hVerdictText = msg; $("hVerdict").textContent = msg; }
+}
+wireSim("h", H, { P:[4,0,0], PI:[4,0.6,0], PID:[4,0.6,4] }, [1,2,1], heatReset);
+$("hSpSlider").addEventListener("input", function(){
+  H.sp = Number(this.value);
+  $("hSpVal").textContent = H.sp + "°C";
+  H.peakBeyond = 0; H.stepSign = H.sp >= H.x ? 1 : -1;
+});
+$("hDist").addEventListener("click", function(){
+  H.inflow = !H.inflow;
+  this.setAttribute("aria-pressed", String(H.inflow));
+  this.textContent = H.inflow ? "유입 끄기" : "차가운 유입";
+});
+$("hReset").addEventListener("click", heatReset);
+
+/* ================= ④ valve ================= */
 var V = { Kp:1.2, Ki:0, Kd:0, sp:70, x:10, v:0, integ:0, df:0, t:0,
           hist:[], lastHist:-1, terms:[0,0,0], mv:0, distUntil:-1,
           peakBeyond:0, stepSign:1 };
@@ -1085,7 +1360,7 @@ $("vDist").addEventListener("click", function(){ V.distUntil = V.t + 2.5; });
 $("vReset").addEventListener("click", valveReset);
 
 /* ================= ② extreme compare ================= */
-/* Same valve equations as ③, opening 10% -> SP 70%. One term (P/I/D) is
+/* Same valve equations as ④, opening 10% -> SP 70%. One term (P/I/D) is
    picked and shown at low/base/high; the other two stay at the PID preset
    (Kp 1.2, Ki 0.35, Kd 1.4).
    5s of process is played over 9s, then repeats. */
@@ -1124,15 +1399,60 @@ function xTraj(g){
 X_COLS.forEach(function(col){
   col.traj = { low:xTraj(col.gains.low), base:xTraj(col.gains.base), high:xTraj(col.gains.high) };
 });
-/* Rod mode: same equations as ④ with position return (Cascade)
+/* Heat mode: same tank equations and base gains as ③ (Kp 4.0,
+   Ki 0.60, Kd 4.0), 40°C -> SP 80°C. The tank is slow and heat
+   arrives 2.5s late, so this mode runs 9s of process in the same
+   9s playback (valve/rod run 5s slowed down). Extremes checked
+   numerically: P low 0.3 ends near 72°C, still climbing slowly;
+   P high 14 crosses to about 82°C; I low 0.03 stalls near 68°C
+   with the offset left; I high 2.0 overshoots to about 86°C.
+   D is the exception: with Kd 0 the PI swing only crosses 80°C
+   after sagging back near 73°C, around 19s, so the D row alone
+   runs 20s of process in the 9s playback (the note under the
+   cards says so) — D low ends near 81°C, the base settles at
+   80°C, and D high 20 brakes so hard it wanders below 75°C. */
+var XH_COLS = [
+  { dur:9, gains:{ low:[0.3,0.6,4], base:[4,0.6,4], high:[14,0.6,4] },
+    verdict:{ low:"목표에 붙기까지 너무 느립니다.", base:"넘치지 않고 차분히 오릅니다.",
+              high:"빨리 오르지만 목표를 넘칩니다." } },
+  { dur:9, gains:{ low:[4,0.03,4], base:[4,0.6,4], high:[4,2,4] },
+    verdict:{ low:"남은 오차가 오래 갑니다.", base:"남은 오차가 차분히 줄어듭니다.",
+              high:"쌓인 힘이 늦게 풀려 크게 넘칩니다." } },
+  { dur:20, gains:{ low:[4,0.6,0], base:[4,0.6,4], high:[4,0.6,20] },
+    verdict:{ low:"제동이 약해 출렁이며 목표를 넘칩니다.", base:"넘치지 않고 목표에 차분히 붙습니다.",
+              high:"제동이 너무 세서 오르는 게 느려집니다." } }
+];
+function xHeatTraj(g, dur){
+  var dt = 1/240, x = 40, integ = 0, df = 0, dT = 0, sp = 80;
+  var buf = [], head = 0, i, step;
+  for(i=0;i<Math.round(H_THETA*240);i++) buf.push((40 - H_TAMB)/H_K);
+  var temp = [x], mv = [clamp(g[0]*(sp-x), 0, 100)];
+  for(step=1; step<=dur*240; step++){
+    var e = sp - x;
+    df += (dT - df) * (dt/(dt+0.3));
+    var u = clamp(g[0]*e + g[1]*integ - g[2]*df, 0, 100);
+    if(!((u>=100 && e>0) || (u<=0 && e<0))) integ += e*dt;
+    integ = clamp(integ, -600, 600);
+    var ud = buf[head]; buf[head] = u; head = (head+1) % buf.length;
+    dT = (-(x - H_TAMB) + H_K*ud) / H_TAU;
+    x = clamp(x + dT*dt, 0, 120);
+    if(step % 12 === 0){ temp.push(x); mv.push(u); }
+  }
+  return { temp:temp, mv:mv };
+}
+XH_COLS.forEach(function(col){
+  col.traj = { low:xHeatTraj(col.gains.low, col.dur), base:xHeatTraj(col.gains.base, col.dur),
+               high:xHeatTraj(col.gains.high, col.dur) };
+});
+/* Rod mode: same equations as ⑤ with position return (Cascade)
    always on, rod starts leaning 8°, target 0° at the first spot.
    Base gains are Kp 18, Ki 6, Kd 3 — the same 적정 values as the
-   ④ faders/presets — and a small constant load
+   ⑤ faders/presets — and a small constant load
    (0.5 m/s², like the valve's spring load) acts on the wheel, so
    I's job of removing the leftover offset is visible: with I low
    the rod stands but stays displaced from the centre mark, while
    the base returns to it. The extremes are deliberately far past
-   the ④ fader ends (the card note says so) so the shapes split in 5s
+   the ⑤ fader ends (the card note says so) so the shapes split in 5s
    (checked numerically): P low falls to the lean side, P high
    shakes ±7° across the centre, I high swings ±8.5°, D low keeps
    swinging ±8°, D high wanders wide around the centre. */
@@ -1188,7 +1508,15 @@ var X_TERMS = [
   { letter:"D", cls:"cD", mean:"지금값이 빠르게 변하면 제동합니다",
     guide:"P·I는 적정입니다. D만 바꿉니다." }
 ];
-var X = { term:0, t:0, mode:"valve", playing:true };
+var X = { term:0, t:0, mode:"heat", playing:true };
+function xSimDur(){ return X.mode === "heat" ? XH_COLS[X.term].dur : X_SIM; }
+function xUpdateNote(){
+  $("xNote").textContent = X.mode !== "heat"
+    ? "낮음·높음은 과장한 값 · 5초를 9초로 느리게 재생"
+    : XH_COLS[X.term].dur === 9
+    ? "낮음·높음은 과장한 값 · 온도 9초를 그대로 재생"
+    : "낮음·높음은 과장한 값 · 온도 20초를 9초로 빠르게 재생";
+}
 /* ground stripes under each rod card; they scroll with wheel travel */
 document.querySelectorAll(".xstripes").forEach(function(g){
   for(var x=-12;x<=132;x+=12){
@@ -1234,15 +1562,18 @@ function xDrawGraph(canvas, traj, level, simT){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   var pad = 5;
-  var rod = X.mode === "rod";
-  var Xp = function(t){ return pad + t/X_SIM*(w-2*pad); };
-  /* valve: 0..105% opening, target 70. rod: -12..+12 degrees (a fall
-     runs off the top of the chart), target 0. */
+  var rod = X.mode === "rod", heat = X.mode === "heat";
+  var simDur = xSimDur();
+  var Xp = function(t){ return pad + t/simDur*(w-2*pad); };
+  /* heat: 35..92°C, target 80. valve: 0..105% opening, target 70.
+     rod: -12..+12 degrees (a fall runs off the top), target 0. */
   var Yp = rod
     ? function(v){ return pad + (12-clamp(v,-12,12))/24*(h-2*pad); }
+    : heat
+    ? function(v){ return pad + (92-clamp(v,35,92))/57*(h-2*pad); }
     : function(v){ return pad + (105-v)/105*(h-2*pad); };
   ctx.strokeStyle = cols().line; ctx.lineWidth = 1;
-  if(!rod){
+  if(!rod && !heat){
     ctx.beginPath(); ctx.moveTo(pad, Yp(0)); ctx.lineTo(w-pad, Yp(0)); ctx.stroke();
   }
   var n = Math.floor(simT/0.05);
@@ -1258,7 +1589,8 @@ function xDrawGraph(canvas, traj, level, simT){
   ctx.stroke();
   /* orange target dashes over the curve: both stay readable on overlap */
   ctx.strokeStyle = cols().orange; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
-  ctx.beginPath(); ctx.moveTo(pad, Yp(rod ? 0 : 70)); ctx.lineTo(w-pad, Yp(rod ? 0 : 70)); ctx.stroke();
+  var tgt = rod ? 0 : heat ? 80 : 70;
+  ctx.beginPath(); ctx.moveTo(pad, Yp(tgt)); ctx.lineTo(w-pad, Yp(tgt)); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -1289,11 +1621,26 @@ function xSetRod(i, deg, s){
   $("xStripes"+i).setAttribute("transform", "translate("+off.toFixed(1)+" 0)");
 }
 function xRender(){
-  var simT = X.t / X_DUR * X_SIM;
+  var heat = X.mode === "heat";
+  var simT = X.t / X_DUR * xSimDur();
   var rod = X.mode === "rod";
-  var col = (rod ? XR_COLS : X_COLS)[X.term];
+  var col = (heat ? XH_COLS : rod ? XR_COLS : X_COLS)[X.term];
   X_LEVELS.forEach(function(level, i){
-    if(rod){
+    if(heat){
+      var temp = xValAt(col.traj[level].temp, simT);
+      var mv = xValAt(col.traj[level].mv, simT);
+      $("xVal"+i).textContent = Math.round(temp);
+      /* liquid colour and coil brightness follow temperature and MV,
+         the same mapping as the ③ tank */
+      var f = clamp((temp - 25)/60, 0, 1);
+      $("xLiq"+i).setAttribute("fill", "rgb(" + Math.round(64+168*f) + "," +
+        Math.round(138-34*f) + "," + Math.round(201-169*f) + ")");
+      var mf = mv/100, coil = $("xCoil"+i);
+      coil.setAttribute("stroke", "rgb(" + Math.round(138+117*mf) + "," +
+        Math.round(148-64*mf) + "," + Math.round(158-142*mf) + ")");
+      coil.setAttribute("stroke-width", (3.5 + 2.5*mf).toFixed(2));
+      xDrawGraph($("xGraph"+i), col.traj[level].temp, level, simT);
+    } else if(rod){
       var deg = xValAt(col.traj[level].deg, simT);
       $("xVal"+i).textContent = (deg > 0.5 ? "+" : "") + Math.round(deg);
       xSetRod(i, deg, xValAt(col.traj[level].pos, simT));
@@ -1315,12 +1662,17 @@ document.querySelectorAll("#xMode button").forEach(function(btn){
       b.classList.toggle("on", b === btn);
       b.setAttribute("aria-pressed", String(b === btn));
     });
-    var rod = X.mode === "rod";
+    var rod = X.mode === "rod", heat = X.mode === "heat";
     $("t2").classList.toggle("rod", rod);
-    $("xCond").textContent = rod ? "막대 8° 기울임 → 목표 0°" : "개도 10% → 목표 70%";
-    $("xLegend").textContent = rod ? "위치 복귀 켬 · 점선 = 목표 0° · ▼ = 처음 자리" : "주황 점선 = 목표 70%";
+    $("t2").classList.toggle("valve", X.mode === "valve");
+    $("xCond").textContent = heat ? "온도 40°C → 목표 80°C"
+      : rod ? "막대 8° 기울임 → 목표 0°" : "개도 10% → 목표 70%";
+    $("xLegend").textContent = heat ? "주황 점선 = 목표 80°C"
+      : rod ? "위치 복귀 켬 · 점선 = 목표 0° · ▼ = 처음 자리" : "주황 점선 = 목표 70%";
+    xUpdateNote();
     document.querySelectorAll(".xunit").forEach(function(u){
-      u.innerHTML = rod ? "° <small>각도</small>" : "% <small>개도</small>";
+      u.innerHTML = heat ? "°C <small>온도</small>"
+        : rod ? "° <small>각도</small>" : "% <small>개도</small>";
     });
     xRender();
   });
@@ -1338,13 +1690,14 @@ document.querySelectorAll("#xPick button").forEach(function(btn){
     meanL.className = "L " + term.cls;
     $("xMeanText").textContent = term.mean;
     $("xGuide").textContent = term.guide;
+    xUpdateNote();
     xUpdateSet();
     xRender();
   });
 });
 $("xReplay").addEventListener("click", function(){ X.t = 0; X.playing = true; xRender(); });
 
-/* ================= ④ pendulum ================= */
+/* ================= ⑤ pendulum ================= */
 var P = { Kp:18, Ki:6, Kd:3, th:8*Math.PI/180, om:0, omf:0, s:0, vs:0,
           integ:0, t:0, hist:[], lastHist:-1, terms:[0,0,0], mv:0,
           hold:true, fallen:false };   /* position return on by default;
@@ -1475,6 +1828,13 @@ function frame(ts){
   if(dt <= 0) return;
   var n = Math.max(1, Math.ceil(dt*240)), h = dt/n, i;
   if(activeTab === "t3"){
+    for(i=0;i<n;i++) heatStep(h);
+    if(H.t - H.lastHist >= 0.04){
+      H.hist.push({t:H.t, v:H.x, sp:H.sp, mv:H.mv}); H.lastHist = H.t;
+      while(H.hist.length && H.hist[0].t < H.t-20.5) H.hist.shift();
+    }
+    heatRender();
+  } else if(activeTab === "t4"){
     for(i=0;i<n;i++) valveStep(h);
     if(V.t - V.lastHist >= 0.04){
       V.hist.push({t:V.t, v:V.x, sp:V.sp}); V.lastHist = V.t;
@@ -1490,7 +1850,7 @@ function frame(ts){
       }
       xRender();
     }
-  } else if(activeTab === "t4"){
+  } else if(activeTab === "t5"){
     for(i=0;i<n;i++) pendStep(h);
     if(P.t - P.lastHist >= 0.04){
       P.hist.push({t:P.t, v:P.th*180/Math.PI, sp:0}); P.lastHist = P.t;
@@ -1499,9 +1859,9 @@ function frame(ts){
     pendRender();
   }
 }
-valveReset(); pendReset();
+heatReset(); valveReset(); pendReset();
 layoutFeedback();
-valveRender(); xRender(); pendRender();
+heatRender(); valveRender(); xRender(); pendRender();
 requestAnimationFrame(frame);
 </script>
 </body>
