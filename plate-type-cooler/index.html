@@ -44,6 +44,29 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 .flowline{fill:none;stroke-width:5;stroke-dasharray:8 7;stroke-linecap:round;animation:dash .7s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-15}}
 @media(min-width:900px){main{max-width:860px}h1{font-size:28px}.tabs button{font-size:14px;padding:11px 0}.lead{font-size:18px}}
+
+.cups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.cupbox{border:2px solid var(--line);border-radius:14px;padding:6px 4px 8px;text-align:center;background:var(--panel)}
+.cupbox svg{width:100%;height:auto;display:block}
+.cupcap{font-size:13px;font-weight:800;line-height:1.35}
+.cupcap small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+@keyframes heatOut{0%{transform:translate(0,0);opacity:0}18%{opacity:.95}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes heatIn{0%{transform:translate(var(--dx),var(--dy));opacity:0}18%{opacity:.95}82%{opacity:.9}100%{transform:translate(0,0);opacity:0}}
+@keyframes haze{0%{transform:translateY(6px);opacity:0}35%{opacity:.85}100%{transform:translateY(-16px);opacity:0}}
+@keyframes airPulse{0%,100%{opacity:.35}50%{opacity:.75}}
+.hp{animation:heatOut 2.6s linear infinite}
+.cp{animation:heatIn 2.6s linear infinite}
+.haze{animation:haze 2.8s ease-in-out infinite}
+.airglow{animation:airPulse 3.2s ease-in-out infinite}
+
+@keyframes hotFade{0%,18%{fill:#d6452c}72%,100%{fill:#eda08d}}
+@keyframes hotFadeTop{0%,18%{fill:#f0764a}72%,100%{fill:#f6c0ae}}
+@keyframes coldFade{0%,18%{fill:#2e7fb8}72%,100%{fill:#93c2de}}
+@keyframes coldFadeTop{0%,18%{fill:#6db3d8}72%,100%{fill:#bcd9ec}}
+.hotwater{animation:hotFade 7s ease-in-out infinite alternate}
+.hotwatertop{animation:hotFadeTop 7s ease-in-out infinite alternate}
+.coldwater{animation:coldFade 7s ease-in-out infinite alternate}
+.coldwatertop{animation:coldFadeTop 7s ease-in-out infinite alternate}
 </style></head>
 <body><main>
 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><h1>Plate Type Cooler<small>Gasketed Plate Heat Exchanger (GPHE) · 가스켓식 판형 열교환기</small></h1></div>
@@ -58,6 +81,38 @@ details{margin-top:10px;font-size:14px;line-height:1.6}summary{font-weight:800;c
 <p class="lead">얇은 주름판(Chevron Plate)을 사이에 두고 두 유체가 번갈아 흐릅니다.</p>
 <div class="bigchain"><span style="color:var(--red)">뜨거운 유체</span> → 얇은 판 → <span style="color:var(--blue)">차가운 유체</span></div>
 <p class="lead"><span class="hl" style="background:var(--coil);color:#222;padding:0 6px;border-radius:6px">유체는 섞이지 않고, 열만 이동합니다.</span></p>
+<div class="cups">
+<div class="cupbox"><svg viewBox="0 0 160 148" role="img" aria-label="뜨거운 물 컵에서 열이 대기로 나갑니다">
+<defs><radialGradient id="warmAir"><stop offset="0%" stop-color="#ffb35c" stop-opacity=".85"/><stop offset="100%" stop-color="#ffb35c" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="airglow" cx="80" cy="82" rx="76" ry="70" fill="url(#warmAir)"/>
+
+<ellipse cx="80" cy="132" rx="46" ry="7" fill="#c9d4dc"/>
+<path d="M112 78 q26 4 22 22 q-4 17 -26 16" fill="none" stroke="#8fa5b3" stroke-width="7" stroke-linecap="round"/>
+<path d="M42 62 L50 122 Q51 132 62 132 L98 132 Q109 132 110 122 L118 62 Z" fill="#eef3f6" stroke="#5d6a78" stroke-width="2.4"/>
+<path class="hotwater" d="M46 74 L52 120 Q53 127 61 127 L99 127 Q107 127 108 120 L114 74 Z" fill="#d6452c"/>
+<ellipse class="hotwatertop" cx="80" cy="74" rx="34" ry="6" fill="#f0764a"/>
+<ellipse cx="80" cy="62" rx="38" ry="7" fill="#f7fafc" stroke="#5d6a78" stroke-width="2.4"/>
+<ellipse class="hotwatertop" cx="80" cy="62" rx="31" ry="4.6" fill="#f0764a"/>
+<path d="M52 84 q-2 22 2 40" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+<path class="haze" d="M62 52 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#e07856" stroke-width="3" stroke-linecap="round" style="animation-delay:0.0s"/><path class="haze" d="M80 52 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#e07856" stroke-width="3" stroke-linecap="round" style="animation-delay:0.7s"/><path class="haze" d="M98 52 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#e07856" stroke-width="3" stroke-linecap="round" style="animation-delay:1.4s"/><circle class="hp" cx="80" cy="58" r="3.4" fill="#f08a24" style="--dx:0px;--dy:-34px;animation-delay:0.00s"/><circle class="hp" cx="62" cy="60" r="3.4" fill="#f08a24" style="--dx:-20px;--dy:-28px;animation-delay:0.24s"/><circle class="hp" cx="98" cy="60" r="3.4" fill="#f08a24" style="--dx:20px;--dy:-28px;animation-delay:0.48s"/><circle class="hp" cx="48" cy="84" r="3.4" fill="#f08a24" style="--dx:-30px;--dy:-8px;animation-delay:0.72s"/><circle class="hp" cx="112" cy="84" r="3.4" fill="#f08a24" style="--dx:30px;--dy:-8px;animation-delay:0.96s"/><circle class="hp" cx="52" cy="108" r="3.4" fill="#f08a24" style="--dx:-28px;--dy:12px;animation-delay:1.20s"/><circle class="hp" cx="108" cy="108" r="3.4" fill="#f08a24" style="--dx:28px;--dy:12px;animation-delay:1.44s"/><circle class="hp" cx="66" cy="56" r="3.4" fill="#f08a24" style="--dx:-8px;--dy:-36px;animation-delay:1.68s"/><circle class="hp" cx="94" cy="56" r="3.4" fill="#f08a24" style="--dx:8px;--dy:-36px;animation-delay:1.92s"/><circle class="hp" cx="44" cy="96" r="3.4" fill="#f08a24" style="--dx:-32px;--dy:2px;animation-delay:2.16s"/><circle class="hp" cx="116" cy="96" r="3.4" fill="#f08a24" style="--dx:32px;--dy:2px;animation-delay:2.40s"/>
+</svg><div class="cupcap" style="color:var(--red)">뜨거운 물<small>열이 대기로 나가 근처<br>공기가 데워집니다</small></div></div>
+<div class="cupbox"><svg viewBox="0 0 160 148" role="img" aria-label="상온 공기의 열이 차가운 물 컵으로 들어갑니다">
+<defs><radialGradient id="coolAir"><stop offset="0%" stop-color="#7fb8d8" stop-opacity=".8"/><stop offset="100%" stop-color="#7fb8d8" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="airglow" cx="80" cy="82" rx="76" ry="70" fill="url(#coolAir)"/>
+
+<ellipse cx="80" cy="132" rx="46" ry="7" fill="#c9d4dc"/>
+<path d="M112 78 q26 4 22 22 q-4 17 -26 16" fill="none" stroke="#8fa5b3" stroke-width="7" stroke-linecap="round"/>
+<path d="M42 62 L50 122 Q51 132 62 132 L98 132 Q109 132 110 122 L118 62 Z" fill="#eef3f6" stroke="#5d6a78" stroke-width="2.4"/>
+<path class="coldwater" d="M46 74 L52 120 Q53 127 61 127 L99 127 Q107 127 108 120 L114 74 Z" fill="#2e7fb8"/>
+<ellipse class="coldwatertop" cx="80" cy="74" rx="34" ry="6" fill="#6db3d8"/>
+<ellipse cx="80" cy="62" rx="38" ry="7" fill="#f7fafc" stroke="#5d6a78" stroke-width="2.4"/>
+<ellipse class="coldwatertop" cx="80" cy="62" rx="31" ry="4.6" fill="#6db3d8"/>
+<path d="M52 84 q-2 22 2 40" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+<circle cx="58" cy="92" r="2.6" fill="#7fb8d8" opacity=".9"/><circle cx="66" cy="112" r="2.6" fill="#7fb8d8" opacity=".9"/><circle cx="96" cy="100" r="2.6" fill="#7fb8d8" opacity=".9"/><circle cx="104" cy="118" r="2.6" fill="#7fb8d8" opacity=".9"/><circle cx="80" cy="120" r="2.6" fill="#7fb8d8" opacity=".9"/><circle class="cp" cx="80" cy="92" r="3.4" fill="#e8871e" style="--dx:0px;--dy:-52px;animation-delay:0.00s"/><circle class="cp" cx="62" cy="92" r="3.4" fill="#e8871e" style="--dx:-34px;--dy:-44px;animation-delay:0.24s"/><circle class="cp" cx="98" cy="92" r="3.4" fill="#e8871e" style="--dx:34px;--dy:-44px;animation-delay:0.48s"/><circle class="cp" cx="48" cy="96" r="3.4" fill="#e8871e" style="--dx:-44px;--dy:-6px;animation-delay:0.72s"/><circle class="cp" cx="112" cy="96" r="3.4" fill="#e8871e" style="--dx:44px;--dy:-6px;animation-delay:0.96s"/><circle class="cp" cx="54" cy="112" r="3.4" fill="#e8871e" style="--dx:-40px;--dy:22px;animation-delay:1.20s"/><circle class="cp" cx="106" cy="112" r="3.4" fill="#e8871e" style="--dx:40px;--dy:22px;animation-delay:1.44s"/><circle class="cp" cx="70" cy="88" r="3.4" fill="#e8871e" style="--dx:-14px;--dy:-54px;animation-delay:1.68s"/><circle class="cp" cx="90" cy="88" r="3.4" fill="#e8871e" style="--dx:14px;--dy:-54px;animation-delay:1.92s"/><circle class="cp" cx="46" cy="104" r="3.4" fill="#e8871e" style="--dx:-46px;--dy:8px;animation-delay:2.16s"/><circle class="cp" cx="114" cy="104" r="3.4" fill="#e8871e" style="--dx:46px;--dy:8px;animation-delay:2.40s"/>
+</svg><div class="cupcap" style="color:var(--blue)">차가운 물<small>상온 공기의 열이 들어와<br>공기가 식습니다</small></div></div>
+</div>
+<p class="note" style="text-align:center">둘 다 결국 상온에 가까워집니다.</p>
+
 <p><span class="hl"><b>열역학적으로 열은 뜨거운 쪽에서 차가운 쪽으로만 갑니다.</b></span> 거꾸로 가게 하려면 냉장고처럼 일을 해줘야 합니다.</p>
 <p>그리고 열은 세 가지가 클수록 더 잘 건너갑니다.</p>
 <p>① <span class="hl"><b>온도차</b>가 클수록</span><br>
