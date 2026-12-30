@@ -138,6 +138,20 @@
   .gen-btn.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent) inset}
   .gen-btn.done .bar i{background:var(--ok)}
   .gen-btn .check{color:var(--ok);font-weight:800}
+  .gen-btn .prog.indiv{color:var(--accent);font-weight:700}
+
+  .gen-kw-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:38px}
+  .gen-kw-row label{font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .gen-kw-row label .unit{font-weight:500}
+  .gen-kw-row input{
+    flex:1;min-width:0;max-width:170px;min-height:38px;padding:4px 10px;
+    font-size:16px;font-weight:700;text-align:center;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--input-bg);outline:none;
+  }
+  .gen-kw-row input::placeholder{font-size:13px;font-weight:500;color:var(--muted)}
+  .gen-kw-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .gen-kw-row input.indiv{border-color:var(--accent);background:var(--accent-soft)}
+  .gen-kw-kva{font-size:13.5px;font-weight:700;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
 
   .step-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
   .step-tab{
@@ -384,11 +398,11 @@
     </div>
     <div class="grid3" style="margin-bottom:8px">
       <div class="field">
-        <label for="inKw">정격 <span class="unit">kW</span></label>
+        <label for="inKw">공통 정격 <span class="unit">kW</span></label>
         <input id="inKw" type="text" inputmode="decimal" placeholder="980" autocomplete="off" />
       </div>
       <div class="field">
-        <label for="inKva">정격 <span class="unit">kVA</span></label>
+        <label for="inKva">공통 정격 <span class="unit">kVA</span></label>
         <input id="inKva" type="text" inputmode="decimal" placeholder="1225" autocomplete="off" />
       </div>
       <div class="field">
@@ -442,6 +456,11 @@
     <h2><span class="no">2</span><span id="inputTitle">측정값 입력</span><button type="button" class="btn-gen-jpg" id="btnGenJpg">개별 JPG</button></h2>
     <p class="hint">발전기 선택 · B/M/S 입력 · Regulation 자동</p>
     <div class="gen-grid" id="genGrid"></div>
+    <div class="gen-kw-row">
+      <label for="inGenKw" id="genKwLabel">개별 정격 <span class="unit">kW</span></label>
+      <input id="inGenKw" type="text" inputmode="decimal" autocomplete="off" />
+      <span class="gen-kw-kva" id="genKwKva"></span>
+    </div>
     <div class="step-tabs" id="stepTabs"></div>
     <p class="step-title" id="stepTitle"></p>
     <div id="stepInputs"></div>
@@ -536,7 +555,9 @@ function todayISO(){
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
 }
 function emptyStep(){ return {v:["","",""], f:["","",""], rec:""}; }
-function emptyGen(){ return {steps:[emptyStep(),emptyStep(),emptyStep(),emptyStep()]}; }
+/* kw is this generator's individual rated kW; "" means it uses the
+   common rated kW from the basic info. */
+function emptyGen(){ return {kw:"", steps:[emptyStep(),emptyStep(),emptyStep(),emptyStep()]}; }
 function defaultState(){
   var gens=[]; for(var i=0;i<6;i++) gens.push(emptyGen());
   return {
@@ -558,6 +579,8 @@ function normalizeState(parsed){
   var srcGens = Array.isArray(parsed.gens) ? parsed.gens : [];
   base.gens = base.gens.slice(0,6).map(function(eg, gi){
     var g = srcGens[gi];
+    /* older saved states have no per-generator kw: default "" (common) */
+    if(g && g.kw!=null) eg.kw = String(g.kw);
     if(g && Array.isArray(g.steps)){
       for(var si=0;si<4;si++){
         var st=g.steps[si]; if(!st) continue;
@@ -607,8 +630,37 @@ function trimNum(n, dec){
 function genName(i){ return "No."+(i+1)+" D/G"; }
 function genLetter(i){ return String.fromCharCode(65+i); }
 
-function stepKwLabel(si){
-  var kw = num(state.kw);
+/* A generator with its own rated kW typed in uses that; every other
+   generator follows the common rated kW. Changing the common value
+   therefore never overwrites an individual rating. */
+function hasGenKw(gi){
+  var g=state.gens[gi];
+  return !!g && String(g.kw==null?"":g.kw).trim()!=="" && !isNaN(num(g.kw));
+}
+function genKwValue(gi){
+  return hasGenKw(gi) ? num(state.gens[gi].kw) : num(state.kw);
+}
+function genKvaValue(gi){
+  var kw=genKwValue(gi), pf=num(state.pf);
+  if(isNaN(kw)||isNaN(pf)||pf===0) return NaN;
+  return kw/pf;
+}
+/* "600 kW / 750 kVA" for a generator with an individual rating
+   (kVA from the common P.F.), or null when it uses the common one. */
+function genRatingText(gi){
+  if(!hasGenKw(gi)) return null;
+  var text=trimNum(num(state.gens[gi].kw),2)+" kW";
+  var kva=genKvaValue(gi);
+  if(!isNaN(kva)) text+=" / "+trimNum(kva,1)+" kVA";
+  return text;
+}
+function genHeading(gi){
+  var rating=genRatingText(gi);
+  return genLetter(gi)+") "+genName(gi)
+    +(rating ? " — Governor Test ("+rating+")" : "");
+}
+function stepKwLabel(si, gi){
+  var kw = genKwValue(typeof gi==="number" ? gi : state.selectedGen);
   if(isNaN(kw)) return "";
   var d = STEP_DEFS[si];
   return Math.round(kw*d.from)+"→"+Math.round(kw*d.to)+" kW";
@@ -906,6 +958,8 @@ function restoreEntry(entry){
   if(loc.type==="measure"){
     state.selectedGen=Math.min(loc.gen,state.count-1);
     state.selectedStep=loc.step;
+  }else if(loc.type==="genkw"){
+    state.selectedGen=Math.min(loc.gen,state.count-1);
   }
   fillBasic();
   renderAll();
@@ -916,6 +970,9 @@ function restoreEntry(entry){
     $("inputCard").scrollIntoView({behavior:"smooth",block:"start"});
     var sel='input[data-kind="'+loc.kind+'"]'+(loc.kind==="rec"?"":'[data-idx="'+loc.idx+'"]');
     flashEl($("stepInputs").querySelector(sel));
+  }else if(loc.type==="genkw"){
+    $("inputCard").scrollIntoView({behavior:"smooth",block:"start"});
+    flashEl($("inGenKw"));
   }else if(loc.type==="basic"){
     if(["inShip","inTestedBy","inWitness","inRemarks"].indexOf(loc.id)>=0){
       $("otherDetails").open=true;
@@ -984,7 +1041,7 @@ function recalcPfFromKwKva(){
   }
 }
 var BASIC_LABELS={
-  kw:"정격 kW", kva:"정격 kVA", pf:"역률 P.F.", ratedV:"정격 전압", ratedHz:"정격 주파수",
+  kw:"공통 정격 kW", kva:"공통 정격 kVA", pf:"역률 P.F.", ratedV:"정격 전압", ratedHz:"정격 주파수",
   date:"Test Date", ship:"Ship Name", hull:"Hull No.", testedBy:"Tested by",
   witness:"Witness", remarks:"Remarks"
 };
@@ -999,6 +1056,7 @@ basicMap.forEach(function(pair){
     if(key==="kw"||key==="pf") recalcKvaFromKwPf();
     if(key==="kva") recalcPfFromKwKva();
     save();
+    renderGenKwMeta();
     renderStepTabs(); renderStepTitle(); updateRegs(); renderPreview();
   });
 });
@@ -1023,10 +1081,18 @@ function renderGenGrid(){
   var html="";
   for(var i=0;i<state.count;i++){
     var c=filledCount(i), done=c===FIELDS_PER_GEN;
+    var indiv=hasGenKw(i);
+    var kwText=indiv ? trimNum(num(state.gens[i].kw),2) : "";
+    /* at 5-6 generators the button is too narrow for rating + count,
+       so the rating alone stands there (the bar still shows progress) */
+    var prog=indiv
+      ? (state.count>=5 ? kwText+"kW" : kwText+" kW · "+c+"/"+FIELDS_PER_GEN)
+      : c+"/"+FIELDS_PER_GEN;
     html+='<button type="button" class="gen-btn'+(i===state.selectedGen?" selected":"")+(done?" done":"")+'" data-gen="'+i+'"'
-      +' aria-label="'+genName(i)+" 선택, "+c+"/"+FIELDS_PER_GEN+'칸 입력됨'+(done?", 완료":"")+'">'
+      +' aria-label="'+genName(i)+" 선택, "+c+"/"+FIELDS_PER_GEN+'칸 입력됨'
+      +(indiv?", 개별 정격 "+kwText+" kW":"")+(done?", 완료":"")+'">'
       +'<span class="name">No.'+(i+1)+(done?'<span class="check">✓</span>':"")+'</span>'
-      +'<span class="prog">'+c+"/"+FIELDS_PER_GEN+"</span>"
+      +'<span class="prog'+(indiv?" indiv":"")+'">'+esc(prog)+"</span>"
       +'<span class="bar"><i style="width:'+Math.round(c/FIELDS_PER_GEN*100)+'%"></i></span></button>';
   }
   var grid=$("genGrid");
@@ -1042,6 +1108,43 @@ function renderGenGrid(){
     });
   });
 }
+
+/* ---------- individual rated kW for the selected generator ----------
+   Empty = the common rated kW applies (shown as the placeholder);
+   typing a value rates only this generator, clearing it returns to
+   the common rating. Its kVA is derived from the common P.F. */
+function renderGenKwMeta(){
+  var gi=state.selectedGen;
+  $("genKwLabel").innerHTML=genName(gi)+' 개별 정격 <span class="unit">kW</span>';
+  var common=num(state.kw);
+  $("inGenKw").placeholder=isNaN(common)
+    ? "비우면 공통 정격 사용"
+    : "공통 "+trimNum(common,2)+" 사용 중";
+  $("inGenKw").className=hasGenKw(gi) ? "indiv" : "";
+  var kva=hasGenKw(gi) ? genKvaValue(gi) : NaN;
+  $("genKwKva").textContent=isNaN(kva) ? "" : "= "+trimNum(kva,1)+" kVA";
+}
+function renderGenKw(){
+  $("inGenKw").value=state.gens[state.selectedGen].kw||"";
+  renderGenKwMeta();
+}
+(function initGenKw(){
+  var inp=$("inGenKw");
+  inp.addEventListener("focus", function(){
+    beginEdit(genName(state.selectedGen)+" 개별 정격 kW",
+      {type:"genkw", gen:state.selectedGen});
+  });
+  inp.addEventListener("blur", function(){ commitPending(); });
+  inp.addEventListener("input", function(){
+    state.gens[state.selectedGen].kw=inp.value;
+    save();
+    renderGenKwMeta(); renderGenGrid();
+    renderStepTabs(); renderStepTitle(); renderPreview();
+  });
+  inp.addEventListener("keydown", function(ev){
+    if(ev.key==="Enter"){ ev.preventDefault(); focusFirstInput(); }
+  });
+})();
 
 /* ---------- step tabs + inputs ---------- */
 function renderStepTabs(){
@@ -1186,10 +1289,12 @@ $("btnPrev").addEventListener("click", function(){ goPrev(); });
 /* ---------- preview (form as-is) ---------- */
 function previewTableHtml(gi){
   var g=state.gens[gi];
-  var html='<table class="form"><tr><td class="title" colspan="13">Governor Test</td></tr>';
+  var rating=genRatingText(gi);
+  var html='<table class="form"><tr><td class="title" colspan="13">Governor Test'
+    +(rating ? " ("+esc(rating)+")" : "")+'</td></tr>';
   html+='<tr><td class="loadlabel" rowspan="2">Load</td>';
   for(var si=0;si<4;si++){
-    var kw=stepKwLabel(si);
+    var kw=stepKwLabel(si, gi);
     html+='<td colspan="3"><b>'+esc(kw||STEP_DEFS[si].pct)+'</b></td>';
   }
   html+='</tr><tr>';
@@ -1219,7 +1324,7 @@ function renderPreview(){
   $("previewWrap").innerHTML = previewTableHtml(state.selectedGen);
 }
 function renderAll(){
-  renderGenGrid(); renderStepTabs(); renderStepTitle(); renderStepInputs(); updateNav(); renderPreview();
+  renderGenGrid(); renderGenKw(); renderStepTabs(); renderStepTitle(); renderStepInputs(); updateNav(); renderPreview();
 }
 
 /* ---------- confirm modal (new report / history load / delete) ---------- */
@@ -1850,14 +1955,14 @@ function exportJpg(onlyGen, auto){
     var gi=genList[gidx];
     var g=state.gens[gi];
     ctx.save(); ctx.font="700 36px "+FONT; ctx.fillStyle="#111111"; ctx.textBaseline="middle";
-    ctx.fillText(genLetter(gi)+") "+genName(gi), M, y+24);
+    ctx.fillText(genHeading(gi), M, y+24);
     ctx.restore();
     y+=48;
     cell(M,y,CW,58,"Governor Test",{bold:true,size:34,fill:"#eef2f5"});
     y+=58;
     cell(M,y,labelW,58+48,"Load",{bold:true,size:32,fill:"#eef2f5"});
     for(var si=0;si<4;si++){
-      cell(M+labelW+si*groupW,y,groupW,58,stepKwLabel(si)||STEP_DEFS[si].pct,{bold:true,size:31});
+      cell(M+labelW+si*groupW,y,groupW,58,stepKwLabel(si,gi)||STEP_DEFS[si].pct,{bold:true,size:31});
     }
     y+=58;
     for(var a=0;a<4;a++) for(var b=0;b<3;b++){
@@ -2010,7 +2115,8 @@ function buildSheetXml(){
   for(var gi=0;gi<state.count;gi++){
     var g=state.gens[gi];
     rowHeights[r]=24;
-    put(r,1,genLetter(gi)+") "+genName(gi),S.boldLeft);
+    put(r,1,genHeading(gi),S.boldLeft);
+    merge(r,1,r,13);
     r++;
     rowHeights[r]=28;
     put(r,1,"Governor Test",S.title); merge(r,1,r,13);
@@ -2020,7 +2126,7 @@ function buildSheetXml(){
     put(r,1,"Load",S.label); merge(r,1,r+1,1);
     for(var si=0;si<4;si++){
       var c0=2+si*3;
-      put(r,c0,stepKwLabel(si)||STEP_DEFS[si].pct,S.head);
+      put(r,c0,stepKwLabel(si,gi)||STEP_DEFS[si].pct,S.head);
       merge(r,c0,r,c0+2);
       put(r,c0+1,"",S.head); put(r,c0+2,"",S.head);
     }
