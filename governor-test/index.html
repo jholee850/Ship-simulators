@@ -12,6 +12,7 @@
     --bg:#e9eff4; --surface:#ffffff; --surface2:#f2f6f9; --ink:#14232f; --muted:#5b6d7a;
     --line:#c9d6df; --accent:#0f5e8c; --accent-ink:#ffffff; --accent-soft:#dceef7;
     --ok:#137a3f; --ok-soft:#e0f2e6; --danger:#c0272d; --danger-soft:#fdecec;
+    --warn:#8a5a00; --warn-soft:#fff3d6;
     --input-bg:#ffffff; --shadow:0 1px 3px rgba(20,45,65,.10);
   }
   @media (prefers-color-scheme: dark){
@@ -19,6 +20,7 @@
       --bg:#0c141b; --surface:#15212c; --surface2:#1b2a37; --ink:#e8f0f6; --muted:#9db2c1;
       --line:#2e4354; --accent:#2f8fc4; --accent-ink:#ffffff; --accent-soft:#17384d;
       --ok:#4cc47c; --ok-soft:#14301f; --danger:#ff7a7e; --danger-soft:#3a1a1c;
+      --warn:#ffcf7a; --warn-soft:#3a2c10;
       --input-bg:#0f1b25; --shadow:none;
     }
   }
@@ -41,6 +43,29 @@
   #inputTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .save-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
   .save-dot.pending{background:#d99a16}
+  .save-dot.error{background:var(--danger)}
+  .save-state.warn{color:var(--danger);font-weight:700;white-space:normal;line-height:1.3}
+  .kakao-banner{
+    background:var(--warn-soft);border:1.5px solid var(--warn);border-radius:12px;
+    padding:10px 12px;margin-bottom:8px;
+  }
+  .kakao-banner p{margin:0;font-size:14.5px;line-height:1.5;font-weight:600}
+  .kakao-url{
+    margin-top:7px !important;font-size:12.5px !important;font-weight:500 !important;
+    word-break:break-all;user-select:all;-webkit-user-select:all;
+  }
+  .kakao-actions{display:flex;gap:8px;margin-top:9px}
+  .kakao-actions button{
+    min-height:38px;padding:5px 14px;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap;
+  }
+  .kakao-copy{background:var(--accent);border:1.5px solid var(--accent);color:var(--accent-ink)}
+  .kakao-close{background:transparent;border:1.5px solid var(--warn);color:var(--ink)}
+  .backup-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+  .backup-btn{
+    min-height:38px;padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--surface2);font-size:13.5px;font-weight:700;white-space:nowrap;
+  }
+  .backup-btn:active{background:var(--accent-soft)}
   .btn-new{
     min-height:32px;padding:4px 11px;border:1px solid var(--line);border-radius:9px;
     background:var(--surface);font-size:13.5px;font-weight:600;white-space:nowrap;flex:none;
@@ -237,6 +262,7 @@
     padding:10px 18px;border-radius:10px;background:#1d7a46;color:#fff;
     font-size:22px;font-weight:800;letter-spacing:.04em;
   }
+  .save-file-badge.json{background:#0f5e8c}
   .save-file-info p{margin:0;font-size:15px;line-height:1.55;color:#43586a;word-break:break-all}
   .save-hint{
     flex:none;margin:9px 2px 0;font-size:14px;line-height:1.45;color:var(--ink);
@@ -282,8 +308,16 @@
 </head>
 <body>
 <main>
+  <div class="kakao-banner" id="kakaoBanner" role="note" hidden>
+    <p>카카오톡 안에서는 입력값이 저장되지 않을 수 있습니다. 우측 상단 ⋯ → 다른 브라우저로 열기(Safari/Chrome)에서 여세요.</p>
+    <p class="kakao-url" id="kakaoUrl" hidden></p>
+    <div class="kakao-actions">
+      <button type="button" class="kakao-copy" id="btnKakaoCopy">링크 복사</button>
+      <button type="button" class="kakao-close" id="btnKakaoClose">닫기</button>
+    </div>
+  </div>
   <div class="toolbar">
-    <div class="save-state"><span class="save-dot" id="saveDot"></span><span id="saveText">입력하면 자동 저장됩니다</span></div>
+    <div class="save-state" id="saveState"><span class="save-dot" id="saveDot"></span><span id="saveText">입력하면 자동 저장됩니다</span></div>
     <button type="button" class="btn-new" id="btnNew">새 레포트</button>
   </div>
 
@@ -353,6 +387,11 @@
         <textarea id="inRemarks" placeholder="비고가 있으면 적어 주세요"></textarea>
       </div>
     </details>
+    <div class="backup-row">
+      <button type="button" class="backup-btn" id="btnBackupSave">백업 저장</button>
+      <button type="button" class="backup-btn" id="btnBackupLoad">백업 불러오기</button>
+      <input type="file" id="backupFile" accept=".json,application/json" hidden />
+    </div>
   </section>
 
   <section class="card" id="inputCard" aria-label="발전기 선택과 측정값 입력">
@@ -405,7 +444,7 @@
     <div class="save-preview" id="savePreview">
       <img id="saveImage" alt="생성된 Governor Test JPG 미리보기" />
       <div class="save-file-info" id="saveFileInfo" hidden>
-        <span class="save-file-badge">XLSX</span>
+        <span class="save-file-badge" id="saveFileBadge">XLSX</span>
         <p id="saveFileName"></p>
       </div>
     </div>
@@ -453,36 +492,44 @@ function defaultState(){
 }
 var state = defaultState();
 var restored = false;
+/* One normalizer for every restore path (localStorage, IndexedDB,
+   backup file) so a state from any of them is repaired the same way. */
+function normalizeState(parsed){
+  if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) return null;
+  var base = defaultState();
+  ["kw","kva","pf","ratedV","ratedHz","date","ship","hull","testedBy","witness","remarks"]
+    .forEach(function(k){ if(parsed[k]!=null) base[k]=String(parsed[k]); });
+  if(!Array.isArray(base.gens)) base.gens = defaultState().gens;
+  var srcGens = Array.isArray(parsed.gens) ? parsed.gens : [];
+  base.gens = base.gens.slice(0,6).map(function(eg, gi){
+    var g = srcGens[gi];
+    if(g && Array.isArray(g.steps)){
+      for(var si=0;si<4;si++){
+        var st=g.steps[si]; if(!st) continue;
+        if(Array.isArray(st.v)) for(var a=0;a<3;a++) eg.steps[si].v[a]=String(st.v[a]==null?"":st.v[a]);
+        if(Array.isArray(st.f)) for(var b=0;b<3;b++) eg.steps[si].f[b]=String(st.f[b]==null?"":st.f[b]);
+        eg.steps[si].rec = String(st.rec==null?"":st.rec);
+      }
+    }
+    return eg;
+  });
+  base.count = Math.min(6, Math.max(1, parseInt(parsed.count,10)||3));
+  base.selectedGen = Math.min(base.count-1, Math.max(0, parseInt(parsed.selectedGen,10)||0));
+  base.selectedStep = Math.min(3, Math.max(0, parseInt(parsed.selectedStep,10)||0));
+  base.savedAt = typeof parsed.savedAt==="string" ? parsed.savedAt : null;
+  return base;
+}
+function savedAtMs(st){
+  var t = st && st.savedAt ? Date.parse(st.savedAt) : NaN;
+  return isFinite(t) ? t : 0;
+}
 try{
   var raw = localStorage.getItem(LS_KEY);
   if(raw){
-    var parsed = JSON.parse(raw);
-    if(parsed && typeof parsed==="object"){
-      var base = defaultState();
-      for(var key in base){ if(parsed[key]!==undefined) base[key]=parsed[key]; }
-      /* repair gens shape */
-      if(!Array.isArray(base.gens)) base.gens = defaultState().gens;
-      while(base.gens.length<6) base.gens.push(emptyGen());
-      base.gens = base.gens.slice(0,6).map(function(g){
-        var eg = emptyGen();
-        if(g && Array.isArray(g.steps)){
-          for(var s=0;s<4;s++){
-            var st=g.steps[s]; if(!st) continue;
-            if(Array.isArray(st.v)) for(var a=0;a<3;a++) eg.steps[s].v[a]=String(st.v[a]==null?"":st.v[a]);
-            if(Array.isArray(st.f)) for(var b=0;b<3;b++) eg.steps[s].f[b]=String(st.f[b]==null?"":st.f[b]);
-            eg.steps[s].rec = String(st.rec==null?"":st.rec);
-          }
-        }
-        return eg;
-      });
-      base.count = Math.min(6, Math.max(1, parseInt(base.count,10)||3));
-      base.selectedGen = Math.min(base.count-1, Math.max(0, parseInt(base.selectedGen,10)||0));
-      base.selectedStep = Math.min(3, Math.max(0, parseInt(base.selectedStep,10)||0));
-      state = base;
-      restored = !!state.savedAt;
-    }
+    var fromLs = normalizeState(JSON.parse(raw));
+    if(fromLs){ state = fromLs; restored = !!state.savedAt; }
   }
-}catch(e){ /* storage unavailable: run in-memory */ }
+}catch(e){ /* localStorage blocked/unreadable: IndexedDB check below may still restore */ }
 
 function $(id){ return document.getElementById(id); }
 function esc(s){
@@ -553,22 +600,143 @@ function stepStatus(gi, si){
   return {filled:filled, total:7, bad:bad, done:filled===7};
 }
 
-/* ---------- save ---------- */
+/* ---------- save: localStorage + IndexedDB ----------
+   Every edit is written to BOTH stores and startup restores whichever
+   copy has the newer savedAt, healing the other one. That covers one
+   store being cleared/evicted (in-app browsers such as KakaoTalk's
+   wipe web storage between sessions, and each browser/app keeps its
+   own separate storage). If BOTH writes fail the header warns
+   instead of pretending to save, and the backup file below is the
+   way to carry the data to another browser or device. */
 var saveTimer=null;
+var storageHealth={ls:null, idb:null}; /* null=unknown, true/false=last result */
+var initialFingerprint=null;
+function setSaveUi(mode, text){
+  $("saveState").className = "save-state"+(mode==="error" ? " warn" : "");
+  $("saveDot").className = "save-dot"+(mode==="pending" ? " pending" : (mode==="error" ? " error" : ""));
+  if(text) $("saveText").textContent = text;
+}
+function showSavedAt(iso){
+  var d=new Date(iso);
+  function p(n){ return (n<10?"0":"")+n; }
+  setSaveUi("ok", "자동 저장됨 "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()));
+}
+function showSaveWarning(){
+  setSaveUi("error", "자동 저장 불가 · 백업 파일을 저장하세요");
+}
+function checkStorageWarning(){
+  if(storageHealth.ls===false && storageHealth.idb===false) showSaveWarning();
+}
+function tryLsSet(snapshot){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(snapshot)); return true; }
+  catch(e){ return false; }
+}
+function probeLocalStorage(){
+  try{
+    localStorage.setItem(LS_KEY+"-probe", "1");
+    localStorage.removeItem(LS_KEY+"-probe");
+    return true;
+  }catch(e){ return false; }
+}
+/* IndexedDB, opened once; calls queue until the open settles. */
+var idbDb=null, idbState="idle", idbQueue=[];
+function withIdb(cb){
+  if(idbState==="ready"){ cb(idbDb); return; }
+  if(idbState==="failed"){ cb(null); return; }
+  idbQueue.push(cb);
+  if(idbState==="opening") return;
+  idbState="opening";
+  function settle(db){
+    if(idbState==="ready" || idbState==="failed") return;
+    idbDb=db; idbState=db ? "ready" : "failed";
+    storageHealth.idb = !!db;
+    var q=idbQueue; idbQueue=[];
+    q.forEach(function(fn){ fn(db); });
+  }
+  try{
+    if(!window.indexedDB){ settle(null); return; }
+    var req=indexedDB.open("governor-test-report-db", 1);
+    req.onupgradeneeded=function(){
+      if(!req.result.objectStoreNames.contains("state")) req.result.createObjectStore("state");
+    };
+    req.onsuccess=function(){ settle(req.result); };
+    req.onerror=function(){ settle(null); };
+    req.onblocked=function(){ settle(null); };
+    setTimeout(function(){ settle(null); }, 3000);
+  }catch(e){ settle(null); }
+}
+function idbGet(cb){
+  withIdb(function(db){
+    if(!db){ cb(null,false); return; }
+    var done=false;
+    function finish(v,ok){ if(!done){ done=true; cb(v,ok); } }
+    try{
+      var req=db.transaction("state","readonly").objectStore("state").get(LS_KEY);
+      req.onsuccess=function(){ finish(req.result||null, true); };
+      req.onerror=function(){ finish(null,false); };
+    }catch(e){ finish(null,false); }
+    setTimeout(function(){ finish(null,false); }, 3000);
+  });
+}
+function idbPut(snapshot, cb){
+  withIdb(function(db){
+    if(!db){ if(cb) cb(false); return; }
+    var done=false;
+    function finish(ok){ if(!done){ done=true; if(cb) cb(ok); } }
+    try{
+      var tx=db.transaction("state","readwrite");
+      tx.objectStore("state").put(snapshot, LS_KEY);
+      tx.oncomplete=function(){ finish(true); };
+      tx.onerror=function(){ finish(false); };
+      tx.onabort=function(){ finish(false); };
+    }catch(e){ finish(false); }
+    setTimeout(function(){ finish(false); }, 3000);
+  });
+}
+/* Ask the browser not to evict this origin's storage under pressure.
+   Retried (throttled) on later saves: early calls before the user has
+   engaged are often refused. */
+var persistGranted=false, lastPersistTry=0;
+function requestPersist(){
+  var now=Date.now();
+  if(persistGranted || now-lastPersistTry<30000) return;
+  lastPersistTry=now;
+  try{
+    if(navigator.storage && navigator.storage.persist){
+      navigator.storage.persist().then(function(g){ persistGranted=!!g; }, function(){});
+    }
+  }catch(e){}
+}
 function save(immediate){
   state.savedAt = new Date().toISOString();
-  $("saveDot").className = "save-dot pending";
+  setSaveUi("pending");
+  requestPersist();
   clearTimeout(saveTimer);
   function write(){
-    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
-    var d=new Date();
-    function p(n){ return (n<10?"0":"")+n; }
-    $("saveText").textContent = "자동 저장됨 "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
-    $("saveDot").className = "save-dot";
+    saveTimer=null;
+    var snapshot=cloneState(state);
+    var lsOk=tryLsSet(snapshot);
+    storageHealth.ls=lsOk;
+    if(lsOk) showSavedAt(snapshot.savedAt);
+    idbPut(snapshot, function(idbOk){
+      storageHealth.idb=idbOk;
+      if(lsOk || idbOk) showSavedAt(snapshot.savedAt);
+      else showSaveWarning();
+    });
   }
   if(immediate) write();
   else saveTimer = setTimeout(write, 250);
 }
+/* Closing/backgrounding right after typing must not lose the pending
+   debounced write. Only flush when a write is actually pending, so
+   merely opening and closing never overwrites a stored copy. */
+function flushSave(){
+  if(saveTimer){ clearTimeout(saveTimer); save(true); }
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="hidden") flushSave();
+});
+window.addEventListener("pagehide", flushSave);
 
 /* ---------- undo / redo ----------
    One field edit = one step: a snapshot is taken when a field gains
@@ -1019,6 +1187,70 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){ t.className="toast"; }, 2600);
 }
+/* ---------- backup file (carry data across browsers/devices) ----------
+   Auto-save storage is per browser/app: KakaoTalk's in-app browser,
+   Safari, Chrome and the Muse app each keep separate copies, and an
+   in-app browser may wipe its copy when closed. The backup JSON is
+   the portable copy: save it, move it (messenger/files), and load it
+   wherever the work continues. */
+function backupFilename(){
+  var d=new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return "Governor_Test_Backup_"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())
+    +"_"+p(d.getHours())+p(d.getMinutes())+".json";
+}
+$("btnBackupSave").addEventListener("click", function(){
+  commitPending();
+  save(true);
+  var payload={
+    app:"governor-test-report", version:1,
+    exportedAt:state.savedAt, state:cloneState(state)
+  };
+  enqueueSave({
+    kind:"backup",
+    blob:new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),
+    filename:backupFilename(),
+    label:"백업 저장"
+  });
+});
+$("btnBackupLoad").addEventListener("click", function(){ $("backupFile").click(); });
+$("backupFile").addEventListener("change", function(ev){
+  var file=ev.target.files && ev.target.files[0];
+  ev.target.value="";
+  if(!file) return;
+  function fail(){ toast("백업 파일이 아닙니다 — 기존 입력은 그대로입니다"); }
+  function handle(text){
+    var parsed;
+    try{ parsed=JSON.parse(text); }catch(e){ fail(); return; }
+    var candidate=parsed;
+    if(parsed && typeof parsed==="object" && parsed.state){
+      if(parsed.app && parsed.app!=="governor-test-report"){ fail(); return; }
+      candidate=parsed.state;
+    }
+    var valid = candidate && typeof candidate==="object" && !Array.isArray(candidate)
+      && Array.isArray(candidate.gens) && candidate.gens.length>=1
+      && candidate.gens[0] && Array.isArray(candidate.gens[0].steps)
+      && candidate.gens[0].steps.length===4
+      && candidate.count!==undefined;
+    var normalized = valid ? normalizeState(candidate) : null;
+    if(!normalized){ fail(); return; }
+    commitPending();
+    pushHistory("백업 불러오기", {type:"top"});
+    state=normalized;
+    fillBasic(); renderAll(); syncKnownComplete();
+    save(true);
+    window.scrollTo({top:0,behavior:"smooth"});
+    toast("백업을 불러왔습니다");
+  }
+  if(file.text){
+    file.text().then(handle, fail);
+  }else{
+    var reader=new FileReader();
+    reader.onload=function(){ handle(String(reader.result||"")); };
+    reader.onerror=fail;
+    reader.readAsText(file);
+  }
+});
 /* Export filenames stay ASCII letters/digits/underscores with a single
    dot before the extension (Governor_Test_No1_20261230.jpg): some
    receiving apps (e.g. KakaoTalk) reject a shared file as an
@@ -1073,6 +1305,7 @@ function cancelPendingAllTimer(){
   }
 }
 var JPG_MIME="image/jpeg";
+var JSON_MIME="application/json";
 var XLSX_MIME="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 function makeShareFile(blob, filename, mime){
   try{
@@ -1093,7 +1326,7 @@ function canShareSaveFile(item){
 }
 function enqueueSave(item, expectedTotal){
   item.filename=sanitizeFilename(item.filename);
-  item.mime=item.kind==="jpg" ? JPG_MIME : XLSX_MIME;
+  item.mime=item.kind==="jpg" ? JPG_MIME : (item.kind==="backup" ? JSON_MIME : XLSX_MIME);
   if(item.blob.type!==item.mime){
     item.blob=new Blob([item.blob],{type:item.mime});
   }
@@ -1140,6 +1373,9 @@ function showNextSave(){
     img.removeAttribute("src");
     img.hidden=true;
     $("saveFileName").textContent=currentSave.filename;
+    var badge=$("saveFileBadge");
+    badge.textContent=currentSave.kind==="backup" ? "JSON" : "XLSX";
+    badge.className="save-file-badge"+(currentSave.kind==="backup" ? " json" : "");
     $("saveFileInfo").hidden=false;
   }
   $("savePreview").scrollTop=0;
@@ -1688,16 +1924,85 @@ function exportExcel(){
 }
 $("btnXls").addEventListener("click", exportExcel);
 
+/* ---------- KakaoTalk in-app browser banner ----------
+   Links are shared through KakaoTalk, and its in-app browser may wipe
+   web storage when closed, so input there can vanish. Only that
+   browser (KAKAOTALK in the UA) gets the banner; the copy button
+   hands over this page's own address so it can be pasted into
+   Safari/Chrome, where auto-save persists. Dismissal lasts for the
+   session only. */
+(function initKakaoBanner(){
+  if(!/KAKAOTALK/i.test(navigator.userAgent||"")) return;
+  var KEY="governor-test-kakao-banner-dismissed";
+  try{ if(sessionStorage.getItem(KEY)) return; }catch(e){}
+  $("kakaoBanner").hidden=false;
+  $("btnKakaoClose").addEventListener("click", function(){
+    $("kakaoBanner").hidden=true;
+    try{ sessionStorage.setItem(KEY,"1"); }catch(e){}
+  });
+  $("btnKakaoCopy").addEventListener("click", function(){
+    var url=window.location.href;
+    function copied(){ toast("링크를 복사했습니다 — Safari/Chrome에 붙여넣어 여세요"); }
+    function failed(){
+      var el=$("kakaoUrl");
+      el.textContent=url;
+      el.hidden=false;
+      toast("복사가 안 됩니다 — 위 주소를 길게 눌러 복사하세요");
+    }
+    function fallbackCopy(){
+      try{
+        var ta=document.createElement("textarea");
+        ta.value=url;
+        ta.setAttribute("readonly","");
+        ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok=document.execCommand("copy");
+        document.body.removeChild(ta);
+        if(ok) copied(); else failed();
+      }catch(e){ failed(); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(copied, fallbackCopy);
+    }else fallbackCopy();
+  });
+})();
+
 /* ---------- init ---------- */
 fillBasic();
 renderAll();
 syncKnownComplete();
 updateUndoButtons();
+initialFingerprint=stateFingerprint(state);
 if(restored && state.savedAt){
   var d=new Date(state.savedAt);
   function p2(n){ return (n<10?"0":"")+n; }
   $("saveText").textContent="작성 중이던 내용을 불러왔습니다 · "+p2(d.getHours())+":"+p2(d.getMinutes())+" 저장";
 }
+requestPersist();
+storageHealth.ls=probeLocalStorage();
+/* Restore the newer of the two stored copies and heal the other. */
+idbGet(function(stored, ok){
+  storageHealth.idb=ok;
+  var idbState = stored ? normalizeState(stored) : null;
+  var userEdited = stateFingerprint(state)!==initialFingerprint;
+  if(idbState && savedAtMs(idbState)>savedAtMs(state) && !userEdited){
+    state=idbState;
+    restored=true;
+    fillBasic(); renderAll(); syncKnownComplete();
+    initialFingerprint=stateFingerprint(state);
+    var d2=new Date(state.savedAt);
+    function p3(n){ return (n<10?"0":"")+n; }
+    setSaveUi("ok", "작성 중이던 내용을 불러왔습니다 · "+p3(d2.getHours())+":"+p3(d2.getMinutes())+" 저장");
+    storageHealth.ls=tryLsSet(cloneState(state)); /* heal localStorage */
+  }else if(state.savedAt && (!idbState || savedAtMs(state)>savedAtMs(idbState))){
+    idbPut(cloneState(state), function(idbOk){
+      storageHealth.idb=idbOk;
+      checkStorageWarning();
+    }); /* heal IndexedDB */
+  }
+  checkStorageWarning();
+});
 })();
 </script>
 </body>
