@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Governor · AVR Simulator</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#18222e;--mut:#5d6b7a;--line:#d5dee7;--acc:#147a5a;--orange:#e67e22;--blue:#2470b8;--red:#c93b32;--gold:#c9a227}
+@media(prefers-color-scheme:dark){:root{--bg:#10161e;--card:#1a232f;--ink:#eef4fa;--mut:#a8b7c6;--line:#334252;--acc:#2fbf8f}}
+*{box-sizing:border-box}body{word-break:keep-all;overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:6px 8px 20px}
+h1{font-size:20px;margin:0;text-align:center}.basis{color:var(--mut);font-size:11.5px;margin-bottom:6px;text-align:center;text-wrap:balance}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+button{font:inherit;cursor:pointer}
+.tab,.seg,.loadbtn{padding:8px 4px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.tab.on,.seg.on{background:var(--acc);color:#fff;border-color:var(--acc)}#snapBtns{margin-bottom:22px}#snapBtns button{position:relative}#snapBtns button:not(.done):not([data-snap='-1']){background:#ffe58a;border-color:#e3b505;color:#5c4a00}#snapBtns button.done::after{content:'✓ 완료';position:absolute;left:0;right:0;top:calc(100% + 3px);text-align:center;font-size:11px;font-weight:800;color:#0d8a54}.loadbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.acting{stroke:#ffd166;stroke-width:3.5;filter:drop-shadow(0 0 7px #ffd166);animation:pulse .45s ease-in-out infinite alternate}.readyPulse{animation:breath 1.6s ease-in-out infinite}@keyframes breath{0%,100%{transform:scale(1);box-shadow:0 0 0 rgba(255,209,102,0)}50%{transform:scale(1.025);box-shadow:0 0 16px rgba(255,209,102,.75)}}@keyframes pulse{from{filter:drop-shadow(0 0 2px #ffd166)}to{filter:drop-shadow(0 0 10px #ffd166)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:7px}
+.diagram{background:#f7fafc;border-radius:11px;width:100%;display:block}
+.key{font-size:14px;line-height:1.55;margin:8px 2px 0;text-wrap:balance}.key b{color:var(--acc)}
+.loads{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}.loadbtn{padding:7px 2px;font-size:13px;border-radius:9px}#loadBtns{position:sticky;top:6px;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin:0 0 7px}#loadBtns::before{content:'부하 조절';grid-column:1/-1;font-size:11px;font-weight:800;color:var(--mut);text-align:center}
+.reads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.read{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center}
+.read small{display:block;color:var(--mut);font-size:11px}.read b{font-size:15px;white-space:nowrap}
+.segs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.sliderRow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}
+.sliderRow span{white-space:nowrap;font-weight:700}.sliderRow output{white-space:nowrap;font-weight:800;min-width:44px;text-align:right}
+input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
+.modeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.hidden{display:none!important}
+canvas{width:100%;display:block;background:#0d1620;border-radius:11px}
+.scopeLab{font-size:11px;color:var(--mut);font-weight:700;margin:2px 0 5px}
+.bigBtn{width:100%;padding:15px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:17px;font-weight:800}
+.bigBtn:disabled{opacity:.45}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:9px 0}
+.step{padding:8px 2px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px}
+.step.done{background:var(--acc);color:#fff}.step.now{border:2px solid var(--orange)}
+.adj{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adj .card{padding:8px 9px}.adjRow{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:11px;color:var(--mut)}.adjRow output{font-size:12px;font-weight:800;color:var(--ink)}.adjRange{width:100%;height:16px;margin:0}.adj h3{margin:0;font-size:13px}.adj label{display:block;font-size:11px;color:var(--mut);margin-top:5px}
+.adj .sliderRow{margin-top:0;gap:6px}.adj output{min-width:46px;font-size:12px}.adj input[type=range]{height:18px}.adj .small{margin:5px 0 0;font-size:11px}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px}td b{word-break:keep-all}
+th,td{border-bottom:1px solid var(--line);padding:7px 3px;text-align:center;vertical-align:middle}
+th{color:var(--mut);font-size:10px;white-space:nowrap}td b{font-size:12.5px;white-space:nowrap}td small{display:block;color:var(--mut)}
+td.pass b{color:var(--acc)}td.fail b{color:var(--red)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
+summary{font-weight:800;cursor:pointer}
+details p,details li{font-size:13px;line-height:1.65}
+.tolGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tolGrid label{font-size:12px;color:var(--mut)}
+.tolGrid input{width:100%;padding:9px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.linkBtn{display:block;text-align:center;padding:12px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.small{font-size:11px;color:var(--mut);line-height:1.5;text-wrap:balance}.legend{text-align:center;margin-top:5px}
+@media(min-width:1024px){h1{font-size:24px}.basis{font-size:13px}.key{font-size:15.5px}.small{font-size:12.5px}.read b{font-size:17px}.read small{font-size:12px}table{font-size:12.5px}td b{font-size:14px}details p,details li{font-size:14.5px}.wrap{max-width:480px;padding-top:22px}body.test-on .wrap{max-width:1020px;display:grid;grid-template-columns:480px 480px;column-gap:22px;align-items:start;justify-content:center}body.test-on h1,body.test-on .basis{grid-column:1/-1}body.test-on .tabs{grid-column:1;grid-row:3}body.test-on #test{grid-column:1;grid-row:4;display:block!important}body.test-on #principle{grid-column:2;grid-row:4;display:block!important}body.test-on #govZoom,body.test-on #avrZoom{display:block!important}body.test-on .segs,body.test-on #loadBtns,body.test-on #principle details,body.test-on #principle>.card .reads,body.test-on #principle>.card canvas,body.test-on #principle>.card .legend,body.test-on #principleKey{display:none!important}body.test-on #principle{display:grid!important;grid-template-columns:1fr 1fr;gap:18px}body.test-on #principle>.card:first-child{grid-column:1/-1}body.test-on #govZoom,body.test-on #avrZoom{margin:0}}
+</style></head><body><div class="wrap">
+<h1>Governor · AVR</h1>
+<div class="basis">3φ 440V · 60Hz · 2,500kVA ×3 · 속도(Hz)는 Governor가, 전압(V)은 AVR이 지킵니다</div>
+<div class="tabs">
+<button class="tab on" id="tabPrinciple">① 원리 보기</button>
+<button class="tab" id="tabTest">② Governor Test</button>
+</div>
+
+<section id="principle">
+<div class="card">
+<svg class="diagram" viewBox="0 -10 400 242" role="img" aria-label="발전기 세트 측면 그림">
+<defs><clipPath id="flyClip"><rect x="249" y="82" width="18" height="92" rx="7"/></clipPath><clipPath id="altClip"><rect x="270" y="92" width="68" height="80" rx="12"/></clipPath><marker id="arr" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5z" fill="#e67e22"/></marker></defs>
+<g id="smoke"></g>
+<rect x="8" y="38" width="36" height="24" rx="9" fill="#7a94ad"/><circle cx="26" cy="50" r="8" fill="#46536a"/>
+<text x="30" y="20" text-anchor="middle" font-size="9" fill="#5d6b7a">Turbocharger</text><text x="30" y="32" text-anchor="middle" font-size="8" fill="#5d6b7a">터보차저</text>
+<g id="rackTop"><rect x="34" y="58" width="196" height="16" rx="5" fill="#c9a227"/>
+<g fill="#8a6d14"><rect x="44" y="74" width="7" height="7"/><rect x="72" y="74" width="7" height="7"/><rect x="100" y="74" width="7" height="7"/><rect x="128" y="74" width="7" height="7"/><rect x="156" y="74" width="7" height="7"/><rect x="184" y="74" width="7" height="7"/><rect x="212" y="74" width="7" height="7"/></g>
+<text x="118" y="69" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3d2f00">Fuel Rack → 밀면 연료 증가</text></g>
+<path d="M34 82 H230 L245 174 H16 Z" fill="#5b7a99"/>
+<path d="M34 82 H230 L236 112 H28 Z" fill="#6d8cab"/>
+<g fill="#46536a"><rect x="48" y="88" width="22" height="22" rx="6"/><rect x="79" y="88" width="22" height="22" rx="6"/><rect x="110" y="88" width="22" height="22" rx="6"/><rect x="141" y="88" width="22" height="22" rx="6"/><rect x="172" y="88" width="22" height="22" rx="6"/><rect x="203" y="88" width="22" height="22" rx="6"/></g>
+<path d="M59 88 V76 M90 88 V76 M121 88 V76 M152 88 V76 M183 88 V76 M214 88 V76" stroke="#c47b3a" stroke-width="3"/>
+<path d="M30 118 H234 L240 156 H24 Z" fill="#7a94ad"/>
+<g fill="#5b7a99"><rect x="42" y="124" width="25" height="26" rx="5"/><rect x="74" y="124" width="25" height="26" rx="5"/><rect x="106" y="124" width="25" height="26" rx="5"/><rect x="138" y="124" width="25" height="26" rx="5"/><rect x="170" y="124" width="25" height="26" rx="5"/><rect x="202" y="124" width="25" height="26" rx="5"/></g>
+<g fill="#46536a"><circle cx="54" cy="137" r="3"/><circle cx="86" cy="137" r="3"/><circle cx="118" cy="137" r="3"/><circle cx="150" cy="137" r="3"/><circle cx="182" cy="137" r="3"/><circle cx="214" cy="137" r="3"/></g>
+<path d="M20 160 H242 L245 178 H16 Z" fill="#46536a"/>
+<path d="M70 178 h120 l-10 14 H80 Z" fill="#3d4654"/>
+<path d="M46 92 q-16 -18 -12 -34" fill="none" stroke="#8a6d5a" stroke-width="8"/>
+<path d="M38 104 q-14 22 -8 48" fill="none" stroke="#8fa8bf" stroke-width="7"/>
+<text x="130" y="206" text-anchor="middle" font-size="11" font-weight="800" fill="#263746">DIESEL ENGINE · 6기통</text>
+<rect id="govBox" x="104" y="14" width="58" height="30" rx="7" fill="#147a5a"/>
+<text x="133" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Governor</text><text x="133" y="40" text-anchor="middle" font-size="7" fill="#dff5ec">속도 보고 판단</text>
+<path d="M140 44 L140 58" stroke="#147a5a" stroke-width="5"/>
+<text x="150" y="54" font-size="9" fill="#147a5a">Actuator</text>
+<rect x="249" y="82" width="18" height="92" rx="7" fill="#46536a"/>
+<g clip-path="url(#flyClip)"><g id="flyTeeth" fill="#e8a33d"><rect x="252" y="74" width="12" height="8" rx="4"/><rect x="252" y="87" width="12" height="8" rx="4"/><rect x="252" y="100" width="12" height="8" rx="4"/><rect x="252" y="113" width="12" height="8" rx="4"/><rect x="252" y="126" width="12" height="8" rx="4"/><rect x="252" y="139" width="12" height="8" rx="4"/><rect x="252" y="152" width="12" height="8" rx="4"/><rect x="252" y="165" width="12" height="8" rx="4"/><rect x="252" y="178" width="12" height="8" rx="4"/></g></g>
+<text x="258" y="190" text-anchor="middle" font-size="8" fill="#263746">Flywheel</text>
+<rect x="230" y="104" width="20" height="10" rx="3" fill="#e67e22"/>
+<circle cx="250" cy="109" r="3.5" fill="#ffd166" stroke="#c75b12" stroke-width="1.5"/>
+<path d="M256 66 L250 103" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="258" y="30" text-anchor="middle" font-size="10" font-weight="800" fill="#c75b12">MPU</text><text x="258" y="42" text-anchor="middle" font-size="7.5" fill="#c75b12">Magnetic Pickup Unit</text><text x="258" y="54" text-anchor="middle" font-size="8" fill="#c75b12">톱니 바로 앞</text>
+<path d="M230 109 H190 V40 H162" fill="none" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="270" y="92" width="68" height="80" rx="14" fill="#9db8cc"/>
+
+<text x="304" y="112" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">ALTERNATOR</text>
+<g clip-path="url(#altClip)"><g id="rotorBands"><rect x="278" y="118" width="52" height="8" rx="4" fill="#c9a189"/><rect x="278" y="131" width="52" height="8" rx="4" fill="#d97c3f"/><rect x="278" y="144" width="52" height="8" rx="4" fill="#b96a35"/><rect x="278" y="157" width="52" height="8" rx="4" fill="#d97c3f"/><rect x="278" y="170" width="52" height="8" rx="4" fill="#c9a189"/><rect x="278" y="183" width="52" height="8" rx="4" fill="#c9a189"/></g></g>
+<rect id="avrBox" x="278" y="58" width="56" height="30" rx="7" fill="#46536a"/>
+<text x="306" y="76" text-anchor="middle" font-size="9" fill="#fff">Terminal Box</text>
+<path d="M306 28 L306 58" stroke="#147a5a" stroke-width="2" marker-end="url(#arr)"/>
+<text x="292" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="#147a5a">AVR</text><text x="308" y="22" font-size="7.5" fill="#147a5a">(통상 Terminal Box 안쪽)</text>
+<rect x="341" y="106" width="22" height="52" rx="8" fill="#7a94ad"/>
+<path d="M352 176 L352 160" stroke="#e67e22" stroke-width="2" marker-end="url(#arr)"/>
+<text x="352" y="190" text-anchor="middle" font-size="9" font-weight="800" fill="#c75b12">Exciter</text><text x="352" y="201" text-anchor="middle" font-size="8" fill="#c75b12">맨 끝</text>
+<rect x="12" y="208" width="356" height="12" rx="4" fill="#46536a"/>
+</svg>
+<div class="reads">
+<div class="read"><small>주파수</small><b id="pHz">60.0 Hz</b></div>
+<div class="read"><small>전압</small><b id="pV">440 V</b></div>
+<div class="read"><small>Fuel Rack</small><b id="pRack">18%</b></div>
+<div class="read"><small>여자 전류</small><b id="pExc">62%</b></div>
+</div>
+<canvas id="pTrend" width="720" height="230" style="margin-top:6px"></canvas><div class="small legend"><span style="color:#f39c3c;font-weight:800">— 주파수 Hz</span> · <span style="color:#4aa3e8;font-weight:800">— 전압 V</span> · <span style="color:#5d7a94;font-weight:800">┄ 점선 = 60Hz / 440V</span></div>
+<p class="key" id="principleKey"><b>부하를 넣어 보세요.</b> 속도와 전압이 처졌다가 Governor와 AVR이 각각 되돌립니다.</p>
+</div>
+
+<div class="loads" id="loadBtns"></div>
+<div class="segs">
+<button class="seg on" id="segGov">Governor 확대</button>
+<button class="seg" id="segAvr">AVR 확대</button>
+</div>
+
+<div class="card" id="govZoom">
+<svg class="diagram" viewBox="0 0 400 330" role="img" aria-label="연료 분사 펌프와 실린더 확대 그림">
+<defs><marker id="arr2" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5z" fill="#e67e22"/></marker>
+<radialGradient id="flameG" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb020"/><stop offset="1" stop-color="#e25822" stop-opacity="0"/></radialGradient></defs>
+<g id="rackZoom"><rect id="govZoomBox" x="24" y="30" width="150" height="13" rx="3" fill="#c9a227"/>
+<g fill="#8a6d14"><rect x="34" y="43" width="6" height="7"/><rect x="50" y="43" width="6" height="7"/><rect x="66" y="43" width="6" height="7"/><rect x="82" y="43" width="6" height="7"/><rect x="98" y="43" width="6" height="7"/><rect x="114" y="43" width="6" height="7"/><rect x="130" y="43" width="6" height="7"/><rect x="146" y="43" width="6" height="7"/></g></g>
+<text x="99" y="21" text-anchor="middle" fill="#8a6d14" font-size="11" font-weight="700">Fuel Rack → 밀기</text>
+<rect x="82" y="52" width="34" height="20" rx="4" fill="#46536a"/>
+<path d="M92 62l4-5 4 5 4-5 4 5" fill="none" stroke="#c9d4e4" stroke-width="2"/>
+<text x="50" y="66" fill="#5d6b7a" font-size="9">송출 밸브</text>
+<rect x="76" y="72" width="46" height="74" rx="7" fill="#5b7a99"/><rect x="90" y="76" width="18" height="66" fill="#8fa8bf"/>
+<g id="plunger"><rect x="92" y="80" width="14" height="58" rx="3" fill="#e8eef5"/><path id="helix" d="M92 104L106 118" stroke="#46536a" stroke-width="4"/></g>
+<circle cx="99" cy="92" r="3" fill="#ffb020"/>
+<text x="38" y="112" fill="#263746" font-size="10" font-weight="700">플런저</text>
+<path d="M66 108L88 104" stroke="#e67e22" stroke-width="2" marker-end="url(#arr2)"/>
+<rect x="84" y="146" width="30" height="16" rx="4" fill="#7a94ad"/>
+<g fill="#46536a"><rect x="86" y="146" width="4" height="8"/><rect x="94" y="146" width="4" height="8"/><rect x="102" y="146" width="4" height="8"/><rect x="110" y="146" width="4" height="8"/></g>
+<text x="122" y="158" fill="#5d6b7a" font-size="9">조절 슬리브 기어</text>
+<path d="M90 166l5 6-5 6 5 6-5 6M108 166l-5 6 5 6-5 6 5 6" fill="none" stroke="#8a94a3" stroke-width="2.5"/>
+<rect x="86" y="194" width="26" height="14" rx="4" fill="#46536a"/>
+<g id="cam"><circle cx="99" cy="216" r="17" fill="#7a94ad"/><path d="M99 199q10 4 8 14q-8 4-16 0q-2-10 8-14" fill="#5b7a99"/></g>
+<circle cx="99" cy="216" r="7" fill="#c9d4e4" stroke="#46536a" stroke-width="2"/>
+<text x="99" y="252" text-anchor="middle" fill="#5d6b7a" font-size="9">캠 · 태핏 롤러</text>
+<text x="99" y="278" text-anchor="middle" fill="#5d6b7a" font-size="10">연료 분사 펌프</text>
+<path d="M116 58H232V86" fill="none" stroke="#c47b3a" stroke-width="6"/>
+<g id="fuelDots"></g>
+<rect x="222" y="84" width="20" height="36" rx="5" fill="#46536a"/><path d="M226 120h12l-3 8h-6z" fill="#3d4654"/>
+<text x="232" y="76" text-anchor="middle" fill="#5d6b7a" font-size="10">분사 노즐</text>
+<rect x="196" y="120" width="72" height="104" rx="7" fill="#7a94ad"/><rect x="204" y="120" width="56" height="104" fill="#3a3f4a"/>
+<ellipse id="flame" cx="232" cy="152" rx="24" ry="30" fill="url(#flameG)" opacity="0"/>
+<g id="mist"></g>
+<g id="piston"><rect x="206" y="168" width="52" height="30" rx="5" fill="#46536a"/>
+<g stroke="#c9d4e4" stroke-width="2"><line x1="208" y1="176" x2="256" y2="176"/><line x1="208" y1="182" x2="256" y2="182"/></g>
+<circle cx="232" cy="190" r="6" fill="#c9d4e4"/></g>
+<text x="276" y="150" fill="#5d6b7a" font-size="9">실린더 라이너</text>
+<text x="276" y="184" fill="#263746" font-size="10" font-weight="700">피스톤</text>
+<path d="M272 180L262 180" stroke="#e67e22" stroke-width="2" marker-end="url(#arr2)"/>
+<rect x="188" y="224" width="104" height="84" rx="9" fill="#5f7f9e"/>
+<text x="240" y="240" text-anchor="middle" fill="#dceeff" font-size="9">크랭크케이스</text>
+<line id="rod" x1="232" y1="190" x2="232" y2="258" stroke="#e8eef5" stroke-width="9" stroke-linecap="round"/>
+<g id="crank"><circle cx="232" cy="282" r="15" fill="#46536a"/><rect x="226" y="254" width="12" height="30" rx="5" fill="#c9d4e4"/><circle cx="232" cy="258" r="7" fill="#ffb020"/></g>
+<text x="302" y="262" fill="#5d6b7a" font-size="9">커넥팅 로드</text>
+<text x="302" y="292" fill="#5d6b7a" font-size="9">크랭크축</text>
+<text x="200" y="324" text-anchor="middle" fill="#263746" font-size="12" font-weight="700" id="govCap">Rack 18% · 60.0 Hz · 900 rpm</text>
+</svg>
+<div class="modeRow">
+<button class="seg on" id="govAuto">Governor 자동</button>
+<button class="seg" id="govManual">수동으로 밀기</button>
+</div>
+<div class="sliderRow" id="rackSliderRow" style="opacity:.45">
+<span>Rack 밀기</span><input id="rackSlider" type="range" min="0" max="100" value="18" disabled><output id="rackOut">18%</output>
+</div>
+<div class="reads" style="grid-template-columns:repeat(3,1fr);margin-top:9px"><div class="read"><small>주파수</small><b id="gHz">60.0 Hz</b></div><div class="read"><small>속도</small><b id="gRpm">900 rpm</b></div><div class="read"><small>배기 온도</small><b id="gEgt">320°C</b></div></div>
+<p class="key"><b>Rack를 밀면 분사 시간이 길어져서</b>, 한 번 폭발할 때 들어가는 연료가 많아집니다. 토크가 커지고 피스톤과 축이 빨라집니다.</p>
+</div>
+
+<div class="card hidden" id="avrZoom">
+<svg class="diagram" viewBox="0 0 400 118" style="margin-bottom:9px" role="img" aria-label="여자 흐름 그림">
+<g font-size="10" font-weight="700" text-anchor="middle">
+<rect id="avrZoomBox" x="8" y="28" width="62" height="42" rx="8" fill="#147a5a"/><text x="39" y="46" fill="#fff">AVR</text><text x="39" y="61" fill="#dff5ec" font-size="8">작은 직류</text>
+<rect id="exciterBox" x="92" y="28" width="76" height="42" rx="8" fill="#5b7a99"/><text x="130" y="46" fill="#fff">Exciter</text><text x="130" y="61" fill="#dceeff" font-size="8">고정자→회전자 AC</text>
+<rect id="rectBox" x="190" y="28" width="82" height="42" rx="8" fill="#7a94ad"/><text x="231" y="43" fill="#fff">회전 정류기</text><text x="231" y="58" fill="#eef4fa" font-size="8">Rotating Rectifier</text><text x="231" y="68" fill="#eef4fa" font-size="8">AC → DC</text>
+<rect id="fieldBox" x="294" y="28" width="96" height="42" rx="8" fill="#c47b3a"/><text x="342" y="46" fill="#fff">회전자 여자 코일</text><text x="342" y="61" fill="#fff0dd" font-size="8">자석이 세짐</text>
+</g>
+<g stroke="#e67e22" stroke-width="3"><path d="M70 49H92"/><path d="M168 49H190"/><path d="M272 49H294"/></g>
+<path d="M342 70V86H39V70" fill="none" stroke="#2470b8" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="206" y="104" text-anchor="middle" font-size="10" fill="#2470b8">출력 전압을 PT(계기용 변압기)로 재서 AVR로 되돌립니다</text>
+</svg>
+<svg class="diagram" viewBox="0 0 400 330" role="img" aria-label="회전자와 고정자 단면 그림">
+<defs><marker id="arr3" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5z" fill="#e67e22"/></marker></defs>
+<circle cx="190" cy="158" r="132" fill="#8fa8bf"/><circle cx="190" cy="158" r="108" fill="#f7fafc"/>
+<g id="statorCoils"></g>
+<circle cx="190" cy="158" r="96" fill="none" stroke="#5b7a99" stroke-width="3"/>
+<g id="rotor"></g>
+<circle cx="190" cy="158" r="24" fill="#46536a"/><circle cx="190" cy="158" r="8" fill="#c9d4e4"/>
+<text x="330" y="58" fill="#263746" font-size="10" font-weight="700">고정자</text>
+<path d="M326 62L282 82" stroke="#e67e22" stroke-width="2" marker-end="url(#arr3)"/>
+<text x="330" y="112" fill="#5d6b7a" font-size="9">출력 코일 · 안 돎</text>
+<text x="330" y="176" fill="#263746" font-size="10" font-weight="700">회전자 자석</text>
+<path d="M326 180L272 168" stroke="#e67e22" stroke-width="2" marker-end="url(#arr3)"/>
+<text x="330" y="198" fill="#5d6b7a" font-size="9">8극 · N극·S극</text>
+<text x="330" y="238" fill="#263746" font-size="10" font-weight="700">여자 코일</text>
+<path d="M326 242L238 206" stroke="#e67e22" stroke-width="2" marker-end="url(#arr3)"/>
+<text x="330" y="278" fill="#263746" font-size="10" font-weight="700">에어갭</text><path d="M326 282L264 232" stroke="#e67e22" stroke-width="2" marker-end="url(#arr3)"/><text x="330" y="294" fill="#5d6b7a" font-size="9">닿지 않는 틈</text><text x="24" y="316" fill="#5d6b7a" font-size="10">900 rpm · 8극 = 60Hz · 화면 속도는 눈에 보이게 늦췄습니다</text>
+</svg>
+<div class="reads" style="grid-template-columns:repeat(3,1fr)"><div class="read"><small>주파수 · Governor</small><b id="aHz">60.0 Hz</b></div><div class="read"><small>전압 · AVR</small><b id="aV">440 V</b></div><div class="read"><small>여자 전류</small><b id="aExc">62%</b></div></div>
+<div class="sliderRow"><span>보기 속도</span><input id="viewSpeed" type="range" min="20" max="200" value="100"><output id="viewSpeedOut">100%</output></div>
+<div class="sliderRow"><span>여자 전류 수동</span><input id="excSlider" type="range" min="0" max="100" value="62"><output id="excOut">62%</output></div>
+<p class="key"><b>AVR = Automatic Voltage Regulator</b><br>전압을 일정하게 지키는 제어기입니다.<br>여자 전류를 늘리면 회전자 자석이 세져서 전압이 올라갑니다.</p>
+
+</div>
+
+<details><summary>자세히 보기 · 약자</summary>
+<p><b>MPU = Magnetic Pickup Unit = 자석 속도 센서</b>입니다. Flywheel 이빨 앞 작은 간격에 있고, 이빨이 지날 때마다 펄스가 생깁니다. Governor가 펄스를 세어 속도를 압니다.</p>
+<p><b>AVR 위치</b>는 통상 Alternator 위 Terminal Box 안쪽입니다. Terminal Box 자체가 AVR은 아니고, 메이커·설계에 따라 다른 곳에 있을 수도 있습니다.</p>
+<p><b>PT = Potential Transformer = 계기용 변압기</b>입니다. 여기서 PT는 Pressure Transmitter가 아닙니다. 440V를 약 110V로 낮춰 AVR과 계측기가 전압을 재게 합니다.</p>
+<p><b>PMG = Permanent Magnet Generator = 영구자석 발전기</b>입니다. AVR 전원이 PMG에서 오는 경우가 많습니다.</p>
+<p>이 그림은 브러시 없는 여자 방식을 기준으로 합니다. 축에 카본 브러시가 닿아 있으면 슬립링 방식입니다.</p>
+</details>
+</section>
+
+<section id="test" class="hidden">
+<div class="reads">
+<div class="read"><small>주파수</small><b id="tHz">60.0 Hz</b></div>
+<div class="read"><small>전압</small><b id="tV">440 V</b></div>
+<div class="read"><small>부하</small><b id="tLoad">0%</b></div>
+<div class="read"><small>역률 PF</small><b>0.80</b></div>
+</div>
+<div class="card" style="margin-top:9px">
+<div class="scopeLab" style="margin-top:9px">TREND · Hz / V 시간 기록 · 허용범위 선</div>
+<div class="loads" id="snapBtns" style="grid-template-columns:repeat(5,1fr)"><button class="loadbtn on" data-snap="-1">실시간</button><button class="loadbtn" data-snap="0" disabled>0→33</button><button class="loadbtn" data-snap="1" disabled>33→66</button><button class="loadbtn" data-snap="2" disabled>66→100</button><button class="loadbtn" data-snap="3" disabled>100→0</button></div>
+<canvas id="trend" width="720" height="320"></canvas>
+<div class="small legend"><span style="color:#f39c3c;font-weight:800">— 주파수 Hz</span> · <span style="color:#4aa3e8;font-weight:800">— 전압 V</span> · <span style="color:#5d7a94;font-weight:800">┄ 점선 = 60Hz / 440V</span></div>
+</div>
+<p class="key" style="margin:9px 2px 0;font-size:13px;line-height:1.45"><b>미션</b> · 기본 설정(응답 6)으로 먼저 테스트해 보세요. 범위를 넘으면 세부 조정에서 Governor·AVR 응답 빠르기를 올려서 범위 안에 들어가게 해 보세요.</p>
+<div class="steps" id="steps">
+<div class="step now">0%</div><div class="step">33%</div><div class="step">66%</div><div class="step">100%</div>
+</div>
+<button class="bigBtn" id="stepBtn">다음 단계 투입 · 0 → 33%</button>
+<button class="tab" id="resetBtn" style="width:100%;margin-top:7px">테스트 처음부터</button>
+
+<details style="margin-top:10px"><summary>세부 조정 · Governor / AVR</summary>
+<div class="adj" style="margin-top:8px">
+<div class="card"><h3>Governor 조정</h3>
+<div class="adjRow"><span>속도 설정</span><output id="speedSetOut">60.0Hz</output></div><input id="speedSet" type="range" min="57" max="63" step="0.1" value="60" class="adjRange">
+<div class="adjRow"><span>Droop</span><output id="droopOut">2.0%</output></div><input id="droop" type="range" min="0" max="6" step="0.5" value="2" class="adjRange">
+<div class="adjRow"><span>응답 빠르기</span><output id="govRespOut">6</output></div><input id="govResp" type="range" min="1" max="10" value="6" class="adjRange">
+</div>
+<div class="card"><h3>AVR 조정</h3>
+<div class="adjRow"><span>전압 설정</span><output id="voltSetOut">440V</output></div><input id="voltSet" type="range" min="400" max="480" step="5" value="440" class="adjRange">
+<div class="adjRow"><span>응답 빠르기</span><output id="avrRespOut">6</output></div><input id="avrResp" type="range" min="1" max="10" value="6" class="adjRange">
+<p class="small">응답을 너무 세게 하면 값이 흔들리는 Hunting이 보일 수 있습니다.</p>
+</div>
+</div>
+</details>
+
+<details><summary>Tolerance 설정 · 기본값 있음 · 눌러서 조정</summary>
+<p>허용범위는 메이커마다 다릅니다. 기본값은 표의 Momentary / Permanent variation 값입니다. 필요하면 현장 값으로 바꿔 보세요.</p><details style="margin-top:8px"><summary>근거 보기 · IACS UR E5 / ISO 8528-5</summary>
+<p><b>IACS UR E5</b> — 변동 범위표<br>IACS = International Association of Classification Societies = 국제선급협회<br>UR = Unified Requirement = 통일 규칙<br>E5는 전압·주파수 변동 규칙입니다. Table 1에서 주파수는 Permanent ±5%, Transient ±10%(5초), 전압은 Permanent +6%·−10%, Transient ±20%(1.5초)로 둡니다. 선박 전기기기가 이 변동을 견뎌야 한다는 범위표이며, Recovery 계측법 자체는 정하지 않습니다. 그래프의 5초 기준선은 주파수 Transient 5초에서 가져왔습니다.</p><p><b>% 편차의 기준은 정격(rated value)</b> — IACS UR E5는 표의 변동을 “정격값으로부터의 변동(variations from its rated value)”으로 규정합니다. 그래서 기록표의 Before·Momentary·Steady %와 Tolerance 판정은 모두 정격 60Hz·440V 기준입니다. 보는 기준은 목적과 부합해야 합니다. 합격·불합격 판정은 정격 기준으로 보고, Before 기준으로 계산한 %는 처짐 크기 자체를 보는 성능 비교용입니다. ISO 8528-5도 주파수에 초기 주파수 기준 편차와 정격 기준 편차를 따로 정의하므로, 두 기준을 섞지 말고 기록할 때 어느 기준인지 같이 적어야 합니다.</p>
+<p><b>ISO 8528-5</b> — Recovery 계측법<br>ISO = International Organization for Standardization = 국제표준화기구. 8528-5는 엔진 구동 발전기 세트 규격입니다.</p>
+<p>주파수 Recovery time은 주파수가 정상상태 밴드(steady-state band)를 벗어난 순간부터, 그 밴드 안으로 다시 들어와 머무는 순간까지입니다. 전압 Recovery time은 부하 변경을 시작한 순간부터, 전압이 정상상태 밴드 안으로 돌아와 머무는 순간까지입니다.</p>
+<p>이 화면은 G2 등급 밴드를 씁니다. 주파수 밴드는 안정값 중심 ±1.5%, 전압 밴드는 설정값 중심 ±2.5%입니다. Droop 때문에 안정값이 정격과 다르면 밴드 중심도 그 안정값을 따라갑니다. 잠깐 들어왔다 다시 나가면 안정으로 보지 않고, 마지막으로 들어와 머무는 순간을 끝점으로 잡습니다.</p>
+<p><b>현장 “5초 안에 안정화”의 뜻</b> — 두 개의 5초가 겹친 말입니다. IACS UR E5의 5초는 주파수 Transient ±10% 상태가 5초를 넘기지 않아야 한다는 변동 시간이고, ISO 8528-5 G2의 5초는 주파수 Recovery time이 5초 이내여야 한다는 성능 기준입니다. 정확히는 주파수가 5초 안에 정상상태 밴드로 돌아와 머물러야 한다는 뜻이며, 전압은 따로 1.5초입니다.</p><p><b>기록할 때 주의</b> — 밴드와 시작점을 안 적고 “2초, 3초”라고만 적으면, 누가 어떤 기준으로 잰 시간인지 알 수 없어 서로 비교가 안 됩니다. Recovery Hz와 Recovery V를 나눠 적고, 밴드(주파수 ±1.5%, 전압 ±2.5%)와 시작점(주파수는 밴드 이탈 순간, 전압은 부하 변경 순간)을 같이 적어야 합니다.</p><p>Transient는 부하가 바뀐 직후 잠깐 크게 흔들리는 과도 상태, Permanent는 안정된 뒤 계속 머무는 상태입니다.</p>
+</details>
+<div class="tolGrid">
+<label>Momentary Hz ±%<input id="tolMhz" type="number" value="10" min="0" step="0.5"></label>
+<label>Permanent variation Hz ±%<input id="tolShz" type="number" value="5" min="0" step="0.5"></label>
+<label>Momentary V -% / +%<span style="display:flex;gap:5px"><input id="tolMvLo" type="number" value="15" min="0" step="0.5"><input id="tolMvHi" type="number" value="20" min="0" step="0.5"></span></label>
+<label>Permanent variation V ±%<input id="tolSv" type="number" value="2.5" min="0" step="0.5"></label>
+</div>
+</details>
+
+<div class="card">
+<h3 style="margin:0 0 6px">Test Record</h3>
+<table><colgroup><col style="width:15%"><col style="width:23%"><col style="width:15.5%"><col style="width:15.5%"><col style="width:15.5%"><col style="width:15.5%"></colgroup><thead><tr><th colspan="2">항목</th><th>0→33%</th><th>33→66%</th><th>66→100%</th><th>100→0%</th></tr></thead>
+<tbody id="recordBody"></tbody></table>
+<p class="small">각 칸에 값과 정격(60Hz·440V) 대비 % 편차가 같이 찍힙니다. 초록색은 설정한 Tolerance 안, 빨간색은 밖입니다.</p>
+</div>
+<details><summary>자세히 보기</summary>
+<p>기록표는 단계마다 <b>Before → Momentary → Steady</b> 순서로 적습니다. <b>Before</b>는 부하를 바꾸기 직전 값, <b>Momentary</b>는 부하를 넣은 직후 가장 크게 처지거나 솟은 값, <b>Steady</b>는 Governor와 AVR이 되돌린 뒤 안정된 값입니다.</p>
+<p><b>Recovery time</b>은 ISO 8528-5 방식으로 계측합니다. 주파수는 정상상태 밴드(안정값 중심 ±1.5%)를 벗어난 순간부터 다시 들어와 머무는 순간까지, 전압은 부하 변경 순간부터 밴드(설정값 중심 ±2.5%) 안으로 돌아와 머무는 순간까지입니다. 기록표 맨 밑 두 행에 Hz와 V를 따로 적고, 주파수는 기준 5초, 전압은 기준 1.5초로 판정합니다. 근거는 Tolerance 설정 안의 “근거 보기”에 접어 두었습니다.</p>
+<p><b>이 화면의 한계 · 단순 모델입니다</b></p>
+<p>반영이 없는 부분: 터보차저 공기량 지연, 여자 포화, 부하 역률 변화, 병렬운전 상호작용, 실제 Governor의 Gain·Stability 분리, AVR의 Gain·안정화 회로 분리는 반영하지 않았습니다.</p>
+<p>현실과 다른 부분: 부하 투입·제거가 한순간에 일어나는 것으로 보고, 역률은 0.80으로 고정했습니다. 응답 빠르기 하나로 Governor와 AVR의 거동을 묶었으므로, 실제 셋팅값은 이 화면으로 정하면 안 됩니다.</p>
+<p>단순 모델인 부분: 주파수와 전압 곡선은 실제 엔진·발전기 모델이 아니라 처짐과 회복 방향을 보여주는 단순 모델입니다. 기록 방식과 판정 기준의 근거는 실제 규정을 따랐지만, 수치 자체는 교육용입니다.</p>
+<p>Droop가 있으면 부하가 클수록 Steady Hz가 설정값보다 조금 낮게 앉습니다. 병렬운전에서는 이 기울기가 부하 분담을 정합니다.</p>
+</details>
+<a class="linkBtn" href="https://jholee850.github.io/MSBD-SIMULATOR11/" target="_blank" rel="noopener">MSBD 병렬운전 시뮬레이터 열기</a>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+let flyPhase=0,load=0,freq=60,volt=440,fVel=0,vVel=0,angle=0,manual=false,manualRack=18,excManual=false,excVal=62;
+let rack=18,exc=62,last=performance.now(),t=0,rotorAngle=0;
+const hist=[];for(let i=0;i<900;i++)hist.push({f:60,v:440,t:(i-899)/60});
+function rackNeed(){return 18+load*0.72}
+function excNeed(){return 62+load*0.30}
+// tabs
+$('tabPrinciple').onclick=()=>setTab(true);$('tabTest').onclick=()=>setTab(false);
+function setTab(p){$('principle').classList.toggle('hidden',!p);$('test').classList.toggle('hidden',p);
+$('tabPrinciple').classList.toggle('on',p);$('tabTest').classList.toggle('on',!p);$('loadBtns').style.display=p?'grid':'none';document.body.classList.toggle('test-on',!p);}
+// load buttons
+[0,33,66,100].forEach(v=>{const b=document.createElement('button');b.className='loadbtn'+(v===0?' on':'');
+b.textContent=v+'%';b.onclick=()=>{disturb(v-load);load=v;manual=false;excManual=false;syncMode();paintLoads();
+$('principleKey').innerHTML='<b>부하 '+v+'%</b> · 속도와 전압이 처졌다가 Governor와 AVR이 되돌리는지 보세요.';};
+$('loadBtns').appendChild(b);});
+function paintLoads(){[...$('loadBtns').children].forEach((b,i)=>b.classList.toggle('on',[0,33,66,100][i]===load));}
+// zoom segs
+$('segGov').onclick=()=>setZoom(true);$('segAvr').onclick=()=>setZoom(false);
+function setZoom(g){$('govZoom').classList.toggle('hidden',!g);$('avrZoom').classList.toggle('hidden',g);
+$('segGov').classList.toggle('on',g);$('segAvr').classList.toggle('on',!g);}
+// governor mode
+$('govAuto').onclick=()=>{manual=false;syncMode()};
+$('govManual').onclick=()=>{manual=true;manualRack=Math.round(rack);$('rackSlider').value=manualRack;syncMode()};
+function syncMode(){$('govAuto').classList.toggle('on',!manual);$('govManual').classList.toggle('on',manual);
+$('rackSlider').disabled=!manual;$('rackSliderRow').style.opacity=manual?1:.45;}
+$('rackSlider').oninput=e=>{manualRack=+e.target.value};
+$('excSlider').oninput=e=>{excManual=true;excVal=+e.target.value};
+// smoke + fuel dots + mist particles
+const smoke=[];for(let i=0;i<14;i++){const c=document.createElementNS(NS,'circle');$('smoke').appendChild(c);smoke.push(c);}
+const fd=[];for(let i=0;i<8;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',3.5);c.setAttribute('fill','#ffb020');$('fuelDots').appendChild(c);fd.push(c);}
+const parts=[],holes=[-.55,-.28,0,.28,.55];
+for(let i=0;i<90;i++){const c=document.createElementNS(NS,'circle');$('mist').appendChild(c);
+parts.push({el:c,hole:holes[i%5],seed:Math.random(),spread:Math.random()-.5});}
+// stator coils + rotor poles (8-pole)
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=document.createElementNS(NS,'rect');
+r.setAttribute('x',-7);r.setAttribute('y',-11);r.setAttribute('width',14);r.setAttribute('height',22);r.setAttribute('rx',4);
+r.setAttribute('fill','#c47b3a');r.setAttribute('transform','translate('+(190+Math.cos(a)*120)+' '+(158+Math.sin(a)*120)+') rotate('+(a*180/Math.PI+90)+')');
+$('statorCoils').appendChild(r);}
+const poles=[];
+for(let i=0;i<8;i++){const g=document.createElementNS(NS,'g');
+g.innerHTML='<rect x="-17" y="-88" width="34" height="58" rx="12" fill="#46536a"/>'+
+'<rect x="-21" y="-96" width="42" height="20" rx="9" fill="#5b7a99"/>'+
+'<g stroke="#c47b3a" stroke-width="5"><line x1="-18" y1="-66" x2="18" y2="-66"/><line x1="-18" y1="-54" x2="18" y2="-54"/><line x1="-18" y1="-42" x2="18" y2="-42"/></g>'+
+'<text x="0" y="-80" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">'+(i%2?'S':'N')+'</text>';
+g.setAttribute('transform','translate(190 158) rotate('+(i*45)+')');$('rotor').appendChild(g);poles.push(g);}
+function disturb(d){fVel-=d*0.30*(11-+$('govResp').value)/5;vVel-=d*4.6*(11-+$('avrResp').value)/5;}
+// test state
+const stepLoads=[0,33,66,100,0];let stepIdx=0,recording=null,viewSnap=-1,tailRec=null;
+const records=[null,null,null,null];
+function renderRecord(){
+const cell=(v,rated,unit,lo,hi)=>{if(v==null)return '<td>—</td>';const d=(v-rated)/rated*100;const ok=d>=-lo&&d<=hi;
+return '<td class="'+(ok?'pass':'fail')+'"><b>'+v.toFixed(unit==='Hz'?1:0)+' '+unit+'</b><small>'+(d>=0?'+':'')+d.toFixed(1)+'%</small></td>';};
+const rows=[['Hz','Before',r=>r?r.bHz:null,60,'Hz',+$('tolShz').value,+$('tolShz').value],['','Momentary',r=>r?r.mHz:null,60,'Hz',+$('tolMhz').value,+$('tolMhz').value],
+['','Steady',r=>r?r.sHz:null,60,'Hz',+$('tolShz').value,+$('tolShz').value],
+['V','Before',r=>r?r.bV:null,440,'V',+$('tolSv').value,+$('tolSv').value],['','Momentary',r=>r?r.mV:null,440,'V',+$('tolMvLo').value,+$('tolMvHi').value],
+['','Steady',r=>r?r.sV:null,440,'V',+$('tolSv').value,+$('tolSv').value]];
+const recCell=(v,lim)=>v==null?'<td>—</td>':v===0?'<td class="pass"><b>범위 안</b><small>안 벗어남</small></td>':'<td class="'+(v<=lim?'pass':'fail')+'"><b>'+v.toFixed(1)+' s</b><small>기준 '+lim+'s</small></td>';
+const recRow='<tr><td rowspan="2"><b>Recovery</b></td><td><b>Hz</b></td>'+records.map(r=>recCell(r?r.recHz:null,5)).join('')+'</tr><tr><td><b>V</b></td>'+records.map(r=>recCell(r?r.recV:null,1.5)).join('')+'</tr>';
+$('recordBody').innerHTML=rows.map(row=>'<tr>'+(row[0]?'<td rowspan="3"><b>'+row[0]+'</b></td>':'')+'<td><b>'+row[1]+'</b></td>'+records.map(r=>cell(row[2](r),row[3],row[4],row[5],row[6])).join('')+'</tr>').join('')+recRow;
+[...$('steps').children].forEach((el,i)=>{el.className='step'+(i<Math.min(stepIdx,3)?' done':i===Math.min(stepIdx,3)?' now':'');});
+$('stepBtn').textContent=recording?'기록 중… 안정되면 찍힙니다':
+stepIdx>=4?'테스트 완료 · 기록을 확인하세요':'다음 단계 투입 · '+stepLoads[stepIdx]+' → '+stepLoads[stepIdx+1]+'%';
+$('stepBtn').disabled=!!recording||stepIdx>=4;$('stepBtn').classList.toggle('readyPulse',!recording&&stepIdx<4);
+}
+function paintSnaps(){document.querySelectorAll('#snapBtns button').forEach(b=>{const i=+b.dataset.snap;b.disabled=i>=0&&!records[i];b.classList.toggle('on',i===viewSnap);b.classList.toggle('done',i>=0&&!!records[i]);});}
+document.querySelectorAll('#snapBtns button').forEach(b=>b.onclick=()=>{viewSnap=+b.dataset.snap;paintSnaps();});
+['tolMhz','tolShz','tolMvLo','tolMvHi','tolSv'].forEach(id=>$(id).oninput=renderRecord);
+$('stepBtn').onclick=()=>{if(stepIdx>=4||recording)return;
+tailRec=null;disturb(stepLoads[stepIdx+1]-load);load=stepLoads[stepIdx+1];paintLoads();
+viewSnap=-1;paintSnaps();recording={idx:stepIdx,t0:t,bHz:freq,bV:volt,mHz:freq,mV:volt,mHzT:t,mVT:t,leftBand:false,inSince:null,fLeft:false,fIn:null,vLeft:false,vIn:null};renderRecord();};
+$('resetBtn').onclick=()=>{stepIdx=0;recording=null;tailRec=null;records.fill(null);viewSnap=-1;paintSnaps();load=0;paintLoads();hist.length=0;for(let i=0;i<900;i++)hist.push({f:60,v:440,t:t+(i-899)/60});renderRecord();};
+// adjustment outputs
+function bindOut(id,out,fmt){const f=()=>$(out).textContent=fmt(+$(id).value);$(id).oninput=f;f();}
+bindOut('speedSet','speedSetOut',v=>v.toFixed(1)+'Hz');
+bindOut('droop','droopOut',v=>v.toFixed(1)+'%');
+bindOut('govResp','govRespOut',v=>v);
+bindOut('voltSet','voltSetOut',v=>v+'V');
+bindOut('avrResp','avrRespOut',v=>v);
+renderRecord();
+
+function drawTrend(){
+const c=$('trend'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+const hzY=v=>c.height-((v-52)/(68-52))*c.height;
+const vY=v=>c.height-((v-300)/(580-300))*c.height;
+x.strokeStyle='rgba(120,150,180,.22)';x.lineWidth=1;for(let i=1;i<10;i++){x.beginPath();x.moveTo(c.width*i/10,0);x.lineTo(c.width*i/10,c.height);x.stroke();}for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,c.height*i/6);x.lineTo(c.width,c.height*i/6);x.stroke();}
+x.setLineDash([6,6]);x.strokeStyle='#5d7a94';x.lineWidth=2;
+x.beginPath();x.moveTo(0,hzY(60));x.lineTo(c.width,hzY(60));x.stroke();
+x.beginPath();x.moveTo(0,vY(440));x.lineTo(c.width,vY(440));x.stroke();
+x.strokeStyle='#7a4a3a';
+const tol=+$('tolMhz').value/100;
+[60*(1-tol),60*(1+tol)].forEach(v=>{x.beginPath();x.moveTo(0,hzY(v));x.lineTo(c.width,hzY(v));x.stroke();});
+x.setLineDash([]);
+const snap=viewSnap>=0?records[viewSnap]:null;
+const src=snap?snap.snap:hist;
+if(snap&&snap.fCenter!=null){x.setLineDash([4,5]);x.lineWidth=1.8;
+x.strokeStyle='rgba(243,156,60,.75)';[snap.fCenter-0.9,snap.fCenter+0.9].forEach(v=>{x.beginPath();x.moveTo(0,hzY(v));x.lineTo(c.width,hzY(v));x.stroke();});
+x.strokeStyle='rgba(74,163,232,.75)';[snap.vCenter-11,snap.vCenter+11].forEach(v=>{x.beginPath();x.moveTo(0,vY(v));x.lineTo(c.width,vY(v));x.stroke();});
+x.setLineDash([]);x.font='700 19px sans-serif';x.fillStyle='#f39c3c';x.textAlign='right';x.fillText('Hz 밴드 ±1.5%',c.width-8,hzY(snap.fCenter+0.9)-6);x.fillStyle='#4aa3e8';x.fillText('V 밴드 ±2.5%',c.width-8,vY(snap.vCenter-11)+24);x.textAlign='left';}
+const xOf=h=>snap?(h.t-(snap.t0-1))/Math.max(1,(Math.max(snap.tEnd+2,snap.t0+6)-(snap.t0-1)))*c.width:src.indexOf(h)/899*c.width;
+const plot=(get,y,color)=>{x.strokeStyle=color;x.lineWidth=3.5;x.beginPath();
+src.forEach((h,i)=>{const px=xOf(h),py=y(get(h));i===0?x.moveTo(px,py):x.lineTo(px,py);});x.stroke();};
+plot(h=>h.f,hzY,'#f39c3c');plot(h=>h.v,vY,'#4aa3e8');x.font='700 22px sans-serif';x.fillStyle='#f39c3c';x.fillText('68Hz',8,28);x.fillText('52Hz',8,c.height-10);x.fillStyle='#4aa3e8';x.fillText('580V',640,28);x.fillText('300V',640,c.height-10);
+if(snap){const mx=(snap.t0-(snap.t0-1))/(Math.max(snap.tEnd+2,snap.t0+6)-(snap.t0-1))*c.width,ex=(snap.tEnd-(snap.t0-1))/(Math.max(snap.tEnd+2,snap.t0+6)-(snap.t0-1))*c.width,ay=34;
+x.strokeStyle='#ffd166';x.lineWidth=2.5;x.setLineDash([7,5]);
+x.beginPath();x.moveTo(mx,18);x.lineTo(mx,c.height-8);x.moveTo(ex,18);x.lineTo(ex,c.height-8);x.stroke();x.setLineDash([]);
+x.lineWidth=3;x.beginPath();x.moveTo(mx,ay);x.lineTo(ex,ay);x.stroke();
+x.fillStyle='#ffd166';
+x.beginPath();x.moveTo(mx,ay);x.lineTo(mx+13,ay-6);x.lineTo(mx+13,ay+6);x.closePath();x.fill();
+x.beginPath();x.moveTo(ex,ay);x.lineTo(ex-13,ay-6);x.lineTo(ex-13,ay+6);x.closePath();x.fill();
+const bx=(snap.t0+5-(snap.t0-1))/(Math.max(snap.tEnd+2,snap.t0+6)-(snap.t0-1))*c.width;
+x.strokeStyle='#4aa3e8';x.lineWidth=2.5;x.setLineDash([7,5]);x.beginPath();x.moveTo(bx,18);x.lineTo(bx,c.height-8);x.stroke();x.setLineDash([]);
+x.fillStyle='#4aa3e8';x.font='800 22px sans-serif';x.textAlign='center';x.fillText('Hz 5s 기준',bx,c.height-16);
+const vx=(snap.t0+1.5-(snap.t0-1))/(Math.max(snap.tEnd+2,snap.t0+6)-(snap.t0-1))*c.width;
+x.strokeStyle='#b388ff';x.lineWidth=2.5;x.setLineDash([7,5]);x.beginPath();x.moveTo(vx,18);x.lineTo(vx,c.height-8);x.stroke();x.setLineDash([]);
+x.fillStyle='#b388ff';x.fillText('V 1.5s 기준',vx,c.height-44);
+const span=Math.max(snap.tEnd+2,snap.t0+6)-(snap.t0-1);
+if(snap.vInT!=null){const ix=(snap.vInT-(snap.t0-1))/span*c.width;x.strokeStyle='#4aa3e8';x.lineWidth=3;x.setLineDash([]);x.beginPath();x.moveTo(ix,18);x.lineTo(ix,c.height-8);x.stroke();x.fillStyle='#4aa3e8';x.font='800 22px sans-serif';const ay2=c.height-58;x.lineWidth=3;x.beginPath();x.moveTo(mx,ay2);x.lineTo(ix,ay2);x.stroke();
+x.beginPath();x.moveTo(mx,ay2);x.lineTo(mx+13,ay2-6);x.lineTo(mx+13,ay2+6);x.closePath();x.fill();
+x.beginPath();x.moveTo(ix,ay2);x.lineTo(ix-13,ay2-6);x.lineTo(ix-13,ay2+6);x.closePath();x.fill();
+x.textAlign='center';x.fillText('V 진입 '+(snap.vInT-snap.t0).toFixed(1)+'s',(mx+ix)/2,ay2-12);x.textAlign='left';}
+if(snap.fInT!=null){const ix=(snap.fInT-(snap.t0-1))/span*c.width;x.strokeStyle='#f39c3c';x.lineWidth=3;x.setLineDash([]);x.beginPath();x.moveTo(ix,18);x.lineTo(ix,c.height-8);x.stroke();x.fillStyle='#f39c3c';x.font='800 22px sans-serif';x.textAlign='left';x.fillText('Hz 진입 '+(snap.fInT-snap.t0).toFixed(1)+'s',ix+8,176);}else{x.fillStyle='#f39c3c';x.font='800 22px sans-serif';x.textAlign='left';x.fillText('Hz 진입 범위 안',mx+8,176);}
+x.fillStyle='#ffd166';x.font='800 26px sans-serif';x.textAlign='center';x.fillText(snap.settle.toFixed(1)+'s',(mx+ex)/2,ay-10);x.textAlign='left';}
+if(recording&&viewSnap<0){x.fillStyle='#ffd166';x.beginPath();x.arc(c.width-8,hzY(recording.mHz),7,0,7);x.fill();}
+}
+function frame(now){
+const dt=Math.min(50,now-last)/1000;last=now;t+=dt;
+const govResp=+$('govResp').value,avrResp=+$('avrResp').value;
+let fTarget,vTarget;
+if(manual){rack=manualRack;fTarget=60+(rack-rackNeed())*0.14;}
+else{rack+=(rackNeed()+(60-freq)*6-rack)*Math.min(1,dt*2.2);
+fTarget=+$('speedSet').value-60*(+$('droop').value/100)*(load/100);}
+if(excManual&&!$('avrZoom').classList.contains('hidden')){exc=excVal;vTarget=440*(0.55+exc/100*0.73);}
+else{excManual=false;exc+=(excNeed()+(440-volt)*0.12-exc)*Math.min(1,dt*2.2);
+vTarget=+$('voltSet').value;}
+const gk=0.7+govResp*0.32,gd=1.55-govResp*0.09;
+fVel+=((fTarget-freq)*gk-fVel*gd)*dt*2.2;freq+=fVel*dt;
+const ak=0.8+avrResp*0.8,ad=0.7+avrResp*0.08;
+vVel+=((vTarget-volt)*ak-vVel*ad)*dt*2.2;volt+=vVel*dt;
+rack=Math.max(0,Math.min(100,rack));exc=Math.max(0,Math.min(100,exc));
+const gAct=Math.abs(rack-(window._pr??rack))>0.02;window._pr=rack;['govBox','govZoomBox','segGov'].forEach(id=>$(id).classList.toggle('acting',gAct));
+const aAct=Math.abs(exc-(window._pe??exc))>0.02;window._pe=exc;['avrBox','avrZoomBox','segAvr','exciterBox','rectBox','fieldBox'].forEach(id=>$(id).classList.toggle('acting',aAct));
+angle=(angle+dt*150*Math.max(.2,1+(freq-60)*.3))%360;
+const rad=angle*Math.PI/180,phase=angle/360;
+// genset
+$('rackTop').setAttribute('transform','translate('+(rack*.28)+' 0)');
+flyPhase=(flyPhase+dt*36*(freq/60))%13;$('flyTeeth').setAttribute('transform','translate(0 '+flyPhase+')');
+$('rotorBands').setAttribute('transform','translate(0 '+(flyPhase*30/36)+')');
+const smokeAmt=Math.max(0,(rack-rackNeed()-8)/50)+load/100*.25;
+smoke.forEach((c,i)=>{const p=(t*.35+i/14)%1;
+c.setAttribute('cx',34-p*18);c.setAttribute('cy',36-p*30);
+c.setAttribute('r',3+p*11);c.setAttribute('fill','#3a3f4a');
+c.setAttribute('opacity',smokeAmt*(1-p)*.75);});
+// governor zoom
+$('rackZoom').setAttribute('transform','translate('+(rack*.45)+' 0)');
+const lift=Math.max(0,Math.sin(rad))*10;
+$('plunger').setAttribute('transform','translate(0 '+(-lift)+')');
+const hy=96+rack*.3;$('helix').setAttribute('d','M92 '+hy+'L106 '+(hy+14));
+$('cam').setAttribute('transform','rotate('+angle+' 99 216)');
+const pinX=232+24*Math.sin(rad),pinY=282-24*Math.cos(rad);
+const pistonPinY=pinY-Math.sqrt(84*84-(pinX-232)*(pinX-232));
+$('piston').setAttribute('transform','translate(0 '+(pistonPinY-190)+')');
+const rod=$('rod');rod.setAttribute('x1',232);rod.setAttribute('y1',pistonPinY);
+rod.setAttribute('x2',pinX);rod.setAttribute('y2',pinY);
+$('crank').setAttribute('transform','rotate('+angle+' 232 282)');
+const injLen=.05+rack/100*.22,injecting=phase<injLen||phase>.97;
+const flame=$('flame');flame.setAttribute('opacity',injecting?.55+rack/100*.45:.08);
+flame.setAttribute('rx',16+rack*.16);flame.setAttribute('ry',22+rack*.18);
+parts.forEach(pt=>{const p=(phase*2.4+pt.seed)%1,dist=p*(26+rack*.35);
+pt.el.setAttribute('cx',Math.max(207,Math.min(257,232+pt.hole*dist+pt.spread*dist*.35)));
+pt.el.setAttribute('cy',Math.min(pistonPinY-24,128+dist));
+pt.el.setAttribute('r',.8+p*1.8);pt.el.setAttribute('fill',p<.35?'#ffe9a8':'#ffb020');
+pt.el.setAttribute('opacity',injecting?(1-p)*.95:0);});
+fd.forEach((c,i)=>{const p=(phase*2+i/8)%1;
+c.setAttribute('cx',p<.8?118+p*142:232);c.setAttribute('cy',p<.8?58:58+(p-.8)*130);
+c.setAttribute('opacity',injecting?1:.25);});
+$('govCap').textContent='Rack '+Math.round(rack)+'% · '+freq.toFixed(1)+' Hz · '+Math.round(freq*15)+' rpm';
+$('gHz').textContent=freq.toFixed(1)+' Hz';$('gRpm').textContent=Math.round(freq*15)+' rpm';$('gEgt').textContent=Math.round(250+rack*3.2)+'°C';
+$('rackOut').textContent=Math.round(manual?manualRack:rack)+'%';
+if(!manual)$('rackSlider').value=Math.round(rack);
+// avr zoom
+rotorAngle=(rotorAngle+dt*210*(+$('viewSpeed').value/100)*Math.max(.2,1+(freq-60)*.3))%360;
+$('rotor').setAttribute('transform','rotate('+(-rotorAngle)+' 190 158)');
+$('aHz').textContent=freq.toFixed(1)+' Hz';$('aV').textContent=Math.round(volt)+' V';$('aExc').textContent=Math.round(exc)+'%';$('viewSpeedOut').textContent=$('viewSpeed').value+'%';
+$('excOut').textContent=Math.round(exc)+'%';
+if(!excManual)$('excSlider').value=Math.round(exc);
+// readouts
+$('pHz').textContent=freq.toFixed(1)+' Hz';$('pV').textContent=Math.round(volt)+' V';
+$('pRack').textContent=Math.round(rack)+'%';$('pExc').textContent=Math.round(exc)+'%';
+$('tHz').textContent=freq.toFixed(1)+' Hz';$('tV').textContent=Math.round(volt)+' V';
+$('tLoad').textContent=load+'%';
+// history + recording
+hist.push({f:freq,v:volt,t:t});if(hist.length>900)hist.shift();
+if(tailRec){if(t<=tailRec.until)records[tailRec.idx].snap.push({f:freq,v:volt,t:t});else tailRec=null;}
+if(recording){
+if(Math.abs(freq-60)>Math.abs(recording.mHz-60)){recording.mHz=freq;recording.mHzT=t;}
+if(Math.abs(volt-440)>Math.abs(recording.mV-440)){recording.mV=volt;recording.mVT=t;}
+const fCenter=+$('speedSet').value-60*(+$('droop').value/100)*(load/100),vCenter=+$('voltSet').value;
+const fInBand=Math.abs(freq-fCenter)<=60*0.015,vInBand=Math.abs(volt-vCenter)<=440*0.025;
+if(!fInBand){if(!recording.fLeft)recording.fOut=t;recording.fLeft=true;recording.fIn=null;}else if(recording.fLeft&&recording.fIn==null)recording.fIn=t;
+if(!vInBand){recording.vLeft=true;recording.vIn=null;}else if(recording.vLeft&&recording.vIn==null)recording.vIn=t;
+const inBand=fInBand&&vInBand;
+if(!inBand){recording.leftBand=true;recording.inSince=null;}
+else if(recording.leftBand&&recording.inSince==null)recording.inSince=t;
+const recovered=recording.inSince!=null&&t-recording.inSince>=0.5;
+if(recovered||t-recording.t0>9){
+const settleT=recovered?recording.inSince:t;
+records[recording.idx]={bHz:recording.bHz,bV:recording.bV,mHz:recording.mHz,sHz:freq,mV:recording.mV,sV:volt,settle:settleT-recording.t0,recHz:recording.fIn!=null?recording.fIn-(recording.fOut??recording.t0):(recording.fLeft?null:0),recV:recording.vIn!=null?recording.vIn-recording.t0:(recording.vLeft?null:0),snap:hist.filter(h=>h.t>=recording.t0-1),t0:recording.t0,tEnd:settleT,fCenter:fCenter,vCenter:vCenter,fInT:recording.fIn,vInT:recording.vIn,mHzT:recording.mHzT};paintSnaps();
+tailRec={idx:recording.idx,until:Math.max(settleT+2,recording.t0+6)};stepIdx=recording.idx+1;recording=null;renderRecord();}}
+drawTrend();{const c=$('pTrend'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const hzY=v=>c.height-((v-54)/12)*c.height,vY=v=>c.height-((v-320)/240)*c.height;x.strokeStyle='rgba(120,150,180,.22)';x.lineWidth=1;for(let i=1;i<10;i++){x.beginPath();x.moveTo(c.width*i/10,0);x.lineTo(c.width*i/10,c.height);x.stroke();}for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,c.height*i/6);x.lineTo(c.width,c.height*i/6);x.stroke();}x.setLineDash([6,6]);x.strokeStyle='#5d7a94';x.beginPath();x.moveTo(0,hzY(60));x.lineTo(c.width,hzY(60));x.moveTo(0,vY(440));x.lineTo(c.width,vY(440));x.stroke();x.setLineDash([]);const plot=(get,y,col)=>{x.strokeStyle=col;x.lineWidth=3.5;x.beginPath();hist.forEach((h,i)=>{const px=i/899*c.width,py=y(get(h));i===0?x.moveTo(px,py):x.lineTo(px,py);});x.stroke();};plot(h=>h.f,hzY,'#f39c3c');plot(h=>h.v,vY,'#4aa3e8');x.font='700 22px sans-serif';x.fillStyle='#f39c3c';x.fillText('68Hz',8,28);x.fillText('52Hz',8,c.height-10);x.fillStyle='#4aa3e8';x.fillText('580V',640,28);x.fillText('300V',640,c.height-10);}
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
