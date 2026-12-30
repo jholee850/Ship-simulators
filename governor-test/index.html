@@ -282,8 +282,51 @@
   .save-actions .download{background:var(--surface);border:1.5px solid var(--accent);color:var(--accent)}
   .save-actions .close{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
   .save-actions button:active{filter:brightness(1.1)}
+  .history-back{
+    position:fixed;inset:0;background:var(--bg);z-index:50;display:none;
+  }
+  .history-back.open{display:block}
+  .history-sheet{
+    max-width:860px;height:100%;margin:0 auto;display:flex;flex-direction:column;
+    padding:12px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    outline:none;
+  }
+  .history-head{display:flex;align-items:center;gap:8px;padding:2px 2px 9px}
+  .history-head h3{margin:0;font-size:20px;line-height:1.3;flex:1}
+  .history-close{
+    min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);font-size:14px;font-weight:700;white-space:nowrap;flex:none;
+  }
+  .history-search{
+    width:100%;min-height:44px;padding:6px 12px;font-size:16px;font-weight:600;
+    border:1.5px solid var(--line);border-radius:11px;background:var(--input-bg);outline:none;
+    margin-bottom:9px;flex:none;
+  }
+  .history-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .history-list{
+    flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:8px;padding-bottom:4px;
+  }
+  .history-item{display:flex;gap:8px;align-items:stretch}
+  .history-load{
+    flex:1;min-width:0;text-align:left;background:var(--surface);
+    border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .history-load:active{background:var(--accent-soft)}
+  .history-hull{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-meta{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .history-delete{
+    flex:none;width:58px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--surface2);color:var(--danger);font-weight:700;font-size:14px;
+  }
+  .history-delete:active{background:var(--danger-soft)}
+  .history-empty{
+    color:var(--muted);font-size:15px;line-height:1.55;text-align:center;
+    padding:36px 16px;margin:0;
+  }
   .modal-back{
-    position:fixed;inset:0;background:rgba(8,18,26,.55);z-index:40;
+    position:fixed;inset:0;background:rgba(8,18,26,.55);z-index:70;
     display:none;align-items:center;justify-content:center;padding:20px;
   }
   .modal-back.open{display:flex}
@@ -318,6 +361,7 @@
   </div>
   <div class="toolbar">
     <div class="save-state" id="saveState"><span class="save-dot" id="saveDot"></span><span id="saveText">입력하면 자동 저장됩니다</span></div>
+    <button type="button" class="btn-new" id="btnHistory">기록</button>
     <button type="button" class="btn-new" id="btnNew">새 레포트</button>
   </div>
 
@@ -428,11 +472,22 @@
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h3 id="modalTitle">새 레포트를 시작할까요?</h3>
-    <p>지금 작성 중인 내용이 모두 지워지고 처음부터 다시 입력합니다. 출력이 끝났는지 먼저 확인해 주세요.</p>
+    <p id="modalBody">지금 작성 중인 내용이 모두 지워지고 처음부터 다시 입력합니다. 출력이 끝났는지 먼저 확인해 주세요.</p>
     <div class="row">
       <button type="button" id="modalCancel">취소</button>
       <button type="button" class="danger" id="modalOk">지우고 새로 시작</button>
     </div>
+  </div>
+</div>
+<div class="history-back" id="historyBack" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="history-sheet" id="historySheet" tabindex="-1">
+    <div class="history-head">
+      <h3 id="historyTitle">기록</h3>
+      <button type="button" class="history-close" id="btnHistoryClose">닫기</button>
+    </div>
+    <input class="history-search" id="historySearch" type="search" autocomplete="off"
+      placeholder="Hull No. 또는 날짜 검색 (예: H1234, 2026-12-30)" aria-label="기록 검색" />
+    <div class="history-list" id="historyList"></div>
   </div>
 </div>
 <div class="save-back" id="saveBack" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
@@ -665,27 +720,28 @@ function withIdb(cb){
     setTimeout(function(){ settle(null); }, 3000);
   }catch(e){ settle(null); }
 }
-function idbGet(cb){
+function idbGetKey(key, cb){
   withIdb(function(db){
     if(!db){ cb(null,false); return; }
     var done=false;
     function finish(v,ok){ if(!done){ done=true; cb(v,ok); } }
     try{
-      var req=db.transaction("state","readonly").objectStore("state").get(LS_KEY);
+      var req=db.transaction("state","readonly").objectStore("state").get(key);
       req.onsuccess=function(){ finish(req.result||null, true); };
       req.onerror=function(){ finish(null,false); };
     }catch(e){ finish(null,false); }
     setTimeout(function(){ finish(null,false); }, 3000);
   });
 }
-function idbPut(snapshot, cb){
+function idbGet(cb){ idbGetKey(LS_KEY, cb); }
+function idbPutKey(key, value, cb){
   withIdb(function(db){
     if(!db){ if(cb) cb(false); return; }
     var done=false;
     function finish(ok){ if(!done){ done=true; if(cb) cb(ok); } }
     try{
       var tx=db.transaction("state","readwrite");
-      tx.objectStore("state").put(snapshot, LS_KEY);
+      tx.objectStore("state").put(value, key);
       tx.oncomplete=function(){ finish(true); };
       tx.onerror=function(){ finish(false); };
       tx.onabort=function(){ finish(false); };
@@ -693,6 +749,7 @@ function idbPut(snapshot, cb){
     setTimeout(function(){ finish(false); }, 3000);
   });
 }
+function idbPut(snapshot, cb){ idbPutKey(LS_KEY, snapshot, cb); }
 /* Ask the browser not to evict this origin's storage under pressure.
    Retried (throttled) on later saves: early calls before the user has
    engaged are often refused. */
@@ -1165,21 +1222,41 @@ function renderAll(){
   renderGenGrid(); renderStepTabs(); renderStepTitle(); renderStepInputs(); updateNav(); renderPreview();
 }
 
-/* ---------- new report ---------- */
-$("btnNew").addEventListener("click", function(){ $("modalBack").className="modal-back open"; });
-$("modalCancel").addEventListener("click", function(){ $("modalBack").className="modal-back"; });
+/* ---------- confirm modal (new report / history load / delete) ---------- */
+var modalAction=null;
+function openConfirm(title, body, okLabel, action){
+  $("modalTitle").textContent=title;
+  $("modalBody").textContent=body;
+  $("modalOk").textContent=okLabel;
+  modalAction=action;
+  $("modalBack").className="modal-back open";
+}
+function closeConfirm(){
+  modalAction=null;
+  $("modalBack").className="modal-back";
+}
+$("btnNew").addEventListener("click", function(){
+  openConfirm("새 레포트를 시작할까요?",
+    "지금 작성 중인 내용이 모두 지워지고 처음부터 다시 입력합니다. 출력이 끝났는지 먼저 확인해 주세요.",
+    "지우고 새로 시작",
+    function(){
+      commitPending();
+      pushHistory("새 레포트", {type:"top"});
+      state=defaultState();
+      $("otherDetails").open=false;
+      fillBasic(); renderAll(); syncKnownComplete(); save();
+      window.scrollTo({top:0,behavior:"smooth"});
+      toast("새 레포트를 시작합니다");
+    });
+});
+$("modalCancel").addEventListener("click", closeConfirm);
 $("modalBack").addEventListener("click", function(ev){
-  if(ev.target===$("modalBack")) $("modalBack").className="modal-back";
+  if(ev.target===$("modalBack")) closeConfirm();
 });
 $("modalOk").addEventListener("click", function(){
-  commitPending();
-  pushHistory("새 레포트", {type:"top"});
-  state=defaultState();
-  $("modalBack").className="modal-back";
-  $("otherDetails").open=false;
-  fillBasic(); renderAll(); syncKnownComplete(); save();
-  window.scrollTo({top:0,behavior:"smooth"});
-  toast("새 레포트를 시작합니다");
+  var action=modalAction;
+  closeConfirm();
+  if(action) action();
 });
 var toastTimer=null;
 function toast(msg){
@@ -1251,6 +1328,237 @@ $("backupFile").addEventListener("change", function(ev){
     reader.readAsText(file);
   }
 });
+/* ---------- history (records of exported reports) ----------
+   Every full-report export (전체 JPG manual or automatic, Excel)
+   snapshots the whole state into a history list; an individual
+   generator JPG does not. Re-exporting the identical report only
+   refreshes the newest record's timestamp instead of stacking a
+   duplicate. History lives under its own key in BOTH stores
+   (localStorage + IndexedDB), separate from the in-progress draft,
+   and startup adopts whichever copy carries the newer updatedAt,
+   healing the other — same dual-store rule as the draft. */
+var LS_HISTORY_KEY="governor-test-history-v1";
+var HISTORY_MAX_RECORDS=100;
+var historyRecords=[];
+var historyUpdatedAt=0;
+var historyModified=false;
+function reportFingerprint(s){
+  var c=cloneState(s);
+  delete c.savedAt; delete c.selectedGen; delete c.selectedStep;
+  c.gens=(c.gens||[]).slice(0,c.count);
+  return JSON.stringify(c);
+}
+function normalizeHistoryEnvelope(parsed){
+  if(!parsed || typeof parsed!=="object" || !Array.isArray(parsed.records)) return null;
+  var recs=[];
+  parsed.records.forEach(function(r){
+    if(!r || typeof r!=="object") return;
+    var st=normalizeState(r.state);
+    if(!st) return;
+    var savedAt=(typeof r.savedAt==="string" && isFinite(Date.parse(r.savedAt)))
+      ? r.savedAt : new Date(0).toISOString();
+    recs.push({id:String(r.id||(savedAt+"-"+recs.length)), savedAt:savedAt, state:st});
+  });
+  recs.sort(function(a,b){ return Date.parse(b.savedAt)-Date.parse(a.savedAt); });
+  /* repair any duplicate ids already in storage so a lookup by id
+     can never return a different record than the one tapped */
+  var seenIds={};
+  recs.forEach(function(r){
+    if(seenIds[r.id]){
+      var n=2;
+      while(seenIds[r.id+"-"+n]) n++;
+      r.id=r.id+"-"+n;
+    }
+    seenIds[r.id]=true;
+  });
+  return {
+    updatedAt: typeof parsed.updatedAt==="number" ? parsed.updatedAt : 0,
+    records: recs.slice(0,HISTORY_MAX_RECORDS)
+  };
+}
+function historyEnvelope(){
+  return {version:1, updatedAt:historyUpdatedAt, records:historyRecords};
+}
+function updateHistoryButton(){
+  $("btnHistory").textContent=historyRecords.length ? "기록 "+historyRecords.length : "기록";
+}
+function persistHistory(){
+  historyUpdatedAt=Date.now();
+  historyModified=true;
+  var env=historyEnvelope();
+  var lsOk=false;
+  try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify(env)); lsOk=true; }catch(e){}
+  idbPutKey(LS_HISTORY_KEY, env, function(idbOk){
+    if(!lsOk && !idbOk) toast("기록 저장에 실패했습니다 — 백업 파일을 저장하세요");
+  });
+  updateHistoryButton();
+}
+function newHistoryId(){
+  var base=Date.now()+"-"+Math.random().toString(36).slice(2,8);
+  var id=base, n=2;
+  while(findHistoryRecord(id)){ id=base+"-"+n; n++; }
+  return id;
+}
+function recordHistory(){
+  var fp=reportFingerprint(state);
+  var now=new Date().toISOString();
+  if(historyRecords.length && reportFingerprint(historyRecords[0].state)===fp){
+    historyRecords[0].savedAt=now;
+    historyRecords[0].state=cloneState(state);
+  }else{
+    historyRecords.unshift({
+      id:newHistoryId(),
+      savedAt:now, state:cloneState(state)
+    });
+    if(historyRecords.length>HISTORY_MAX_RECORDS) historyRecords.length=HISTORY_MAX_RECORDS;
+  }
+  persistHistory();
+  if($("historyBack").className.indexOf("open")>=0) renderHistoryList();
+}
+function fmtSavedAt(iso){
+  var d=new Date(iso);
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())
+    +" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function historyMatches(rec, query){
+  var q=String(query||"").trim().toLowerCase();
+  if(!q) return true;
+  var st=rec.state;
+  var hay=[st.hull||"", st.date||"", fmtSavedAt(rec.savedAt), rec.savedAt.slice(0,10)]
+    .join(" ").toLowerCase();
+  if(hay.indexOf(q)>=0) return true;
+  var qFlat=q.replace(/[^a-z0-9]/g,"");
+  return !!qFlat && hay.replace(/[^a-z0-9]/g,"").indexOf(qFlat)>=0;
+}
+function findHistoryRecord(id){
+  for(var i=0;i<historyRecords.length;i++){
+    if(historyRecords[i].id===id) return historyRecords[i];
+  }
+  return null;
+}
+function renderHistoryList(){
+  var list=$("historyList");
+  if(!historyRecords.length){
+    list.innerHTML='<p class="history-empty">아직 기록이 없습니다. 전체 JPG나 Excel을 출력하면 여기에 저장됩니다.</p>';
+    return;
+  }
+  var shown=historyRecords.filter(function(r){
+    return historyMatches(r, $("historySearch").value);
+  });
+  if(!shown.length){
+    list.innerHTML='<p class="history-empty">검색 결과가 없습니다.</p>';
+    return;
+  }
+  list.innerHTML=shown.map(function(rec){
+    var st=rec.state;
+    var hull=st.hull ? esc(st.hull) : "Hull No. 없음";
+    return '<div class="history-item">'
+      +'<button type="button" class="history-load" data-load="'+esc(rec.id)+'" aria-label="'+hull+' 기록 불러오기">'
+      +'<span class="history-hull">'+hull+'</span>'
+      +'<span class="history-meta">Test Date '+(st.date?esc(st.date):"-")+' · 발전기 '+st.count+'대</span>'
+      +'<span class="history-meta">저장 '+fmtSavedAt(rec.savedAt)+'</span>'
+      +'</button>'
+      +'<button type="button" class="history-delete" data-delete="'+esc(rec.id)+'" aria-label="'+hull+' 기록 삭제">삭제</button>'
+      +'</div>';
+  }).join("");
+  Array.prototype.forEach.call(list.querySelectorAll("[data-load]"), function(btn){
+    btn.addEventListener("click", function(){
+      var rec=findHistoryRecord(btn.getAttribute("data-load"));
+      if(rec) confirmLoadHistory(rec);
+    });
+  });
+  Array.prototype.forEach.call(list.querySelectorAll("[data-delete]"), function(btn){
+    btn.addEventListener("click", function(){
+      var rec=findHistoryRecord(btn.getAttribute("data-delete"));
+      if(rec) confirmDeleteHistory(rec);
+    });
+  });
+}
+function historyLabel(rec){
+  var st=rec.state;
+  return (st.hull||"Hull No. 없음")+" · Test Date "+(st.date||"-")+" · 발전기 "+st.count+"대";
+}
+function confirmLoadHistory(rec){
+  openConfirm("기록을 불러올까요?",
+    historyLabel(rec)+" 기록을 현재 화면에 불러옵니다. 지금 작성 중인 내용은 바뀝니다 (되돌리기로 복원할 수 있습니다).",
+    "불러오기",
+    function(){
+      commitPending();
+      pushHistory("기록 불러오기", {type:"top"});
+      state=normalizeState(cloneState(rec.state))||cloneState(rec.state);
+      fillBasic(); renderAll(); syncKnownComplete();
+      save(true);
+      closeHistory();
+      window.scrollTo({top:0,behavior:"smooth"});
+      toast("기록을 불러왔습니다 · "+(state.hull||"Hull No. 없음"));
+    });
+}
+function confirmDeleteHistory(rec){
+  openConfirm("기록을 삭제할까요?",
+    historyLabel(rec)+" 기록을 삭제합니다. 삭제한 기록은 되돌릴 수 없습니다.",
+    "삭제",
+    function(){
+      historyRecords=historyRecords.filter(function(r){ return r.id!==rec.id; });
+      persistHistory();
+      renderHistoryList();
+      toast("기록을 삭제했습니다");
+    });
+}
+function openHistory(){
+  renderHistoryList();
+  $("historyBack").className="history-back open";
+  document.body.style.overflow="hidden";
+  $("historySheet").focus({preventScroll:true});
+}
+function closeHistory(){
+  $("historyBack").className="history-back";
+  if(!currentSave) document.body.style.overflow="";
+}
+$("btnHistory").addEventListener("click", openHistory);
+$("btnHistoryClose").addEventListener("click", closeHistory);
+$("historySearch").addEventListener("input", renderHistoryList);
+document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape"
+    && $("historyBack").className.indexOf("open")>=0
+    && $("modalBack").className.indexOf("open")<0){
+    closeHistory();
+  }
+});
+(function loadHistory(){
+  try{
+    var raw=localStorage.getItem(LS_HISTORY_KEY);
+    if(raw){
+      var env=normalizeHistoryEnvelope(JSON.parse(raw));
+      if(env){ historyRecords=env.records; historyUpdatedAt=env.updatedAt; }
+    }
+  }catch(e){ /* IndexedDB copy below may still restore */ }
+  updateHistoryButton();
+  idbGetKey(LS_HISTORY_KEY, function(stored, ok){
+    if(!ok) return;
+    var env2=stored ? normalizeHistoryEnvelope(stored) : null;
+    if(env2 && env2.updatedAt>historyUpdatedAt){
+      if(historyModified){
+        /* an export already landed before this copy arrived: union by
+           id so neither side's record is lost */
+        var seen={};
+        historyRecords.forEach(function(r){ seen[r.id]=true; });
+        env2.records.forEach(function(r){ if(!seen[r.id]) historyRecords.push(r); });
+        historyRecords.sort(function(a,b){ return Date.parse(b.savedAt)-Date.parse(a.savedAt); });
+        if(historyRecords.length>HISTORY_MAX_RECORDS) historyRecords.length=HISTORY_MAX_RECORDS;
+        persistHistory();
+      }else{
+        historyRecords=env2.records;
+        historyUpdatedAt=env2.updatedAt;
+        updateHistoryButton();
+        try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify(historyEnvelope())); }catch(e){}
+      }
+      if($("historyBack").className.indexOf("open")>=0) renderHistoryList();
+    }else if(historyRecords.length && (!env2 || historyUpdatedAt>env2.updatedAt)){
+      idbPutKey(LS_HISTORY_KEY, historyEnvelope(), null); /* heal IndexedDB */
+    }
+  });
+})();
 /* Export filenames stay ASCII letters/digits/underscores with a single
    dot before the extension (Governor_Test_No1_20261230.jpg): some
    receiving apps (e.g. KakaoTalk) reject a shared file as an
@@ -1618,10 +1926,14 @@ function exportJpg(onlyGen, auto){
         filename:"Governor_Test_ALL_"+exportDatePart()+".jpg",
         label:auto ? "전체 완성 · 전체 JPG" : "전체 JPG"
       });
+      recordHistory();
     }
   },JPG_MIME,0.92);
 }
-$("btnJpg").addEventListener("click", function(){ exportJpg(); });
+$("btnJpg").addEventListener("click", function(){
+  commitPending();
+  exportJpg();
+});
 $("btnGenJpg").addEventListener("click", function(){
   commitPending();
   exportJpg(state.selectedGen, false);
@@ -1921,8 +2233,12 @@ function exportExcel(){
     filename:"Governor_Test_ALL_"+exportDatePart()+".xlsx",
     label:"Excel 출력"
   });
+  recordHistory();
 }
-$("btnXls").addEventListener("click", exportExcel);
+$("btnXls").addEventListener("click", function(){
+  commitPending();
+  exportExcel();
+});
 
 /* ---------- KakaoTalk in-app browser banner ----------
    Links are shared through KakaoTalk, and its in-app browser may wipe
