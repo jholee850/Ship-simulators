@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steam Trap 원리 — 열역학식</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#5b6b7a;--line:#d7dee5;--accent:#1677c8;--steam:#e07b12;--ok:#12805c;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#11161c;--card:#1b232d;--text:#edf2f7;--muted:#a7b4c2;--line:#33404e;--accent:#4da3e0}}
+*{box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 30px}
+h1{font-size:24px;margin:4px 0 2px}.sub{color:var(--muted);font-size:14px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs button{white-space:nowrap;padding:10px 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-weight:700;font-size:13.5px}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.big{font-size:26px;font-weight:900;line-height:1.35}
+.key{font-size:16px;line-height:1.55}.key b{color:var(--accent)}
+.diagram{background:#f3f6f8;border:1px solid var(--line);border-radius:14px;padding:4px}
+.diagram svg{width:100%;height:auto;display:block}
+.caption{min-height:52px;font-size:16px;font-weight:800;line-height:1.45;padding:10px 2px 4px}
+.btns{display:flex;gap:7px;flex-wrap:wrap}
+#panel-cycle .btns{display:grid;grid-template-columns:repeat(4,1fr)}
+#panel-cycle .btns button{min-width:0;white-space:nowrap;font-size:13px}
+#panel-cycle .btns [data-step="auto"]{grid-column:1/-1}
+.btns button{flex:1;min-width:78px;padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:14px}
+.btns button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.levelRow{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;margin:8px 2px}
+.levelTrack{flex:1;height:16px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+#levelFill{height:100%;width:20%;background:var(--accent);transition:width 1.2s ease}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.mini .t{font-weight:900;font-size:16px;margin-bottom:5px}.mini .d{color:var(--muted);font-size:14px;line-height:1.5}
+details{margin-top:8px}summary{font-weight:800;cursor:pointer;padding:6px 0}
+details p{color:var(--muted);line-height:1.6;font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}td{border-top:1px solid var(--line);padding:9px 4px;vertical-align:top}td:first-child{font-weight:900;white-space:nowrap;width:25%}
+.flowline{font-size:13.5px;white-space:nowrap;font-weight:800;color:var(--muted);margin:2px 0 10px}
+.dash{stroke-dasharray:6 14;animation:run .7s linear infinite}@keyframes run{to{stroke-dashoffset:-20}}.still .dash{animation:none;opacity:0}
+.legend{font-size:14px;font-weight:700;line-height:1.8;margin:2px 0 10px}.legend b{color:#1677c8}.legend i{font-style:normal;color:#15965a}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:10px}.how svg{width:100%;background:#f3f6f8;border-radius:10px}.how b{display:block;font-size:13px;margin-top:5px}.how span{font-size:12.5px;color:var(--muted)}
+.how1{text-align:center;margin-bottom:2px}.how1 .ic{font-size:30px}.how1 .t{font-size:14px;margin:0}.two{margin-bottom:8px}
+.dbtn{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:800;font-size:14px}.dmsg{font-size:14.5px;font-weight:800;line-height:1.5;margin:6px 2px 8px}
+.stat{padding:6px 10px 2px;margin:8px 0}.stat .caption{min-height:46px;font-size:14.5px;padding:2px 0}.stat .levelRow{margin:4px 0;font-size:13px}.stat .levelRow span:first-child{width:82px}
+.rush{stroke-dasharray:10 20;animation:rush .35s linear infinite}@keyframes rush{to{stroke-dashoffset:-30}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Steam Trap 원리</h1>
+<div class="sub">열역학식 · 증기는 가두고 응축수만 배출</div>
+<div class="tabs">
+<button data-tab="why" class="on">① 왜 필요</button>
+<button data-tab="struct">② 구조·동작</button>
+<button data-tab="fault">③ 고장·정리</button>
+</div>
+
+<section class="panel on" id="panel-why">
+<div class="card"><div class="big">물은 빼고, 증기는 가둡니다</div><div class="how"><div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 40V20Q22 6 50 6T78 20V40" fill="none" stroke="#8b96a1" stroke-width="6"/><rect x="28" y="14" width="44" height="8" rx="3" fill="#56636f"/><path d="M4 66H40V34M60 34V66H96M4 90H96" fill="none" stroke="#8b96a1" stroke-width="6"/><path d="M50 84V36" stroke="#2e8fd0" stroke-width="10"/><path d="M40 31H66V78H90M84 72l8 6-8 6" fill="none" stroke="#15965a" stroke-width="5"/><path d="M12 70q7 9 0 12q-7-3 0-12z" fill="#2e8fd0"/><path d="M28 70q7 9 0 12q-7-3 0-12z" fill="#2e8fd0"/></svg><b>① 물이 오면</b><span>열림 · 배출</span></div><div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 40V20Q22 6 50 6T78 20V40" fill="none" stroke="#8b96a1" stroke-width="6"/><rect x="28" y="24" width="44" height="8" rx="3" fill="#56636f"/><path d="M4 66H40V34M60 34V66H96M4 90H96" fill="none" stroke="#8b96a1" stroke-width="6"/><path d="M50 84V36" stroke="#d9603f" stroke-width="10"/><path d="M80 72l12 12M92 72l-12 12" stroke="#d01818" stroke-width="5"/><g fill="#d9603f"><circle cx="18" cy="76" r="7"/><circle cx="26" cy="79" r="6"/><circle cx="10" cy="79" r="6"/></g></svg><b>② 뜨거워지면</b><span>닫힘 · 가둠</span></div><div><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 40V20Q22 6 50 6T78 20V40" fill="none" stroke="#8b96a1" stroke-width="6"/><rect x="28" y="14" width="44" height="8" rx="3" fill="#56636f"/><path d="M4 66H40V34M60 34V66H96M4 90H96" fill="none" stroke="#8b96a1" stroke-width="6"/><path d="M50 84V36" stroke="#2e8fd0" stroke-width="10"/><path d="M40 31H66V78H90M84 72l8 6-8 6" fill="none" stroke="#15965a" stroke-width="5"/><path d="M12 70q7 9 0 12q-7-3 0-12z" fill="#2e8fd0"/><path d="M28 70q7 9 0 12q-7-3 0-12z" fill="#2e8fd0"/></svg><b>③ 챔버가 식으면</b><span>다시 열림</span></div></div></div>
+<div class="two">
+<div class="mini how1"><div class="ic">🔥</div><div class="t">히터 출구</div></div>
+<div class="mini how1"><div class="ic">〰️</div><div class="t">스팀 메인 끝·낮은 곳</div></div>
+<div class="mini how1"><div class="ic">⚙️</div><div class="t">장비 입구 앞</div></div>
+<div class="mini how1"><div class="ic">♻️</div><div class="t">응축수는 Cascade Tank로</div></div>
+</div>
+<details class="card"><summary>설명 자세히 보기</summary>
+<div class="sec"><div class="big">응축수는 빼내고,<br>증기는 막습니다.</div>
+<p class="key">히터에서 열을 준 증기는 물, 즉 <b>응축수 (Condensate)</b>가 됩니다. 응축수는 Cascade Tank로 돌려보내고, 아직 열을 줄 수 있는 증기는 히터 쪽에 가둬 두는 작은 밸브가 Steam Trap입니다.</p></div>
+<div class="two">
+<div class="mini"><div class="t">응축수가 차면</div><div class="d">히터 안에 물이 차서 증기가 닿을 자리가 줄고, 히터가 제대로 데워지지 않습니다.</div></div>
+<div class="mini"><div class="t">증기가 새면</div><div class="d">열을 주지 못한 증기가 그대로 빠져나가 에너지가 낭비되고, 응축수 라인이 흔들립니다.</div></div>
+</div>
+<div class="card"><div class="t" style="font-weight:900;font-size:16px;margin-bottom:6px">어디에 붙나요?</div>
+<table>
+<tr><td>히터 출구</td><td>열을 주고 물이 된 응축수를 빼냅니다. 소비자마다 하나씩입니다.</td></tr>
+<tr><td>스팀 메인 끝·낮은 곳</td><td>배관이 식어 생긴 응축수가 모이는 자리에서 빼냅니다.</td></tr>
+<tr><td>장비 입구 앞</td><td>물이 장비로 들어가기 전에 걸러 냅니다.</td></tr>
+</table>
+<p class="key" style="margin:10px 0 0">즉 스팀라인마다 무조건 하나가 아니라, <b>응축수가 모이는 자리마다</b> 하나씩입니다. 빼낸 응축수는 Cascade Tank로 돌아갑니다.</p></div>
+<div class="card"><p class="key" style="margin:0">반대로 외우기 쉽습니다. <b>스팀이 지나가다가 응축수가 쌓이면 막히는 게 아닙니다.</b> 닫혀 있는 동안 응축수가 쌓였다가, 때가 되면 열려서 배출됩니다. 그 여닫힘이 ② 구조·동작에서 볼 수 있습니다.</p></div>
+</details>
+</section>
+
+<section class="panel" id="panel-struct">
+<div class="legend"><b>파랑 = 입구 쪽</b> · <i>초록 = 출구 쪽</i><br><b>① 입구 → ② Screen 안 → ③ 메쉬 통과 → ④ 가운데 구멍 상승</b><br><i>⑤ Disc 아래에서 링 홈으로 → ⑥ 출구</i></div>
+<div class="card stat"><div class="caption" id="simCaption"></div>
+<div class="levelRow"><span>온도·압력</span><div class="levelTrack"><div id="tempFill" style="height:100%;background:#d9603f"></div></div></div>
+<div class="levelRow"><span>고인 응축수</span><div class="levelTrack"><div id="levelFill"></div></div><span id="levelText"></span></div>
+</div>
+<div class="diagram" id="trap-struct"></div>
+<div class="btns"><button id="bSteam"></button><button id="bAuto">자동 시연</button></div>
+<details><summary>부품 설명</summary><div class="card"><table>
+<tr><td>Disc</td><td>맨 위의 납작한 원판입니다. 다른 부품과 연결돼 있지 않고 압력차만으로 들렸다 앉았다 합니다.</td></tr>
+<tr><td>Seat</td><td>Disc 아래 동심원 링입니다. 가운데 구멍으로 응축수가 올라오고, 바깥 링 홈으로 빠져 배출됩니다.</td></tr>
+<tr><td>압력 챔버</td><td>Cap 안쪽, Disc 위의 작은 공간입니다. 여기에 증기가 차면 Disc를 눌러 닫습니다.</td></tr>
+<tr><td>드레인 볼밸브</td><td>Screen 마개 아래에 달고 평소에는 닫아 둡니다. 동튜브를 Scupper까지 빼 두고, 잠깐 열어 Screen 쪽 찌꺼기를 빼냅니다. 뜨거운 물과 증기가 나오니 화상에 주의합니다.</td></tr>
+<tr><td>Screen</td><td>대각선 Y형 다리 안의 메쉬입니다. 응축수가 안쪽으로 들어갔다가 메쉬를 빠져나오며, 이물질은 안에 남습니다.</td></tr>
+</table></div>
+</details>
+<details><summary>자세히 보기 — 왜 Disc가 닫히나요?</summary>
+<p>뜨거운 응축수 일부가 재증발한 증기가 Disc 아래를 빠르게 지나가면 아랫면 압력이 낮아지고, 동시에 위 챔버에 증기가 찹니다. 챔버 압력은 Disc 윗면 전체를 누르지만 입구 압력은 가운데 구멍 면적만 밀어 올리므로 Disc가 닫힙니다. 챔버가 식어 압력이 떨어지면 입구 압력이 다시 Disc를 들어 올립니다.</p></details>
+</section>
+
+
+
+<section class="panel" id="panel-fault">
+<div class="diagram" id="trap-fault"></div>
+<div class="caption" id="faultCaption"></div>
+<div class="btns">
+<button data-fault="open">열린 채 고착</button>
+<button data-fault="closed">닫힌 채 고착</button>
+<button data-fault="clog">Screen 막힘</button>
+</div>
+<div class="card" style="margin-top:10px"><table>
+<tr><td>점검 — 소리</td><td>정상은 딸깍, 딸깍 간헐 배출입니다. 계속 쉬익 소리가 나면 증기가 새는 쪽을 의심합니다.</td></tr>
+<tr><td>점검 — 온도</td><td>출구 쪽이 입구만큼 뜨겁고 계속 뜨거우면 증기 누설, 히터가 식고 응축수가 차면 닫힌 쪽을 의심합니다.</td></tr>
+<tr><td>플로트식</td><td>수위로 여는 방식도 있지만, 현장에서는 주로 이 열역학식을 씁니다.</td></tr>
+<tr><td>약자·용어</td><td>Condensate = 응축수 · Disc = 원판 밸브 · Seat = 밸브가 앉는 자리 · Screen = 메쉬 거름망</td></tr>
+</table></div>
+</section>
+</div>
+
+<script>
+function trapSVG(p){
+const G=(id,stops,v)=>`<linearGradient id="${id}-${p}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const m=`url(#met-${p})`,h=`url(#hex-${p})`,leg='translate(130 225) rotate(53.13)';
+const hexNut=x=>`<rect x="${x}" y="190" width="46" height="70" rx="4" fill="${h}" stroke="#3f4a54" stroke-width="2"/><path d="M${x} 207h46M${x} 243h46" stroke="#5d6872"/>`;
+const thread=x=>[0,1,2,3,4].map(i=>`<path d="M${x+i*6} 209l4 4M${x+i*6} 237l4 4" stroke="#2f3941" stroke-width="1.5"/>`).join('');
+const bore='<rect x="18" y="213" width="132" height="24"/><g transform="'+leg+'"><rect x="4" y="-31" width="122" height="62" rx="8"/></g><rect x="200" y="118" width="20" height="164"/>';
+const out='<path d="M170 118h16v18h-16zM234 118h16v94h154v26H238q-4 0-4-5z"/>';
+const lab=(t,x,y,x2,y2)=>`<text x="${x}" y="${y}">${t}</text>`+(x2?`<path d="M${x+(x2>x?t.length*8+6:-4)} ${y-5}L${x2} ${y2}" stroke="#334155" stroke-width="1.3"/><circle cx="${x2}" cy="${y2}" r="2.5"/>`:'');
+return `<svg viewBox="0 0 420 430" role="img" aria-label="열역학식 Steam Trap 절단면">
+<defs>${G('met',['#6f7a84','#dfe5ea','#aab4bd','#eef1f4','#7b868f'])}${G('hex',['#848f99','#e8ecf0','#97a1ab','#c9d0d7','#6c7781'],1)}${G('pipe',['#59636d','#cfd6dc','#59636d'],1)}
+<radialGradient id="vap-${p}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<pattern id="mesh-${p}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H6M0 0V6" stroke="#4b5761" stroke-width="1.2"/></pattern>
+<clipPath id="up-${p}"><rect x="18" y="213" width="132" height="24"/><polygon points="150,200 231,308 180,346 110,240"/><rect x="200" y="118" width="20" height="164"/></clipPath></defs>
+<rect x="0" y="206" width="44" height="38" fill="url(#pipe-${p})"/><rect x="376" y="206" width="44" height="38" fill="url(#pipe-${p})"/>
+<g transform="${leg}"><rect x="0" y="-43" width="132" height="86" rx="14" fill="${m}" stroke="#3f4a54" stroke-width="2"/></g>
+<path d="M76 200H142L148 134V112H272V134L278 200H344V250H272Q250 278 222 280L150 262 132 250H76Z" fill="${m}" stroke="#3f4a54" stroke-width="2" stroke-linejoin="round"/>
+${hexNut(40)}${hexNut(334)}
+<path d="M142 116V70L158 62V44Q160 32 176 30H244Q260 32 262 44V62L278 70V116H254V88Q252 78 240 78H180Q168 78 166 88V116Z" fill="${h}" stroke="#3f4a54" stroke-width="2" stroke-linejoin="round"/>
+<path d="M158 62H262M183 32V62M237 32V62" stroke="#5d6872" fill="none"/>
+<path d="M142 108h24M254 108h24M142 114h24M254 114h24" stroke="#2f3941"/>
+<g class="pass" fill="#8ec9ee" style="transition:fill .6s">${bore}<rect x="42" y="213" width="34" height="24"/></g>
+<g class="outp" fill="#8ec9ee" style="transition:fill .6s">${out}</g>
+<rect class="cham" x="166" y="79" width="88" height="39" fill="#f5a94a"/>
+<rect class="pool" x="0" y="360" width="420" height="200" fill="#2e8fd0" opacity=".85" clip-path="url(#up-${p})" style="transition:y 1.6s"/>
+${thread(44)}${thread(346)}
+<g transform="${leg}"><rect x="14" y="-18" width="110" height="36" fill="url(#mesh-${p})" stroke="#39444d" stroke-width="2"/>
+<g fill="#5b4327"><circle cx="112" cy="12" r="3"/><circle cx="102" cy="14" r="2"/><circle cx="117" cy="5" r="2.5"/></g>
+<rect class="clog" x="14" y="-18" width="110" height="36" fill="#5b4327" opacity="0"/>
+<rect x="124" y="-35" width="12" height="70" fill="#4a555f"/><rect x="134" y="-40" width="28" height="80" rx="4" fill="${h}" stroke="#3f4a54" stroke-width="2"/><path d="M134 -16h28M134 16h28" stroke="#5d6872"/></g>
+<path d="M164 118h8v8h-8zM186 118h14v10h-14zM220 118h14v10h-14zM250 118h8v8h-8z" fill="#46515b"/>
+<g class="disc" style="transition:transform .12s ease-in"><g class="shake"><path d="M170 106h80l5 4v6l-3 2h-84l-3-2v-6z" fill="${m}" stroke="#1f272e" stroke-width="1.8"/><path class="dheat" d="M170 106h80l5 4v6l-3 2h-84l-3-2v-6z" stroke="#1f272e" stroke-width="1.8" style="transition:fill .3s"/><path d="M178 111h64" stroke="#fff" opacity=".6"/></g></g>
+<g fill="none"><path class="r" d="M4 225H132L172 278"/><path class="r" d="M150 250Q178 318 205 300Q212 280 210 250V124"/><path class="r" d="M210 122Q212 112 228 113Q242 114 242 128V205Q244 225 266 225H416"/><path class="r" d="M210 122Q208 112 192 113Q178 114 178 130"/></g>
+<g class="parts"></g>
+<g class="press" stroke="#c4261d" stroke-width="5" fill="none"><path d="M188 81v18m-7-8l7 9 7-9M232 81v18m-7-8l7 9 7-9"/></g>
+<g class="lift" stroke="#0757c9" stroke-width="4" fill="none"><path d="M154 130v-20m-6 7l6-8 6 8M266 130v-20m-6 7l6-8 6 8"/></g>
+<rect class="bbg" x="112" y="4" width="196" height="23" rx="11"/><text class="badge" x="210" y="20" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff"></text>
+<g class="flow" opacity=".88" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="fin"><path d="M6 225H130L166 273Q173 282 184 274L201 261Q210 253 210 240V122" stroke="#fff" stroke-width="10"/><path d="M6 225H130L166 273Q173 282 184 274L201 261Q210 253 210 240V122" stroke="#0757c9" stroke-width="5"/><path class="dash" d="M6 225H130L166 273Q173 282 184 274L201 261Q210 253 210 240V122" stroke="#9fe0ff" stroke-width="2.5"/><path d="M82 218l9 7-9 7M139 229l3 11-11-2M203 197l7-9 7 9M203 152l7-9 7 9" stroke="#032f73" stroke-width="3"/></g>
+<g class="fout" style="transition:opacity .4s"><path d="M210 122Q212 112 227 112Q242 113 242 128V205Q244 225 266 225H412" stroke="#fff" stroke-width="10"/><path d="M210 122Q212 112 227 112Q242 113 242 128V205Q244 225 266 225H412" stroke="#0b8a4a" stroke-width="5"/><path class="dash" d="M210 122Q212 112 227 112Q242 113 242 128V205Q244 225 266 225H412" stroke="#c8ffd9" stroke-width="2.5"/><path d="M235 165l7 9 7-9M300 218l9 7-9 7M394 217l11 8-11 8" stroke="#04522b" stroke-width="3"/></g>
+<path class="stop" d="M200 130l20 20M220 130l-20 20" stroke="#d01818" stroke-width="6" opacity="0"/>
+${[[26,225],[124,247],[176,296],[210,218],[228,100],[364,225]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="10" fill="${i<4?'#0757c9':'#0b8a4a'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="none">${i+1}</text>`).join('')}
+</g>
+<g class="drain">
+<path d="M225 353L236 367V376" fill="none" stroke="#8b949d" stroke-width="11" stroke-linejoin="round"/>
+<path d="M236 397V408Q236 418 248 418H366" fill="none" stroke="#8a4a22" stroke-width="8"/><path d="M236 397V408Q236 418 248 418H366" fill="none" stroke="#d98a4f" stroke-width="4"/>
+<rect x="228" y="373" width="16" height="6" fill="#8a6a1f"/><rect x="228" y="394" width="16" height="6" fill="#8a6a1f"/>
+<rect x="226" y="378" width="20" height="17" rx="7" fill="#cfa63c" stroke="#6b5214" stroke-width="1.5"/>
+<path d="M226 386h-8" stroke="#6b5214" stroke-width="4"/><rect class="handle" x="188" y="382" width="31" height="8" rx="4" fill="#c62f2f" style="transition:transform .3s"/><g class="spray"></g><circle class="hit" cx="222" cy="386" r="30" fill="transparent" style="cursor:pointer"/>
+<path d="M368 412h40l-5 15h-30z" fill="#59636d"/><path d="M372 416h32" stroke="#aab4bd" stroke-width="2" stroke-dasharray="4 3"/>
+</g>
+<g class="surge" fill="none" style="display:none">
+<path class="sw" d="M242 126V205Q244 225 266 225H420" stroke-width="20" stroke-linejoin="round"/>
+<path class="rush" d="M242 126V205Q244 225 266 225H420" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<rect x="284" y="254" width="132" height="24" rx="12" fill="#0b8a4a"/><text class="stxt" x="350" y="271" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff"></text></g>
+<g class="back" fill="none" stroke-linecap="round">
+<path d="M178 132C178 182 242 182 242 140" stroke="#fff" stroke-width="7"/><path d="M178 132C178 182 242 182 242 140" stroke="#0b8a4a" stroke-width="3.5" stroke-dasharray="5 6"/>
+<path d="M235 150l7-10 7 10" stroke="#04522b" stroke-width="3"/>
+<path d="M106 156H176m-9-5l10 5-10 5" stroke="#334155" stroke-width="1.5"/>
+<text x="4" y="161" font-size="13" font-weight="700" fill="#1f2937" stroke="none">홈 뒤로 연결</text></g>
+<g font-size="14" font-weight="700" fill="#1f2937">${lab('Cap',326,48,263,48)}${lab('Disc',26,100,170,112)}${lab('Seat',26,136,188,124)}${lab('압력 챔버',300,84,240,94)}${lab('출구 링 홈',300,136,246,132)}${lab('Inlet',8,180)}${lab('Outlet',368,180)}${lab('Screen',22,340,165,285)}${lab('청소 마개',292,358,236,346)}${lab('드레인 볼밸브',88,404)}${lab('동튜브 → Scupper',264,404)}${lab('가운데 입구 구멍',272,306,213,270)}</g>
+</svg>`;}
+
+const traps={},NS='http://www.w3.org/2000/svg';
+function initTrap(p){
+  const root=document.getElementById('trap-'+p);root.innerHTML=trapSVG(p);
+  const q=c=>root.querySelector('.'+c),pg=q('parts'),dots=[];
+  [...root.querySelectorAll('.r')].forEach((el,ri)=>{const len=el.getTotalLength(),n=[16,18,26,7][ri];
+    for(let i=0;i<n;i++){const c=document.createElementNS(NS,'ellipse');pg.appendChild(c);
+      dots.push({c,el,len,ri,t:(i+Math.random()*.6)/n,off:Math.random()*2-1,size:.6+Math.random()*.8});}});
+  traps[p]={p,dots,q,open:true,flowing:true,color:'#2e9bd6',ch:.12};
+}
+['struct','fault'].forEach(initTrap);
+
+function setTrap(p,open,chamberOp,flowing,color,fill){
+  const t=traps[p];Object.assign(t,{open,flowing,ch:chamberOp,color:color||'#2e9bd6'});
+  const steam=t.color==='#c0392b',hot=t.color==='#e07b12',clog=p==='fault'&&!flowing&&!steam&&!hot;
+  t.q('fout').style.opacity=open&&flowing?1:.12;t.q('stop').setAttribute('opacity',open?0:1);
+  t.q('flow').classList.toggle('still',!flowing);
+  const T=steam&&open?1:chamberOp,hotCap=T>.45;
+  t.q('dheat').setAttribute('fill',`hsl(${210-200*T} 85% 52%)`);
+  t.q('press').style.display=!open&&hotCap?'':'none';t.q('lift').style.display=open?'':'none';
+  t.q('bbg').setAttribute('fill',hotCap?'#c4261d':'#1668b8');
+  t.q('badge').textContent=`디스크 ${hotCap?'뜨거움':'식음'} · Disc ${open?'열림':'닫힘'}`;
+  const leak=steam&&open,go=open&&flowing;
+  t.q('surge').style.display=go?'':'none';
+  t.q('sw').setAttribute('stroke',leak?'#e3c3bb':hot?'#e39a3c':'#2489d6');
+  t.q('stxt').textContent=leak?'증기 누설 → 리턴':'응축수 → 리턴';
+  const water=hot?'#e9b268':'#8ec9ee';
+  t.q('pass').setAttribute('fill',steam?'#e7b9ad':water);
+  t.q('outp').setAttribute('fill',steam&&open?'#e7b9ad':hot?'#f0cfa2':'#b9dcf3');
+  t.q('disc').style.transform=open?'translateY(-11px)':'none';
+  t.q('cham').style.opacity=Math.max(.15,chamberOp);
+  t.q('clog').setAttribute('opacity',clog?.8:0);
+  const fixed=p==='fault'&&!open;
+  t.q('pool').setAttribute('y',steam&&!open?226:fixed?200:360);
+}
+function tick(now){const s=now/1000;
+  Object.values(traps).forEach(t=>{
+    const steam=t.color==='#c0392b',hot=t.color==='#e07b12',dt=Math.min(.05,(s-(t.last||s)));t.last=s;
+    t.q('shake').setAttribute('transform',steam&&t.open?`translate(0 ${Math.sin(s*47)*1.8}) rotate(${Math.sin(s*31)*1.2} 210 112)`:'');
+    t.dots.forEach(d=>{
+      const down=d.ri>1,move=t.flowing&&(t.open||!down);
+      if(move)d.t=(d.t+dt*(steam?190:down?120:55)/d.len)%1;
+      const k=d.t*d.len,a=d.el.getPointAtLength(k),b=d.el.getPointAtLength(Math.min(d.len,k+2));
+      const ang=Math.atan2(b.y-a.y,b.x-a.x),inCham=down&&a.y<125;
+      const vapor=steam||(hot&&down&&d.size>.9);
+      const w=(d.ri===1?5:7)*d.off+Math.sin(s*5+d.t*30)*1.5;
+      const x=a.x-Math.sin(ang)*w,y=a.y+Math.cos(ang)*w,c=d.c;
+      const r=vapor?(down?6+d.t*9:8)*d.size:2.6*d.size;
+      c.setAttribute('cx',x);c.setAttribute('cy',y);
+      c.setAttribute('rx',vapor?r:r*(move?1.9:1));c.setAttribute('ry',vapor?r*.8:r*.75);
+      c.setAttribute('transform',`rotate(${ang*57.3} ${x} ${y})`);
+      c.setAttribute('fill',vapor?`url(#vap-${t.p})`:hot?'#fff0d6':'#e6f6ff');
+      c.setAttribute('opacity',down&&!(t.open&&t.flowing)?(inCham&&t.ch>.5?.9:0):.9);
+      if(inCham&&!t.open&&t.ch>.5){c.setAttribute('cx',210+d.off*38+Math.sin(s*3+d.t*9)*5);c.setAttribute('cy',92+Math.cos(s*4+d.t*20)*8);c.setAttribute('rx',11*d.size);c.setAttribute('ry',8*d.size);c.setAttribute('transform','');c.setAttribute('fill',`url(#vap-${t.p})`);}
+    });
+  });
+  requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+
+/* drain valve */
+const drainBtns={};
+Object.values(traps).forEach(t=>{
+  const box=document.getElementById('trap-'+t.p),b=document.createElement('button'),msg=document.createElement('div');
+  b.className='dbtn';msg.className='dmsg';box.after(b,msg);
+  const g=t.q('spray'),path=document.createElementNS(NS,'path');
+  path.setAttribute('d','M190 300L225 353L236 367V408Q236 418 248 418H368');path.setAttribute('fill','none');g.appendChild(path);
+  const ds=Array.from({length:30},(_,i)=>{const c=document.createElementNS(NS,'circle');g.appendChild(c);return c;});
+  const len=path.getTotalLength();
+  t.drain=false;
+  const toggle=()=>{t.drain=!t.drain;};
+  b.onclick=toggle;t.q('hit').addEventListener('click',toggle);
+  (function draw(now){
+    const s=(now||0)/1000,steam=t.color==='#c0392b',hot=t.color==='#e07b12';
+    const clog=t.p==='fault'&&!t.flowing&&!steam&&!hot,leak=steam&&t.open;
+    b.textContent=t.drain?'드레인 밸브 닫기':'드레인 밸브 열기';
+    t.q('handle').style.transformOrigin='222px 386px';t.q('handle').style.transform=t.drain?'rotate(-90deg)':'none';
+    const m=!t.drain?'':leak?'증기가 세게 나옵니다. 트랩 누설은 소리와 온도로 따로 확인합니다.':steam?'고인 물이 먼저 나오고 곧 증기가 나옵니다.':clog?'녹물과 찌꺼기가 나옵니다. Screen 블로우다운이 필요합니다.':t.p==='fault'?'뜨거운 물이 계속 나옵니다. 응축수가 차 있습니다.':hot?'뜨거운 물과 재증발 증기가 나옵니다.':'응축수(물)가 나옵니다.';
+    if(t.out)msg.textContent='';else if(msg.textContent!==m)msg.textContent=m;
+    const vaporNow=t.out?t.out==='vapor':leak||(steam&&s%3>1.3);
+    ds.forEach((c,i)=>{
+      const k=(s*.9+i/30)%1,out=k>.7,vapor=vaporNow||(hot&&i%3===0);
+      let x,y;
+      if(!out){const q=path.getPointAtLength(k/.7*len);x=q.x;y=q.y;}
+      else{const u=(k-.7)/.3;x=368+u*(vapor?42:20)+(i%5)*2;y=418+(vapor?-u*30+(i%7-3)*u*5:u*u*12);}
+      c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',out&&vapor?4+(k-.7)*30:2.6);
+      c.setAttribute('fill',vapor&&out?`url(#vap-${t.p})`:clog?'#7a5024':'#1686d9');
+      c.setAttribute('opacity',t.drain&&t.out!=='none'?1:0);
+    });
+    requestAnimationFrame(draw);
+  })();
+});
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='panel-'+b.dataset.tab));
+}));
+
+/* faults */
+const faults={
+ open:{open:true,ch:.12,flow:true,color:'#c0392b',fill:'#f9cdbd',cap:'열린 채 고착: Disc가 안 닫혀 증기가 계속 샙니다. 쉬익 소리와 함께 에너지가 낭비됩니다.'},
+ closed:{open:false,ch:.85,flow:false,color:'#e07b12',fill:'#fde0bd',cap:'닫힌 채 고착: 응축수가 배출되지 않아 히터에 물이 차고, 히터가 식습니다.'},
+ clog:{open:true,ch:.12,flow:false,color:'#2e9bd6',fill:'#d8ecfa',cap:'Screen 막힘: 이물질이 메쉬를 막아 응축수가 트랩까지 못 옵니다. 아래 마개를 열어 Screen을 청소합니다.'}
+};
+function showFault(k){
+  const f=faults[k];setTrap('fault',f.open,f.ch,f.flow,f.color,f.fill);
+  document.getElementById('faultCaption').textContent=f.cap;
+  document.querySelectorAll('[data-fault]').forEach(b=>b.classList.toggle('on',b.dataset.fault===k));
+}
+document.querySelectorAll('[data-fault]').forEach(b=>b.addEventListener('click',()=>showFault(b.dataset.fault)));
+showFault('open');
+const sim={steam:true,T:1,w:60,open:true,auto:true,clock:0};
+const T_=traps.struct;T_.q('pool').style.transition='none';
+function step(dt){
+  if(sim.auto){const c=sim.clock=(sim.clock+dt)%24;sim.steam=c<18;T_.drain=c>3&&c<9;}
+  const d=T_.drain;let cap,out='none',color,flow=false,open=false;
+  if(d){
+    const had=sim.w>0;sim.w=Math.max(0,sim.w-28*dt);sim.open=false;
+    if(had&&sim.w>0){out='water';color=sim.T>.5?'#e07b12':'#2e9bd6';cap='드레인 열림: 고인 응축수가 빠집니다.';}
+    else if(sim.steam){out='vapor';color='#c0392b';sim.T=1;cap='물이 다 빠지고 증기가 차올라 드레인으로 분출합니다. 닫아 주세요.';}
+    else{color='#2e9bd6';cap='스팀 OFF: 남은 물이 모두 빠졌습니다.';}
+  }else if(sim.steam){
+    if(sim.open){
+      open=flow=true;color='#e07b12';sim.w=Math.max(0,sim.w-18*dt);cap='트랩 열림: 입구 압력이 응축수를 밀어냅니다.';
+      if(sim.w<=8){sim.open=false;sim.T=1;}
+    }else{
+      color='#c0392b';sim.w=Math.min(75,sim.w+8*dt);sim.T=Math.max(0,sim.T-.14*dt);
+      cap=sim.T>.55?'트랩 닫힘: 증기를 가두고 열을 줍니다.':'식으면서 응축수가 쌓입니다.';
+      if(sim.T<=.25)sim.open=true;
+    }
+  }else{
+    sim.T=Math.max(0,sim.T-.12*dt);if(sim.T>0)sim.w=Math.min(65,sim.w+9*dt);
+    sim.open=open=sim.T<.3;color=sim.T>.5?'#e07b12':'#2e9bd6';
+    cap=open?'스팀 OFF: 압력이 없어 Disc는 열려도 흐름이 없습니다. 남은 물은 드레인으로 뺍니다.':'스팀 OFF: 식으면서 남은 증기가 물로 변합니다.';
+  }
+  T_.out=out;setTrap('struct',open,sim.T,flow,color);
+  T_.q('pool').setAttribute('y',346-sim.w*1.5);
+  document.getElementById('simCaption').textContent=cap;
+  document.getElementById('tempFill').style.width=sim.T*100+'%';
+  document.getElementById('levelFill').style.width=sim.w+'%';
+  document.getElementById('levelText').textContent=sim.w<1?'없음':sim.w<35?'적음':'많음';
+  const b=document.getElementById('bSteam');b.textContent=sim.steam?'스팀 끄기':'스팀 켜기';b.classList.toggle('on',sim.steam);
+  document.getElementById('bAuto').classList.toggle('on',sim.auto);
+}
+document.getElementById('bSteam').onclick=()=>{sim.auto=false;sim.steam=!sim.steam;if(sim.steam){sim.T=1;sim.open=true;}};
+document.getElementById('bAuto').onclick=()=>{Object.assign(sim,{auto:true,clock:0,w:60,T:1,open:true});};
+document.getElementById('panel-struct').addEventListener('click',e=>{if(e.target.closest('.dbtn,.hit'))sim.auto=false;},true);
+setInterval(()=>step(.1),100);step(0);
+</script>
+</body>
+</html>
