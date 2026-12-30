@@ -218,6 +218,9 @@
   table.form .rowlabel{text-align:left;font-weight:600;white-space:nowrap;background:#f4f6f8}
   table.form .loadlabel{font-weight:700;background:#f4f6f8}
   table.form td.out{color:var(--danger);font-weight:800}
+  table.sign{margin-top:14px}
+  table.sign td.sign-label{font-weight:700;background:#f4f6f8;padding:7px 5px}
+  table.sign td.sign-space{height:78px}
   .preview-cap{font-size:12.5px;color:var(--muted);margin:7px 2px 0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   .export-bar{
@@ -548,6 +551,9 @@ var BMS = [
   {k:"S", en:"Steady"}
 ];
 var FIELDS_PER_GEN = 28; /* 4 steps x (3V + 3Hz + 1 recovery) */
+/* signature (결재) boxes at the very bottom of every report output,
+   in this exact order; blank spaces signed after printing */
+var SIGN_LABELS = ["LQ","QM","CLASS","OWNER"];
 
 function todayISO(){
   var d = new Date();
@@ -1318,10 +1324,21 @@ function previewTableHtml(gi){
   html+='</tr></table>';
   return html;
 }
+function signatureTableHtml(){
+  var html='<table class="form sign"><tr>';
+  SIGN_LABELS.forEach(function(label){
+    html+='<td class="sign-label" style="width:25%">'+label+'</td>';
+  });
+  html+='</tr><tr>';
+  SIGN_LABELS.forEach(function(){
+    html+='<td class="sign-space" style="width:25%"></td>';
+  });
+  return html+'</tr></table>';
+}
 function renderPreview(){
   $("previewHint").textContent = genLetter(state.selectedGen)+") "+genName(state.selectedGen)
     +" 표 · 전체 완성 시 전체 JPG 자동 출력";
-  $("previewWrap").innerHTML = previewTableHtml(state.selectedGen);
+  $("previewWrap").innerHTML = previewTableHtml(state.selectedGen) + signatureTableHtml();
 }
 function renderAll(){
   renderGenGrid(); renderGenKw(); renderStepTabs(); renderStepTitle(); renderStepInputs(); updateNav(); renderPreview();
@@ -1864,15 +1881,19 @@ function exportJpg(onlyGen, auto){
   if(state.ship||state.hull) infoLines.push(["Ship Name", state.ship||"", "Hull No.", state.hull||""]);
   if(state.testedBy||state.witness) infoLines.push(["Tested by", state.testedBy||"", "Witness", state.witness||""]);
   var genBlockH = 48 + (58+58+48+56*5) + 34;
+  var signLabelH=52, signH=150, signGap=16;
+  var canvas=document.createElement("canvas");
+  canvas.width=W;
+  var ctx=canvas.getContext("2d");
+  var FONT='"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif';
+  /* measured only now that ctx/FONT exist (wrapCount needs both) */
   var remarksLines = state.remarks ? wrapCount(state.remarks, CW-24, 30) : 0;
   var H = M + tolRowH*3 + 30 + 64 + 16 + infoLines.length*44 + 30
-        + genList.length*genBlockH + (state.remarks ? 44+remarksLines*40+10 : 0) + M;
-  var canvas=document.createElement("canvas");
-  canvas.width=W; canvas.height=H;
-  var ctx=canvas.getContext("2d");
+        + genList.length*genBlockH + (state.remarks ? 44+remarksLines*40+10 : 0)
+        + signGap + signLabelH + signH + M;
+  canvas.height=H;
   ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
   ctx.fillStyle="#111111"; ctx.strokeStyle="#222222"; ctx.lineWidth=2;
-  var FONT='"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif';
   function cell(x,y,w,h,text,opt){
     opt=opt||{};
     ctx.strokeRect(x,y,w,h);
@@ -2009,7 +2030,19 @@ function exportJpg(onlyGen, auto){
       ctx.fillText(line,M,ry); ry+=40;
     });
     ctx.restore();
+    y=ry;
   }
+  /* signature boxes: four equal columns, label on top, blank below */
+  y+=signGap;
+  var signW=CW/4;
+  SIGN_LABELS.forEach(function(label, i){
+    cell(M+i*signW,y,signW,signLabelH,label,{bold:true,size:31,fill:"#eef2f5"});
+  });
+  y+=signLabelH;
+  SIGN_LABELS.forEach(function(label, i){
+    cell(M+i*signW,y,signW,signH,"",{});
+  });
+  y+=signH;
   /* an automatic individual sheet that completes the set is followed
      by the ALL sheet, so reserve its queue slot up front (1/2, 2/2) */
   var expectedTotal=(auto && typeof onlyGen==="number" && state.count>=2 && allComplete()) ? 2 : 0;
@@ -2174,7 +2207,26 @@ function buildSheetXml(){
     rowHeights[r]=Math.max(30,lines*18);
     put(r,1,state.remarks,S.wrap); merge(r,1,r,13);
     r++;
+    r++; /* blank row before the signature boxes */
   }
+  /* signature boxes: four areas across the 13 columns, label row on
+     top and a tall blank row below for signing; without remarks the
+     generator loop already left one blank row above this */
+  var signRanges=[[1,3],[4,6],[7,9],[10,13]];
+  rowHeights[r]=24;
+  signRanges.forEach(function(range, i){
+    put(r,range[0],SIGN_LABELS[i],S.headFill);
+    merge(r,range[0],r,range[1]);
+    for(var c=range[0]+1;c<=range[1];c++) put(r,c,"",S.headFill);
+  });
+  r++;
+  rowHeights[r]=78;
+  signRanges.forEach(function(range){
+    put(r,range[0],"",S.center);
+    merge(r,range[0],r,range[1]);
+    for(var c=range[0]+1;c<=range[1];c++) put(r,c,"",S.center);
+  });
+  r++;
   function numOrText(v){
     var n=num(v);
     return isNaN(n) ? String(v==null?"":v) : n;
