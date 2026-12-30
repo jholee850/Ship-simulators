@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Governor Test 레포팅앱</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e9eff4; --surface:#ffffff; --surface2:#f2f6f9; --ink:#14232f; --muted:#5b6d7a;
+    --line:#c9d6df; --accent:#0f5e8c; --accent-ink:#ffffff; --accent-soft:#dceef7;
+    --ok:#137a3f; --ok-soft:#e0f2e6; --danger:#c0272d; --danger-soft:#fdecec;
+    --input-bg:#ffffff; --shadow:0 1px 3px rgba(20,45,65,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c141b; --surface:#15212c; --surface2:#1b2a37; --ink:#e8f0f6; --muted:#9db2c1;
+      --line:#2e4354; --accent:#2f8fc4; --accent-ink:#ffffff; --accent-soft:#17384d;
+      --ok:#4cc47c; --ok-soft:#14301f; --danger:#ff7a7e; --danger-soft:#3a1a1c;
+      --input-bg:#0f1b25; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  main{max-width:860px;margin:0 auto;padding:8px 10px 6px}
+  button{font:inherit;cursor:pointer;color:inherit}
+  input,textarea{font:inherit;color:var(--ink)}
+  .toolbar{
+    display:flex;align-items:center;gap:8px;padding:2px 2px 6px;
+  }
+  .save-state{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+  h2{flex-wrap:nowrap;white-space:nowrap}
+  #inputTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .save-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+  .save-dot.pending{background:#d99a16}
+  .btn-new{
+    min-height:32px;padding:4px 11px;border:1px solid var(--line);border-radius:9px;
+    background:var(--surface);font-size:13.5px;font-weight:600;white-space:nowrap;flex:none;
+  }
+  section.card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:11px 12px;margin-bottom:8px;
+  }
+  h2{font-size:17px;margin:0 0 2px;display:flex;align-items:baseline;gap:8px}
+  h2 .no{
+    display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;
+    border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px;align-self:center;
+  }
+  .hint{font-size:13px;color:var(--muted);margin:0 0 7px 30px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+  .grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:9px}
+  .grid3-date{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.4fr)}
+  .field{min-width:0}
+  @media (max-width:430px){ .grid3{gap:7px} }
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:3px;white-space:nowrap}
+  .field label .unit{font-weight:500}
+  .field input,.field textarea{
+    width:100%;min-height:44px;padding:6px 11px;font-size:17.5px;font-weight:600;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--input-bg);outline:none;
+  }
+  .field textarea{font-size:15px;font-weight:500;min-height:56px;resize:vertical;line-height:1.45}
+  .field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field input[type="date"]{font-size:14px;min-width:0;padding:6px 6px}
+  .stepper{display:flex;align-items:stretch;gap:6px}
+  .stepper button{
+    width:38px;min-height:44px;font-size:21px;font-weight:700;border:1.5px solid var(--line);
+    border-radius:10px;background:var(--surface2);flex:none;padding:0;
+  }
+  .stepper button:active{background:var(--accent-soft)}
+  .stepper .count{
+    flex:1;min-width:50px;display:flex;align-items:center;justify-content:center;min-height:44px;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--input-bg);
+    font-size:18px;font-weight:700;white-space:nowrap;
+  }
+  details.other{margin-top:9px;border-top:1px solid var(--line);padding-top:2px}
+  details.other summary{
+    min-height:36px;display:flex;align-items:center;font-size:14.5px;font-weight:600;cursor:pointer;
+    list-style:none;color:var(--accent);white-space:nowrap;
+  }
+  details.other summary::-webkit-details-marker{display:none}
+  details.other summary::after{content:"▾";margin-left:6px;font-size:13px}
+  details.other[open] summary::after{content:"▴"}
+  details.other .grid2{margin-top:2px}
+  details.other .field{margin-bottom:8px}
+  details.other .field:last-child{margin-bottom:2px}
+
+  .gen-grid{display:grid;gap:6px;margin-bottom:8px}
+  .gen-btn{
+    min-height:46px;min-width:0;padding:5px 4px 10px;border:1.5px solid var(--line);border-radius:11px;
+    background:var(--surface2);text-align:center;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  }
+  .gen-btn .name{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:3px;white-space:nowrap;line-height:1.15}
+  .gen-btn .prog{font-size:11.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.15}
+  .gen-btn .bar{
+    position:absolute;left:10px;right:10px;bottom:5px;height:4px;
+    border-radius:2px;background:var(--line);overflow:hidden;
+  }
+  .gen-grid[data-count="5"],.gen-grid[data-count="6"]{gap:5px}
+  .gen-grid[data-count="5"] .gen-btn,.gen-grid[data-count="6"] .gen-btn{padding:5px 2px 10px}
+  .gen-grid[data-count="5"] .name,.gen-grid[data-count="6"] .name{font-size:13.5px}
+  .gen-grid[data-count="5"] .prog,.gen-grid[data-count="6"] .prog{font-size:10.5px}
+  .gen-grid[data-count="5"] .bar,.gen-grid[data-count="6"] .bar{left:7px;right:7px}
+  .gen-btn .bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .2s}
+  .gen-btn.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent) inset}
+  .gen-btn.done .bar i{background:var(--ok)}
+  .gen-btn .check{color:var(--ok);font-weight:800}
+
+  .step-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .step-tab{
+    min-height:42px;padding:3px 2px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    position:relative;
+  }
+  .step-tab .pct{font-size:13.5px;font-weight:700;white-space:nowrap}
+  .step-tab .kw{font-size:11px;color:var(--muted);white-space:nowrap}
+  .step-tab.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent) inset}
+  .step-tab .dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;display:none}
+  .step-tab .dot.bad{display:block;background:var(--danger)}
+  .step-tab .dot.done{display:block;background:var(--ok)}
+  @media (max-width:430px){
+    .step-tab .pct{font-size:12px}
+    .step-tab .kw{font-size:10px}
+  }
+  .btn-gen-jpg{
+    margin-left:auto;min-height:32px;padding:3px 11px;border:1.5px solid var(--accent);
+    border-radius:10px;background:var(--surface2);color:var(--accent);
+    font-size:13.5px;font-weight:700;white-space:nowrap;align-self:center;
+  }
+  .btn-gen-jpg:active{background:var(--accent-soft)}
+  .step-title{font-size:16px;font-weight:700;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .step-title .sub{font-size:13.5px;font-weight:500;color:var(--muted);margin-left:6px}
+  .measure-group{margin-bottom:8px}
+  .measure-group > h3{font-size:14.5px;margin:0 0 4px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .measure-group > h3 .en{font-weight:500}
+  .bms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  @media (max-width:430px){ .bms{gap:7px} }
+  .cell label{display:block;font-size:13px;font-weight:700;margin-bottom:3px;text-align:center;line-height:1.15;white-space:nowrap}
+  .cell label .en{font-size:10.5px;font-weight:500;color:var(--muted);margin-left:4px}
+  .cell input{
+    width:100%;min-height:48px;padding:5px;font-size:20px;font-weight:700;text-align:center;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--input-bg);outline:none;
+  }
+  .cell input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .cell input.out{border-color:var(--danger);background:var(--danger-soft)}
+  .cell .reg{
+    text-align:center;font-size:13.5px;font-weight:700;margin-top:3px;min-height:17px;line-height:1.2;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .cell .reg.out{color:var(--danger)}
+  .cell .reg.in{color:var(--ok)}
+  .recover input{
+    width:100%;min-height:48px;padding:5px 11px;font-size:20px;font-weight:700;text-align:center;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--input-bg);outline:none;
+  }
+  .recover input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .verdict{font-size:14px;font-weight:600;margin:0 0 7px;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .verdict.ok{color:var(--ok)} .verdict.bad{color:var(--danger)} .verdict.idle{color:var(--muted);font-weight:500}
+  .nav-row{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+  .nav-btn{
+    min-height:40px;border-radius:11px;font-size:14.5px;font-weight:700;
+    border:1.5px solid var(--line);background:var(--surface2);padding:6px;white-space:nowrap;
+  }
+  .nav-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .nav-btn:disabled{opacity:.4;cursor:default}
+
+  .preview-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:#fff}
+  table.form{border-collapse:collapse;min-width:740px;width:100%;color:#111;background:#fff;font-size:14.5px}
+  table.form th,table.form td{border:1px solid #333;padding:5px;text-align:center;font-variant-numeric:tabular-nums}
+  table.form .title{font-size:16.5px;font-weight:700;padding:6px}
+  table.form .rowlabel{text-align:left;font-weight:600;white-space:nowrap;background:#f4f6f8}
+  table.form .loadlabel{font-weight:700;background:#f4f6f8}
+  table.form td.out{color:var(--danger);font-weight:800}
+  .preview-cap{font-size:12.5px;color:var(--muted);margin:7px 2px 0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .export-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding:7px 10px calc(7px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .bar-inner{
+    max-width:860px;margin:0 auto;display:grid;gap:8px;
+    grid-template-columns:1.25fr 1.25fr 1fr 1.05fr;
+  }
+  .export-btn{
+    min-height:42px;border-radius:11px;font-size:14.5px;font-weight:800;border:none;
+    display:flex;align-items:center;justify-content:center;padding:4px 2px;white-space:nowrap;
+  }
+  .export-btn.jpg{background:var(--accent);color:var(--accent-ink)}
+  .export-btn.xls{background:#1d7a46;color:#fff}
+  @media (prefers-color-scheme: dark){ .export-btn.xls{background:#1e8a4f} }
+  .export-btn:active{filter:brightness(1.12)}
+  .undo-btn{
+    min-height:42px;border-radius:11px;font-size:13.5px;font-weight:700;
+    border:1.5px solid var(--line);background:var(--surface2);padding:4px 2px;white-space:nowrap;
+  }
+  .undo-btn:disabled{opacity:.35;cursor:default}
+  .undo-btn:not(:disabled):active{background:var(--accent-soft)}
+  @keyframes flashRing{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+  .flash{animation:flashRing 1.1s ease-out 2;border-color:var(--accent) !important}
+
+  .save-back{
+    position:fixed;inset:0;background:var(--bg);z-index:60;display:none;
+  }
+  .save-back.open{display:block}
+  .save-sheet{
+    max-width:860px;height:100%;margin:0 auto;display:flex;flex-direction:column;
+    padding:12px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    outline:none;
+  }
+  .save-head{flex:none;padding:2px 2px 9px}
+  .save-head h3{margin:0;font-size:20px;line-height:1.3}
+  .save-filename{
+    margin:3px 0 0;font-size:13.5px;color:var(--muted);word-break:break-all;line-height:1.4;
+  }
+  .save-preview{
+    flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
+    border:1px solid var(--line);border-radius:12px;background:#fff;
+  }
+  .save-preview img{
+    display:block;width:100%;height:auto;
+    -webkit-touch-callout:default;user-select:auto;
+  }
+  .save-file-info{
+    height:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:10px;padding:24px;text-align:center;color:#14232f;
+  }
+  .save-file-badge{
+    padding:10px 18px;border-radius:10px;background:#1d7a46;color:#fff;
+    font-size:22px;font-weight:800;letter-spacing:.04em;
+  }
+  .save-file-info p{margin:0;font-size:15px;line-height:1.55;color:#43586a;word-break:break-all}
+  .save-hint{
+    flex:none;margin:9px 2px 0;font-size:14px;line-height:1.45;color:var(--ink);
+  }
+  .save-longpress{
+    flex:none;margin:3px 2px 0;font-size:13.5px;line-height:1.45;color:var(--muted);
+  }
+  .save-actions{
+    flex:none;display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:8px;margin-top:10px;
+  }
+  .save-actions button{
+    min-height:52px;border-radius:12px;font-size:15.5px;font-weight:800;padding:6px 4px;
+    white-space:nowrap;
+  }
+  .save-actions .share{background:var(--accent);border:1.5px solid var(--accent);color:var(--accent-ink)}
+  .save-actions .share.unsupported{background:var(--surface2);border-color:var(--line);color:var(--muted)}
+  .save-actions .download{background:var(--surface);border:1.5px solid var(--accent);color:var(--accent)}
+  .save-actions .close{background:var(--surface2);border:1.5px solid var(--line);color:var(--ink)}
+  .save-actions button:active{filter:brightness(1.1)}
+  .modal-back{
+    position:fixed;inset:0;background:rgba(8,18,26,.55);z-index:40;
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-back.open{display:flex}
+  .modal{background:var(--surface);border-radius:18px;padding:22px;max-width:400px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .modal h3{margin:0 0 8px;font-size:18px}
+  .modal p{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.55}
+  .modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal button{min-height:52px;border-radius:12px;font-size:16px;font-weight:700;border:1.5px solid var(--line);background:var(--surface2)}
+  .modal button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .toast{
+    position:fixed;left:50%;bottom:calc(140px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);background:#14232f;color:#fff;
+    padding:12px 20px;border-radius:18px;font-size:15px;font-weight:600;line-height:1.4;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;z-index:80;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+    .flash{animation:none;outline:3px solid var(--accent)}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="toolbar">
+    <div class="save-state"><span class="save-dot" id="saveDot"></span><span id="saveText">입력하면 자동 저장됩니다</span></div>
+    <button type="button" class="btn-new" id="btnNew">새 레포트</button>
+  </div>
+
+  <section class="card" aria-label="기본 정보">
+    <h2><span class="no">1</span>기본 정보</h2>
+    <p class="hint">수량·정격을 정하면 부하 단계 kW 자동 계산</p>
+    <div class="grid2" style="margin-bottom:8px">
+      <div class="field">
+        <label>발전기 수량</label>
+        <div class="stepper">
+          <button type="button" id="countMinus" aria-label="발전기 수량 줄이기">−</button>
+          <div class="count" id="countView">3대</div>
+          <button type="button" id="countPlus" aria-label="발전기 수량 늘리기">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="inHull">Hull No.</label>
+        <input id="inHull" type="text" autocomplete="off" placeholder="예: H1234" />
+      </div>
+    </div>
+    <div class="grid3" style="margin-bottom:8px">
+      <div class="field">
+        <label for="inKw">정격 <span class="unit">kW</span></label>
+        <input id="inKw" type="text" inputmode="decimal" placeholder="980" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="inKva">정격 <span class="unit">kVA</span></label>
+        <input id="inKva" type="text" inputmode="decimal" placeholder="1225" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="inPf"><span class="unit">P.F.</span></label>
+        <input id="inPf" type="text" inputmode="decimal" autocomplete="off" />
+      </div>
+    </div>
+    <div class="grid3 grid3-date">
+      <div class="field">
+        <label for="inRatedV">정격 <span class="unit">V</span></label>
+        <input id="inRatedV" type="text" inputmode="decimal" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="inRatedHz">정격 <span class="unit">Hz</span></label>
+        <input id="inRatedHz" type="text" inputmode="decimal" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="inDate">Test Date</label>
+        <input id="inDate" type="date" />
+      </div>
+    </div>
+    <details class="other" id="otherDetails">
+      <summary>기타 정보 (선박명 · 수행자 등)</summary>
+      <div class="field" style="margin-bottom:8px">
+        <label for="inShip">Ship Name</label>
+        <input id="inShip" type="text" autocomplete="off" style="font-size:15px" />
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="inTestedBy">Tested by</label>
+          <input id="inTestedBy" type="text" autocomplete="off" style="font-size:15px" />
+        </div>
+        <div class="field">
+          <label for="inWitness">Witness</label>
+          <input id="inWitness" type="text" autocomplete="off" style="font-size:15px" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="inRemarks">Remarks</label>
+        <textarea id="inRemarks" placeholder="비고가 있으면 적어 주세요"></textarea>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="inputCard" aria-label="발전기 선택과 측정값 입력">
+    <h2><span class="no">2</span><span id="inputTitle">측정값 입력</span><button type="button" class="btn-gen-jpg" id="btnGenJpg">개별 JPG</button></h2>
+    <p class="hint">발전기 선택 · B/M/S 입력 · Regulation 자동</p>
+    <div class="gen-grid" id="genGrid"></div>
+    <div class="step-tabs" id="stepTabs"></div>
+    <p class="step-title" id="stepTitle"></p>
+    <div id="stepInputs"></div>
+    <p class="verdict idle" id="verdict"></p>
+    <div class="nav-row">
+      <button type="button" class="nav-btn" id="btnPrev">← 이전 단계</button>
+      <button type="button" class="nav-btn primary" id="btnNext">다음 단계 →</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="표 미리보기">
+    <h2><span class="no">3</span>표 미리보기</h2>
+    <p class="hint" id="previewHint">선택한 발전기 표 · 전체 완성 시 전체 JPG 자동 출력</p>
+    <div class="preview-wrap" id="previewWrap"></div>
+    <p class="preview-cap">허용범위 V M −15~+20%·S ±2.5% / Hz M ±10%·S ±5%</p>
+  </section>
+</main>
+
+<div class="export-bar">
+  <div class="bar-inner">
+    <button type="button" class="undo-btn" id="btnUndo" disabled>↩ 되돌리기</button>
+    <button type="button" class="undo-btn" id="btnRedo" disabled>↪ 다시 실행</button>
+    <button type="button" class="export-btn jpg" id="btnJpg">전체 JPG</button>
+    <button type="button" class="export-btn xls" id="btnXls">Excel 출력</button>
+  </div>
+</div>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">새 레포트를 시작할까요?</h3>
+    <p>지금 작성 중인 내용이 모두 지워지고 처음부터 다시 입력합니다. 출력이 끝났는지 먼저 확인해 주세요.</p>
+    <div class="row">
+      <button type="button" id="modalCancel">취소</button>
+      <button type="button" class="danger" id="modalOk">지우고 새로 시작</button>
+    </div>
+  </div>
+</div>
+<div class="save-back" id="saveBack" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+  <div class="save-sheet" id="saveSheet" tabindex="-1">
+    <div class="save-head">
+      <h3 id="saveTitle">저장</h3>
+      <p class="save-filename" id="saveFilename"></p>
+    </div>
+    <div class="save-preview" id="savePreview">
+      <img id="saveImage" alt="생성된 Governor Test JPG 미리보기" />
+      <div class="save-file-info" id="saveFileInfo" hidden>
+        <span class="save-file-badge">XLSX</span>
+        <p id="saveFileName"></p>
+      </div>
+    </div>
+    <p class="save-hint" id="saveHint"></p>
+    <p class="save-longpress" id="saveLongPress">이미지를 길게 눌러 저장할 수도 있습니다</p>
+    <div class="save-actions">
+      <button type="button" class="share" id="btnSaveShare">공유·저장</button>
+      <button type="button" class="download" id="btnSaveDownload">다운로드</button>
+      <button type="button" class="close" id="btnSaveClose">닫기</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var LS_KEY = "governor-test-report-v1";
+var STEP_DEFS = [
+  {from:1,    to:0,    pct:"100→0%"},
+  {from:0,    to:0.33, pct:"0→33%"},
+  {from:0.33, to:0.66, pct:"33→66%"},
+  {from:0.66, to:1,    pct:"66→100%"}
+];
+var BMS = [
+  {k:"B", en:"Before"},
+  {k:"M", en:"Momentary"},
+  {k:"S", en:"Steady"}
+];
+var FIELDS_PER_GEN = 28; /* 4 steps x (3V + 3Hz + 1 recovery) */
+
+function todayISO(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function emptyStep(){ return {v:["","",""], f:["","",""], rec:""}; }
+function emptyGen(){ return {steps:[emptyStep(),emptyStep(),emptyStep(),emptyStep()]}; }
+function defaultState(){
+  var gens=[]; for(var i=0;i<6;i++) gens.push(emptyGen());
+  return {
+    count:3, kw:"", kva:"", pf:"0.8", ratedV:"440", ratedHz:"60", date:todayISO(),
+    ship:"", hull:"", testedBy:"", witness:"", remarks:"",
+    gens:gens, selectedGen:0, selectedStep:0, savedAt:null
+  };
+}
+var state = defaultState();
+var restored = false;
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  if(raw){
+    var parsed = JSON.parse(raw);
+    if(parsed && typeof parsed==="object"){
+      var base = defaultState();
+      for(var key in base){ if(parsed[key]!==undefined) base[key]=parsed[key]; }
+      /* repair gens shape */
+      if(!Array.isArray(base.gens)) base.gens = defaultState().gens;
+      while(base.gens.length<6) base.gens.push(emptyGen());
+      base.gens = base.gens.slice(0,6).map(function(g){
+        var eg = emptyGen();
+        if(g && Array.isArray(g.steps)){
+          for(var s=0;s<4;s++){
+            var st=g.steps[s]; if(!st) continue;
+            if(Array.isArray(st.v)) for(var a=0;a<3;a++) eg.steps[s].v[a]=String(st.v[a]==null?"":st.v[a]);
+            if(Array.isArray(st.f)) for(var b=0;b<3;b++) eg.steps[s].f[b]=String(st.f[b]==null?"":st.f[b]);
+            eg.steps[s].rec = String(st.rec==null?"":st.rec);
+          }
+        }
+        return eg;
+      });
+      base.count = Math.min(6, Math.max(1, parseInt(base.count,10)||3));
+      base.selectedGen = Math.min(base.count-1, Math.max(0, parseInt(base.selectedGen,10)||0));
+      base.selectedStep = Math.min(3, Math.max(0, parseInt(base.selectedStep,10)||0));
+      state = base;
+      restored = !!state.savedAt;
+    }
+  }
+}catch(e){ /* storage unavailable: run in-memory */ }
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function num(s){
+  if(s==null) return NaN;
+  var t = String(s).trim().replace(/,/g,"");
+  if(t==="") return NaN;
+  var n = parseFloat(t);
+  return isFinite(n) ? n : NaN;
+}
+function trimNum(n, dec){
+  if(!isFinite(n)) return "";
+  var s = n.toFixed(dec);
+  if(s.indexOf(".")>=0) s = s.replace(/0+$/,"").replace(/\.$/,"");
+  return s;
+}
+function genName(i){ return "No."+(i+1)+" D/G"; }
+function genLetter(i){ return String.fromCharCode(65+i); }
+
+function stepKwLabel(si){
+  var kw = num(state.kw);
+  if(isNaN(kw)) return "";
+  var d = STEP_DEFS[si];
+  return Math.round(kw*d.from)+"→"+Math.round(kw*d.to)+" kW";
+}
+function regulation(value, rated){
+  var v=num(value), r=num(rated);
+  if(isNaN(v)||isNaN(r)||r===0) return NaN;
+  return (v-r)/r*100;
+}
+function fmtReg(r){
+  if(isNaN(r)) return "—";
+  return (r>0?"+":"")+r.toFixed(2)+"%";
+}
+/* returns true=within, false=out, null=not judged (B or empty) */
+function judged(kind, idx, reg){
+  if(idx===0 || isNaN(reg)) return null;
+  if(kind==="v"){
+    if(idx===1) return reg>=-15 && reg<=20;
+    return Math.abs(reg)<=2.5;
+  }else{
+    if(idx===1) return Math.abs(reg)<=10;
+    return Math.abs(reg)<=5;
+  }
+}
+function filledCount(gi){
+  var c=0, g=state.gens[gi];
+  g.steps.forEach(function(st){
+    st.v.concat(st.f).forEach(function(x){ if(String(x).trim()!=="") c++; });
+    if(String(st.rec).trim()!=="") c++;
+  });
+  return c;
+}
+function stepStatus(gi, si){
+  var st=state.gens[gi].steps[si], filled=0, bad=false;
+  ["v","f"].forEach(function(kind){
+    var rated = kind==="v" ? state.ratedV : state.ratedHz;
+    st[kind].forEach(function(val, idx){
+      if(String(val).trim()!=="") filled++;
+      var j = judged(kind, idx, regulation(val, rated));
+      if(j===false) bad=true;
+    });
+  });
+  if(String(st.rec).trim()!=="") filled++;
+  return {filled:filled, total:7, bad:bad, done:filled===7};
+}
+
+/* ---------- save ---------- */
+var saveTimer=null;
+function save(immediate){
+  state.savedAt = new Date().toISOString();
+  $("saveDot").className = "save-dot pending";
+  clearTimeout(saveTimer);
+  function write(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+    var d=new Date();
+    function p(n){ return (n<10?"0":"")+n; }
+    $("saveText").textContent = "자동 저장됨 "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+    $("saveDot").className = "save-dot";
+  }
+  if(immediate) write();
+  else saveTimer = setTimeout(write, 250);
+}
+
+/* ---------- undo / redo ----------
+   One field edit = one step: a snapshot is taken when a field gains
+   focus and committed to the stack when the field is left (or before
+   navigating / undoing), so typing digit by digit stays one step. */
+var undoStack=[], redoStack=[], pendingEdit=null;
+var HISTORY_MAX=100;
+function cloneState(s){ return JSON.parse(JSON.stringify(s)); }
+function stateFingerprint(s){
+  var c=cloneState(s);
+  delete c.savedAt; delete c.selectedGen; delete c.selectedStep;
+  return JSON.stringify(c);
+}
+function updateUndoButtons(){
+  var u=$("btnUndo"), r=$("btnRedo");
+  u.disabled=!undoStack.length;
+  r.disabled=!redoStack.length;
+}
+function pushHistory(label, loc, snapshot){
+  undoStack.push({label:label, loc:loc, snapshot:snapshot||cloneState(state)});
+  if(undoStack.length>HISTORY_MAX) undoStack.shift();
+  redoStack.length=0;
+  updateUndoButtons();
+}
+function beginEdit(label, loc){
+  commitAndCheck();
+  pendingEdit={label:label, loc:loc, snapshot:cloneState(state)};
+}
+function commitPending(){
+  if(!pendingEdit) return null;
+  var p=pendingEdit; pendingEdit=null;
+  if(stateFingerprint(p.snapshot)!==stateFingerprint(state)){
+    pushHistory(p.label, p.loc, p.snapshot);
+  }
+  return p.loc;
+}
+/* Auto JPGs: the per-generator sheet fires once when a generator goes
+   from incomplete to complete, and the combined ALL sheet fires once
+   when every selected generator (No.1..No.N) is complete. Both are
+   checked when a measurement field is left (not per keystroke, so a
+   half-typed last value never exports), and neither repeats while the
+   state stays complete — editing a value afterwards exports nothing.
+   Undo/redo/new-report only re-sync the baseline, so becoming
+   incomplete via undo and completing again fires once more. */
+var knownComplete=[false,false,false,false,false,false];
+var knownAllComplete=false;
+var pendingAllTimer=null;
+function allComplete(){
+  for(var i=0;i<state.count;i++){
+    if(filledCount(i)!==FIELDS_PER_GEN) return false;
+  }
+  return state.count>0;
+}
+function syncKnownComplete(){
+  for(var i=0;i<6;i++) knownComplete[i]=filledCount(i)===FIELDS_PER_GEN;
+  knownAllComplete=allComplete();
+  cancelPendingAllTimer();
+}
+function checkAllComplete(individualFired){
+  var now=allComplete();
+  var was=knownAllComplete;
+  knownAllComplete=now;
+  if(!now){
+    cancelPendingAllTimer();
+    return;
+  }
+  if(was || state.count<2) return; /* one generator: its own sheet is the whole sheet */
+  if(individualFired){
+    /* the last generator's own JPG just went out; space the ALL sheet
+       ~0.9s behind it so it queues as the second save sheet */
+    cancelPendingAllTimer();
+    pendingAllReserved=true;
+    pendingAllTimer=setTimeout(function(){
+      pendingAllTimer=null;
+      pendingAllReserved=false;
+      if(allComplete() && state.count>=2) exportJpg(null, true);
+      else releaseReservedSaveSlot();
+    }, 900);
+  }else{
+    exportJpg(null, true);
+  }
+}
+function checkGenComplete(gi){
+  var now=filledCount(gi)===FIELDS_PER_GEN;
+  var was=knownComplete[gi];
+  knownComplete[gi]=now;
+  var fired=false;
+  if(now && !was){ exportJpg(gi, true); fired=true; }
+  checkAllComplete(fired);
+  return fired;
+}
+function commitAndCheck(){
+  var loc=commitPending();
+  if(loc && loc.type==="measure") return checkGenComplete(loc.gen);
+  return false;
+}
+function flashEl(el){
+  if(!el) return;
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  setTimeout(function(){ el.classList.remove("flash"); }, 2400);
+}
+function restoreEntry(entry){
+  state=cloneState(entry.snapshot);
+  state.count=Math.min(6,Math.max(1,parseInt(state.count,10)||3));
+  state.selectedGen=Math.min(state.count-1,Math.max(0,parseInt(state.selectedGen,10)||0));
+  state.selectedStep=Math.min(3,Math.max(0,parseInt(state.selectedStep,10)||0));
+  var loc=entry.loc||{type:"top"};
+  if(loc.type==="measure"){
+    state.selectedGen=Math.min(loc.gen,state.count-1);
+    state.selectedStep=loc.step;
+  }
+  fillBasic();
+  renderAll();
+  syncKnownComplete();
+  save(true);
+  updateUndoButtons();
+  if(loc.type==="measure"){
+    $("inputCard").scrollIntoView({behavior:"smooth",block:"start"});
+    var sel='input[data-kind="'+loc.kind+'"]'+(loc.kind==="rec"?"":'[data-idx="'+loc.idx+'"]');
+    flashEl($("stepInputs").querySelector(sel));
+  }else if(loc.type==="basic"){
+    if(["inShip","inTestedBy","inWitness","inRemarks"].indexOf(loc.id)>=0){
+      $("otherDetails").open=true;
+    }
+    var el=$(loc.id);
+    if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); flashEl(el); }
+  }else if(loc.type==="count"){
+    var cv=$("countView");
+    cv.scrollIntoView({behavior:"smooth",block:"center"});
+    flashEl(cv);
+  }else{
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+}
+function doUndo(){
+  commitPending();
+  if(!undoStack.length) return;
+  var entry=undoStack.pop();
+  redoStack.push({label:entry.label, loc:entry.loc, snapshot:cloneState(state)});
+  restoreEntry(entry);
+  toast(entry.label+" 되돌림");
+}
+function doRedo(){
+  commitPending();
+  if(!redoStack.length) return;
+  var entry=redoStack.pop();
+  undoStack.push({label:entry.label, loc:entry.loc, snapshot:cloneState(state)});
+  restoreEntry(entry);
+  toast(entry.label+" 다시 적용");
+}
+$("btnUndo").addEventListener("click", doUndo);
+$("btnRedo").addEventListener("click", doRedo);
+document.addEventListener("keydown", function(ev){
+  if((ev.ctrlKey||ev.metaKey) && !ev.altKey){
+    var k=(ev.key||"").toLowerCase();
+    if(k==="z" && !ev.shiftKey){ ev.preventDefault(); doUndo(); }
+    else if((k==="z" && ev.shiftKey) || k==="y"){ ev.preventDefault(); doRedo(); }
+  }
+});
+
+/* ---------- basic info ---------- */
+var basicMap = [
+  ["inKw","kw"],["inKva","kva"],["inPf","pf"],["inRatedV","ratedV"],["inRatedHz","ratedHz"],
+  ["inDate","date"],["inShip","ship"],["inHull","hull"],["inTestedBy","testedBy"],
+  ["inWitness","witness"],["inRemarks","remarks"]
+];
+function fillBasic(){
+  basicMap.forEach(function(pair){ $(pair[0]).value = state[pair[1]] || ""; });
+  $("countView").textContent = state.count+"대";
+  if(state.ship||state.testedBy||state.witness||state.remarks){
+    $("otherDetails").open = true;
+  }
+}
+function recalcKvaFromKwPf(){
+  var kw=num(state.kw), pf=num(state.pf);
+  if(!isNaN(kw)&&!isNaN(pf)&&pf!==0){
+    state.kva = trimNum(kw/pf, 1);
+    $("inKva").value = state.kva;
+  }
+}
+function recalcPfFromKwKva(){
+  var kw=num(state.kw), kva=num(state.kva);
+  if(!isNaN(kw)&&!isNaN(kva)&&kva!==0){
+    state.pf = trimNum(kw/kva, 3);
+    $("inPf").value = state.pf;
+  }
+}
+var BASIC_LABELS={
+  kw:"정격 kW", kva:"정격 kVA", pf:"역률 P.F.", ratedV:"정격 전압", ratedHz:"정격 주파수",
+  date:"Test Date", ship:"Ship Name", hull:"Hull No.", testedBy:"Tested by",
+  witness:"Witness", remarks:"Remarks"
+};
+basicMap.forEach(function(pair){
+  var el=$(pair[0]), key=pair[1];
+  el.addEventListener("focus", function(){
+    beginEdit(BASIC_LABELS[key]||key, {type:"basic", id:pair[0]});
+  });
+  el.addEventListener("blur", function(){ commitPending(); });
+  el.addEventListener("input", function(){
+    state[key]=el.value;
+    if(key==="kw"||key==="pf") recalcKvaFromKwPf();
+    if(key==="kva") recalcPfFromKwKva();
+    save();
+    renderStepTabs(); renderStepTitle(); updateRegs(); renderPreview();
+  });
+});
+$("countMinus").addEventListener("click", function(){ setCount(state.count-1); });
+$("countPlus").addEventListener("click", function(){ setCount(state.count+1); });
+function setCount(n){
+  n=Math.min(6,Math.max(1,n));
+  if(n===state.count) return;
+  var individualFired=commitAndCheck();
+  pushHistory("발전기 수량", {type:"count"});
+  state.count=n;
+  if(state.selectedGen>=n) state.selectedGen=n-1;
+  $("countView").textContent=n+"대";
+  save(); renderAll();
+  /* shrinking the count can complete the set (fires the ALL sheet);
+     growing it past a completed set re-arms the ALL sheet */
+  checkAllComplete(individualFired);
+}
+
+/* ---------- generator selector ---------- */
+function renderGenGrid(){
+  var html="";
+  for(var i=0;i<state.count;i++){
+    var c=filledCount(i), done=c===FIELDS_PER_GEN;
+    html+='<button type="button" class="gen-btn'+(i===state.selectedGen?" selected":"")+(done?" done":"")+'" data-gen="'+i+'"'
+      +' aria-label="'+genName(i)+" 선택, "+c+"/"+FIELDS_PER_GEN+'칸 입력됨'+(done?", 완료":"")+'">'
+      +'<span class="name">No.'+(i+1)+(done?'<span class="check">✓</span>':"")+'</span>'
+      +'<span class="prog">'+c+"/"+FIELDS_PER_GEN+"</span>"
+      +'<span class="bar"><i style="width:'+Math.round(c/FIELDS_PER_GEN*100)+'%"></i></span></button>';
+  }
+  var grid=$("genGrid");
+  grid.setAttribute("data-count", state.count);
+  grid.style.gridTemplateColumns="repeat("+state.count+",minmax(0,1fr))";
+  grid.innerHTML=html;
+  Array.prototype.forEach.call($("genGrid").querySelectorAll(".gen-btn"), function(btn){
+    btn.addEventListener("click", function(){
+      commitAndCheck();
+      state.selectedGen=parseInt(btn.getAttribute("data-gen"),10);
+      state.selectedStep=0;
+      save(); renderAll();
+    });
+  });
+}
+
+/* ---------- step tabs + inputs ---------- */
+function renderStepTabs(){
+  var html="";
+  for(var si=0;si<4;si++){
+    var st=stepStatus(state.selectedGen, si);
+    var dot = st.bad ? "dot bad" : (st.done ? "dot done" : "dot");
+    var kw=stepKwLabel(si);
+    html+='<button type="button" class="step-tab'+(si===state.selectedStep?" selected":"")+'" data-step="'+si+'">'
+      +'<span class="'+dot+'"></span>'
+      +'<span class="pct">'+STEP_DEFS[si].pct+'</span>'
+      +(kw?'<span class="kw">'+esc(kw)+'</span>':"")
+      +'</button>';
+  }
+  $("stepTabs").innerHTML=html;
+  Array.prototype.forEach.call($("stepTabs").querySelectorAll(".step-tab"), function(btn){
+    btn.addEventListener("click", function(){
+      commitAndCheck();
+      state.selectedStep=parseInt(btn.getAttribute("data-step"),10);
+      save(); renderStepTabs(); renderStepTitle(); renderStepInputs(); updateNav();
+    });
+  });
+}
+function renderStepTitle(){
+  $("inputTitle").textContent = genName(state.selectedGen)+" 측정값 입력";
+  var kw=stepKwLabel(state.selectedStep);
+  $("stepTitle").innerHTML = "부하 단계 "+(state.selectedStep+1)+" · "+STEP_DEFS[state.selectedStep].pct
+    + (kw?' <span class="sub">'+esc(kw)+'</span>':"");
+}
+function cellHtml(kind, idx, value, placeholder){
+  var b=BMS[idx];
+  return '<div class="cell"><label>'+b.k+'<span class="en">'+b.en+'</span></label>'
+    +'<input type="text" inputmode="decimal" autocomplete="off" placeholder="'+placeholder+'" '
+    +'data-kind="'+kind+'" data-idx="'+idx+'" value="'+esc(value)+'" aria-label="'+(kind==="v"?"Voltage":"Frequency")+" "+b.k+'" />'
+    +'<div class="reg" id="reg-'+kind+"-"+idx+'">—</div></div>';
+}
+function renderStepInputs(){
+  var st=state.gens[state.selectedGen].steps[state.selectedStep];
+  var vPh = state.ratedV||"440", fPh = state.ratedHz||"60";
+  var html=""
+    +'<div class="measure-group"><h3>전압 <span class="en">Voltage (V)</span></h3><div class="bms">'
+    + cellHtml("v",0,st.v[0],vPh)+cellHtml("v",1,st.v[1],vPh)+cellHtml("v",2,st.v[2],vPh)
+    +'</div></div>'
+    +'<div class="measure-group"><h3>주파수 <span class="en">Frequency (Hz)</span></h3><div class="bms">'
+    + cellHtml("f",0,st.f[0],fPh)+cellHtml("f",1,st.f[1],fPh)+cellHtml("f",2,st.f[2],fPh)
+    +'</div></div>'
+    +'<div class="measure-group"><h3>회복 시간 <span class="en">Time To Recover (sec)</span></h3>'
+    +'<div class="recover"><input type="text" inputmode="decimal" autocomplete="off" placeholder="예: 3.5" '
+    +'data-kind="rec" value="'+esc(st.rec)+'" aria-label="Time To Recover" /></div></div>';
+  $("stepInputs").innerHTML=html;
+  var inputs=$("stepInputs").querySelectorAll("input");
+  Array.prototype.forEach.call(inputs, function(inp, pos){
+    var kind0=inp.getAttribute("data-kind");
+    var idx0=kind0==="rec"?null:parseInt(inp.getAttribute("data-idx"),10);
+    var fieldLabel=kind0==="rec"?"Time To Recover"
+      :(kind0==="v"?"Voltage ":"Frequency ")+BMS[idx0].k;
+    var editLabel=genName(state.selectedGen)+" "+STEP_DEFS[state.selectedStep].pct+" "+fieldLabel;
+    var editLoc={type:"measure",gen:state.selectedGen,step:state.selectedStep,kind:kind0,idx:idx0};
+    inp.addEventListener("focus", function(){ beginEdit(editLabel, editLoc); });
+    inp.addEventListener("blur", function(){ commitAndCheck(); });
+    inp.addEventListener("input", function(){
+      var kind=inp.getAttribute("data-kind");
+      var cur=state.gens[state.selectedGen].steps[state.selectedStep];
+      if(kind==="rec") cur.rec=inp.value;
+      else cur[kind][parseInt(inp.getAttribute("data-idx"),10)]=inp.value;
+      save(); updateRegs(); renderGenGrid(); renderStepTabs(); renderPreview();
+    });
+    inp.addEventListener("keydown", function(ev){
+      if(ev.key==="Enter"){
+        ev.preventDefault();
+        if(pos<inputs.length-1) inputs[pos+1].focus();
+        else goNext(true);
+      }
+    });
+  });
+  updateRegs();
+}
+function updateRegs(){
+  var st=state.gens[state.selectedGen].steps[state.selectedStep];
+  var judgedCount=0, outCount=0;
+  ["v","f"].forEach(function(kind){
+    var rated = kind==="v" ? state.ratedV : state.ratedHz;
+    for(var idx=0;idx<3;idx++){
+      var reg=regulation(st[kind][idx], rated);
+      var j=judged(kind, idx, reg);
+      if(j!==null){ judgedCount++; if(j===false) outCount++; }
+      var el=$("reg-"+kind+"-"+idx);
+      if(el){
+        el.textContent=fmtReg(reg);
+        el.className="reg"+(j===false?" out":(j===true?" in":""));
+      }
+      var inp=$("stepInputs").querySelector('input[data-kind="'+kind+'"][data-idx="'+idx+'"]');
+      if(inp) inp.className = j===false ? "out" : "";
+    }
+  });
+  var v=$("verdict");
+  if(outCount>0){
+    v.className="verdict bad";
+    v.textContent="허용범위 초과 "+outCount+"개 — 빨간 칸을 확인하세요";
+  }else if(judgedCount===4){
+    v.className="verdict ok";
+    v.textContent="이 단계 M·S 모두 허용범위 이내입니다";
+  }else if(judgedCount>0){
+    v.className="verdict idle";
+    v.textContent="입력한 M·S 값은 허용범위 이내입니다";
+  }else{
+    v.className="verdict idle";
+    v.textContent="M·S 값은 허용범위와 자동 비교됩니다";
+  }
+}
+function updateNav(){
+  var prev=$("btnPrev"), next=$("btnNext");
+  prev.disabled = state.selectedStep===0 && state.selectedGen===0;
+  prev.textContent = state.selectedStep>0 ? "← 이전 단계" : "← 이전 발전기";
+  if(state.selectedStep<3) next.textContent="다음 단계 →";
+  else if(state.selectedGen<state.count-1) next.textContent="다음 발전기 "+genName(state.selectedGen+1)+" →";
+  else next.textContent="마지막 발전기 마지막 단계";
+  next.disabled = state.selectedStep===3 && state.selectedGen>=state.count-1;
+}
+function focusFirstInput(){
+  var first=$("stepInputs").querySelector("input");
+  if(first){ first.focus(); if(first.select) first.select(); }
+}
+function goNext(focus){
+  commitAndCheck();
+  if(state.selectedStep<3) state.selectedStep++;
+  else if(state.selectedGen<state.count-1){ state.selectedGen++; state.selectedStep=0; }
+  else return;
+  save(); renderAll();
+  if(focus) focusFirstInput();
+}
+function goPrev(){
+  commitAndCheck();
+  if(state.selectedStep>0) state.selectedStep--;
+  else if(state.selectedGen>0){ state.selectedGen--; state.selectedStep=3; }
+  else return;
+  save(); renderAll();
+}
+$("btnNext").addEventListener("click", function(){ goNext(true); });
+$("btnPrev").addEventListener("click", function(){ goPrev(); });
+
+/* ---------- preview (form as-is) ---------- */
+function previewTableHtml(gi){
+  var g=state.gens[gi];
+  var html='<table class="form"><tr><td class="title" colspan="13">Governor Test</td></tr>';
+  html+='<tr><td class="loadlabel" rowspan="2">Load</td>';
+  for(var si=0;si<4;si++){
+    var kw=stepKwLabel(si);
+    html+='<td colspan="3"><b>'+esc(kw||STEP_DEFS[si].pct)+'</b></td>';
+  }
+  html+='</tr><tr>';
+  for(var a=0;a<4;a++) html+='<td><b>B</b></td><td><b>M</b></td><td><b>S</b></td>';
+  html+='</tr>';
+  function row(label, kind){
+    var rated = kind==="v" ? state.ratedV : state.ratedHz;
+    var h='<tr><td class="rowlabel">'+label+'</td>';
+    for(var s=0;s<4;s++) for(var i=0;i<3;i++) h+='<td>'+esc(g.steps[s][kind][i])+'</td>';
+    h+='</tr><tr><td class="rowlabel">Regulation (%)</td>';
+    for(var s2=0;s2<4;s2++) for(var i2=0;i2<3;i2++){
+      var reg=regulation(g.steps[s2][kind][i2], rated);
+      var j=judged(kind,i2,reg);
+      h+='<td'+(j===false?' class="out"':'')+'>'+(isNaN(reg)?"":fmtReg(reg).replace("%",""))+'</td>';
+    }
+    return h+'</tr>';
+  }
+  html+=row("Voltage","v")+row("Frequency","f");
+  html+='<tr><td class="rowlabel">Time To Recover</td>';
+  for(var r=0;r<4;r++) html+='<td colspan="3">'+esc(g.steps[r].rec)+'</td>';
+  html+='</tr></table>';
+  return html;
+}
+function renderPreview(){
+  $("previewHint").textContent = genLetter(state.selectedGen)+") "+genName(state.selectedGen)
+    +" 표 · 전체 완성 시 전체 JPG 자동 출력";
+  $("previewWrap").innerHTML = previewTableHtml(state.selectedGen);
+}
+function renderAll(){
+  renderGenGrid(); renderStepTabs(); renderStepTitle(); renderStepInputs(); updateNav(); renderPreview();
+}
+
+/* ---------- new report ---------- */
+$("btnNew").addEventListener("click", function(){ $("modalBack").className="modal-back open"; });
+$("modalCancel").addEventListener("click", function(){ $("modalBack").className="modal-back"; });
+$("modalBack").addEventListener("click", function(ev){
+  if(ev.target===$("modalBack")) $("modalBack").className="modal-back";
+});
+$("modalOk").addEventListener("click", function(){
+  commitPending();
+  pushHistory("새 레포트", {type:"top"});
+  state=defaultState();
+  $("modalBack").className="modal-back";
+  $("otherDetails").open=false;
+  fillBasic(); renderAll(); syncKnownComplete(); save();
+  window.scrollTo({top:0,behavior:"smooth"});
+  toast("새 레포트를 시작합니다");
+});
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.className="toast show";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.className="toast"; }, 2600);
+}
+function triggerDownload(blob, filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+}
+
+/* ---------- save sheet ----------
+   a[download] on a blob URL does not reliably save inside the Android
+   app's WebView, so every export (manual or automatic) opens a
+   full-screen save sheet instead: JPGs show a large preview that can
+   also be long-pressed, and [공유·저장] hands the file to the system
+   share sheet (gallery / files / messenger), which does save locally.
+   [다운로드] keeps the blob download for a browser-opened local file.
+   Exports queue up and show one at a time, so an automatic individual
+   JPG followed by the combined ALL JPG appear as 1/2 then 2/2 and
+   neither can vanish silently. */
+var saveQueue=[], currentSave=null, currentSaveUrl=null;
+var saveSeqTotal=0, saveSeqDone=0;
+var pendingAllReserved=false;
+function releaseReservedSaveSlot(){
+  if(saveSeqTotal>saveSeqDone){
+    saveSeqTotal--;
+    updateSaveTitle();
+  }
+}
+function cancelPendingAllTimer(){
+  if(pendingAllTimer){ clearTimeout(pendingAllTimer); pendingAllTimer=null; }
+  if(pendingAllReserved){
+    pendingAllReserved=false;
+    releaseReservedSaveSlot();
+  }
+}
+function makeShareFile(blob, filename){
+  try{
+    return new File([blob], filename, {type:blob.type||"application/octet-stream", lastModified:Date.now()});
+  }catch(e){
+    return null;
+  }
+}
+function canShareSaveFile(item){
+  if(!item || !item.file) return false;
+  try{
+    return !!(navigator.share && navigator.canShare && navigator.canShare({files:[item.file]}));
+  }catch(e){ return false; }
+}
+function enqueueSave(item, expectedTotal){
+  item.file=makeShareFile(item.blob, item.filename);
+  if(!currentSave && !saveQueue.length && saveSeqDone>=saveSeqTotal){
+    saveSeqDone=0; saveSeqTotal=0;
+  }
+  var outstanding=(currentSave?1:0)+saveQueue.length;
+  if(saveSeqDone+outstanding>=saveSeqTotal) saveSeqTotal++;
+  /* else this file fills a slot reserved for it (the ALL sheet) */
+  if(expectedTotal) saveSeqTotal=Math.max(saveSeqTotal, saveSeqDone+expectedTotal);
+  saveQueue.push(item);
+  if(currentSave) updateSaveTitle();
+  else showNextSave();
+}
+function updateSaveTitle(){
+  if(!currentSave) return;
+  var prefix=saveSeqTotal>1 ? (saveSeqDone+1)+"/"+saveSeqTotal+" " : "";
+  $("saveTitle").textContent=prefix+currentSave.label;
+}
+function showNextSave(){
+  currentSave=saveQueue.shift()||null;
+  if(!currentSave){
+    $("saveBack").className="save-back";
+    document.body.style.overflow="";
+    return;
+  }
+  updateSaveTitle();
+  $("saveFilename").textContent=currentSave.filename;
+  var isJpg=currentSave.kind==="jpg";
+  var img=$("saveImage");
+  if(currentSaveUrl){ URL.revokeObjectURL(currentSaveUrl); currentSaveUrl=null; }
+  if(isJpg){
+    currentSaveUrl=URL.createObjectURL(currentSave.blob);
+    img.src=currentSaveUrl;
+    img.hidden=false;
+    $("saveFileInfo").hidden=true;
+  }else{
+    img.removeAttribute("src");
+    img.hidden=true;
+    $("saveFileName").textContent=currentSave.filename;
+    $("saveFileInfo").hidden=false;
+  }
+  $("savePreview").scrollTop=0;
+  $("saveLongPress").hidden=!isJpg;
+  var shareable=canShareSaveFile(currentSave);
+  $("btnSaveShare").className="share"+(shareable?"":" unsupported");
+  $("saveHint").textContent=shareable
+    ? (isJpg
+      ? "공유·저장을 눌러 갤러리·파일 등에 저장해 주세요."
+      : "공유·저장을 눌러 파일 앱 등에 저장해 주세요.")
+    : (isJpg
+      ? "공유·저장 미지원 — 다운로드하거나 이미지를 길게 눌러 저장해 주세요."
+      : "공유·저장 미지원 — 다운로드를 눌러 주세요.");
+  $("saveBack").className="save-back open";
+  document.body.style.overflow="hidden";
+  $("saveSheet").focus({preventScroll:true});
+}
+function finishCurrentSave(){
+  if(!currentSave) return;
+  var img=$("saveImage");
+  img.removeAttribute("src");
+  if(currentSaveUrl){ URL.revokeObjectURL(currentSaveUrl); currentSaveUrl=null; }
+  currentSave=null;
+  saveSeqDone++;
+  showNextSave();
+}
+$("btnSaveClose").addEventListener("click", finishCurrentSave);
+$("btnSaveDownload").addEventListener("click", function(){
+  if(!currentSave) return;
+  triggerDownload(currentSave.blob, currentSave.filename);
+  toast("다운로드를 시작했습니다");
+  finishCurrentSave();
+});
+$("btnSaveShare").addEventListener("click", function(){
+  var item=currentSave;
+  if(!item) return;
+  if(!canShareSaveFile(item)){
+    toast(item.kind==="jpg"
+      ? "공유·저장 미지원 — 다운로드 또는 길게 눌러 저장해 주세요"
+      : "공유·저장 미지원 — 다운로드를 눌러 주세요");
+    return;
+  }
+  navigator.share({files:[item.file], title:item.filename}).then(function(){
+    toast("공유·저장을 완료했습니다");
+    if(currentSave===item) finishCurrentSave();
+  }).catch(function(err){
+    if(err && err.name==="AbortError") return; /* user cancelled: keep the sheet */
+    toast(item.kind==="jpg"
+      ? "공유에 실패했습니다 — 다운로드 또는 길게 눌러 저장해 주세요"
+      : "공유에 실패했습니다 — 다운로드를 눌러 주세요");
+  });
+});
+document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape" && currentSave) finishCurrentSave();
+});
+function exportDatePart(){
+  return /^\d{4}-\d{2}-\d{2}$/.test(state.date||"") ? state.date : todayISO();
+}
+
+/* ---------- JPG export: draw the form on canvas ---------- */
+function exportJpg(onlyGen, auto){
+  var genList=[];
+  if(typeof onlyGen==="number") genList.push(onlyGen);
+  else for(var gi0=0;gi0<state.count;gi0++) genList.push(gi0);
+  var W=1600, M=70, CW=W-M*2;
+  var labelW=300, groupW=(CW-labelW)/4, cellW=groupW/3;
+  var tolRowH=62;
+  var infoLines=[];
+  if(state.ship||state.hull) infoLines.push(["Ship Name", state.ship||"", "Hull No.", state.hull||""]);
+  if(state.testedBy||state.witness) infoLines.push(["Tested by", state.testedBy||"", "Witness", state.witness||""]);
+  var genBlockH = 48 + (58+58+48+56*5) + 34;
+  var remarksLines = state.remarks ? wrapCount(state.remarks, CW-24, 30) : 0;
+  var H = M + tolRowH*3 + 30 + 64 + 16 + infoLines.length*44 + 30
+        + genList.length*genBlockH + (state.remarks ? 44+remarksLines*40+10 : 0) + M;
+  var canvas=document.createElement("canvas");
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#111111"; ctx.strokeStyle="#222222"; ctx.lineWidth=2;
+  var FONT='"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif';
+  function cell(x,y,w,h,text,opt){
+    opt=opt||{};
+    ctx.strokeRect(x,y,w,h);
+    if(opt.fill){ ctx.save(); ctx.fillStyle=opt.fill; ctx.fillRect(x+1,y+1,w-2,h-2); ctx.restore(); }
+    if(text!=null && text!==""){
+      ctx.save();
+      ctx.font=(opt.bold?"700 ":"400 ")+(opt.size||30)+"px "+FONT;
+      ctx.fillStyle=opt.color||"#111111";
+      ctx.textBaseline="middle";
+      var align=opt.align||"center";
+      ctx.textAlign=align;
+      var tx = align==="left" ? x+16 : (align==="right" ? x+w-16 : x+w/2);
+      ctx.fillText(String(text), tx, y+h/2+1, w-20);
+      ctx.restore();
+    }
+  }
+  function wrapCount(text, maxW, size){
+    ctx.font="400 "+size+"px "+FONT;
+    var lines=0;
+    String(text).split("\n").forEach(function(para){
+      var line="";
+      for(var i=0;i<para.length;i++){
+        if(ctx.measureText(line+para[i]).width>maxW && line){ lines++; line=para[i]; }
+        else line+=para[i];
+      }
+      lines++;
+    });
+    return lines;
+  }
+  var y=M;
+  /* tolerance table */
+  var tolCols=[420,520,520], tx=M;
+  var tolRows=[
+    ["","Momentary","Permanent Variation"],
+    ["Voltage","-15%~+20%","Within ± 2.5%"],
+    ["Frequency","Within ± 10%","Within ± 5%"]
+  ];
+  tolRows.forEach(function(row, ri){
+    var x=M;
+    row.forEach(function(text, ci){
+      cell(x,y,tolCols[ci],tolRowH,text,{bold:ri===0||ci===0,size:31,fill:ri===0?"#eef2f5":null});
+      x+=tolCols[ci];
+    });
+    y+=tolRowH;
+  });
+  ctx.beginPath(); ctx.moveTo(M,M); ctx.lineTo(M+tolCols[0],M+tolRowH); ctx.stroke();
+  y+=30;
+  /* rated header + test date */
+  var headCells=[
+    ["kW",86],["kVA",86],["P.F.",86]
+  ];
+  var headVals=[state.kw,state.kva,state.pf];
+  var hx=M;
+  var valW=170;
+  headCells.forEach(function(pair,i){
+    cell(hx,y,pair[1],64,pair[0],{bold:true,size:30,fill:"#eef2f5"});
+    cell(hx+pair[1],y,valW,64,headVals[i],{size:32});
+    hx+=pair[1]+valW;
+  });
+  var ratedNote=(state.ratedV?state.ratedV+" V":"")+(state.ratedV&&state.ratedHz?" / ":"")+(state.ratedHz?state.ratedHz+" Hz":"");
+  if(ratedNote){
+    ctx.save(); ctx.font="400 27px "+FONT; ctx.fillStyle="#444444"; ctx.textBaseline="middle";
+    ctx.fillText("Rated "+ratedNote, hx+26, y+33); ctx.restore();
+  }
+  ctx.save();
+  ctx.font="700 31px "+FONT; ctx.fillStyle="#111111"; ctx.textBaseline="middle"; ctx.textAlign="right";
+  ctx.fillText("Test Date :  "+(state.date||""), M+CW, y+33);
+  ctx.restore();
+  y+=64+16;
+  infoLines.forEach(function(line){
+    ctx.save(); ctx.font="400 29px "+FONT; ctx.fillStyle="#111111"; ctx.textBaseline="middle";
+    ctx.fillText(line[0]+" :  "+line[1], M, y+22, CW/2-20);
+    ctx.fillText(line[2]+" :  "+line[3], M+CW/2, y+22, CW/2-20);
+    ctx.restore();
+    y+=44;
+  });
+  y+=30;
+  /* generator tables */
+  for(var gidx=0;gidx<genList.length;gidx++){
+    var gi=genList[gidx];
+    var g=state.gens[gi];
+    ctx.save(); ctx.font="700 36px "+FONT; ctx.fillStyle="#111111"; ctx.textBaseline="middle";
+    ctx.fillText(genLetter(gi)+") "+genName(gi), M, y+24);
+    ctx.restore();
+    y+=48;
+    cell(M,y,CW,58,"Governor Test",{bold:true,size:34,fill:"#eef2f5"});
+    y+=58;
+    cell(M,y,labelW,58+48,"Load",{bold:true,size:32,fill:"#eef2f5"});
+    for(var si=0;si<4;si++){
+      cell(M+labelW+si*groupW,y,groupW,58,stepKwLabel(si)||STEP_DEFS[si].pct,{bold:true,size:31});
+    }
+    y+=58;
+    for(var a=0;a<4;a++) for(var b=0;b<3;b++){
+      cell(M+labelW+(a*3+b)*cellW,y,cellW,48,BMS[b].k,{bold:true,size:29});
+    }
+    y+=48;
+    function dataRows(label, kind){
+      var rated = kind==="v" ? state.ratedV : state.ratedHz;
+      cell(M,y,labelW,56,label,{bold:true,size:30,align:"left",fill:"#eef2f5"});
+      for(var s=0;s<4;s++) for(var i=0;i<3;i++){
+        cell(M+labelW+(s*3+i)*cellW,y,cellW,56,g.steps[s][kind][i],{size:31});
+      }
+      y+=56;
+      cell(M,y,labelW,56,"Regulation (%)",{size:27,align:"left",fill:"#eef2f5"});
+      for(var s2=0;s2<4;s2++) for(var i2=0;i2<3;i2++){
+        var reg=regulation(g.steps[s2][kind][i2], rated);
+        var out=judged(kind,i2,reg)===false;
+        cell(M+labelW+(s2*3+i2)*cellW,y,cellW,56,isNaN(reg)?"":fmtReg(reg).replace("%",""),
+          {size:29,bold:out,color:out?"#c0272d":"#111111"});
+      }
+      y+=56;
+    }
+    dataRows("Voltage","v");
+    dataRows("Frequency","f");
+    cell(M,y,labelW,56,"Time To Recover",{size:27,align:"left",fill:"#eef2f5"});
+    for(var r=0;r<4;r++){
+      cell(M+labelW+r*groupW,y,groupW,56,g.steps[r].rec,{size:31});
+    }
+    y+=56+34;
+  }
+  if(state.remarks){
+    ctx.save(); ctx.font="700 30px "+FONT; ctx.fillStyle="#111111"; ctx.textBaseline="middle";
+    ctx.fillText("Remarks", M, y+20); ctx.restore();
+    y+=44;
+    ctx.save(); ctx.font="400 29px "+FONT; ctx.fillStyle="#111111"; ctx.textBaseline="top";
+    var ry=y;
+    String(state.remarks).split("\n").forEach(function(para){
+      var line="";
+      for(var i=0;i<para.length;i++){
+        if(ctx.measureText(line+para[i]).width>CW-10 && line){
+          ctx.fillText(line,M,ry); ry+=40; line=para[i];
+        }else line+=para[i];
+      }
+      ctx.fillText(line,M,ry); ry+=40;
+    });
+    ctx.restore();
+  }
+  /* an automatic individual sheet that completes the set is followed
+     by the ALL sheet, so reserve its queue slot up front (1/2, 2/2) */
+  var expectedTotal=(auto && typeof onlyGen==="number" && state.count>=2 && allComplete()) ? 2 : 0;
+  canvas.toBlob(function(blob){
+    if(!blob){
+      if(auto && typeof onlyGen!=="number") releaseReservedSaveSlot();
+      toast("JPG 파일을 만들지 못했습니다");
+      return;
+    }
+    if(typeof onlyGen==="number"){
+      enqueueSave({
+        kind:"jpg", blob:blob,
+        filename:"Governor_Test_No"+(onlyGen+1)+"_"+exportDatePart()+".jpg",
+        label:auto ? genName(onlyGen)+" 완성 · 개별 JPG" : "개별 JPG · "+genName(onlyGen)
+      }, expectedTotal);
+    }else{
+      enqueueSave({
+        kind:"jpg", blob:blob,
+        filename:"Governor_Test_ALL_"+exportDatePart()+".jpg",
+        label:auto ? "전체 완성 · 전체 JPG" : "전체 JPG"
+      });
+    }
+  },"image/jpeg",0.92);
+}
+$("btnJpg").addEventListener("click", function(){ exportJpg(); });
+$("btnGenJpg").addEventListener("click", function(){
+  commitPending();
+  exportJpg(state.selectedGen, false);
+});
+
+/* ---------- Excel (.xlsx) export, self-contained ---------- */
+function xmlEsc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+function colName(c){ /* 1-based */
+  var s="";
+  while(c>0){ var m=(c-1)%26; s=String.fromCharCode(65+m)+s; c=Math.floor((c-1)/26); }
+  return s;
+}
+function buildSheetXml(){
+  var cells={}; /* "r,c" -> {v, style, formula, cached} */
+  var merges=[]; var rowHeights={};
+  function put(r,c,v,style,formula,cached){
+    cells[r+","+c]={v:v,style:style||0,formula:formula||null,cached:cached};
+  }
+  function merge(r1,c1,r2,c2){ merges.push(colName(c1)+r1+":"+colName(c2)+r2); }
+  var S={center:1,head:2,left:3,boldLeft:4,title:5,headFill:6,label:7,red:8,reg:9,regRed:10,wrap:11,ratedLabel:12};
+  /* tolerance table rows 1-3: A-D / E-H / I-M */
+  var tol=[
+    ["","Momentary","Permanent Variation"],
+    ["Voltage","-15%~+20%","Within ± 2.5%"],
+    ["Frequency","Within ± 10%","Within ± 5%"]
+  ];
+  tol.forEach(function(row,ri){
+    var r=ri+1; rowHeights[r]=24;
+    put(r,1,row[0],S.headFill); merge(r,1,r,4);
+    put(r,5,row[1],ri===0?S.headFill:S.center); merge(r,5,r,8);
+    put(r,9,row[2],ri===0?S.headFill:S.center); merge(r,9,r,13);
+    [2,3,4,6,7,8,10,11,12,13].forEach(function(c){ put(r,c,"",ri===0?S.headFill:S.center); });
+  });
+  /* rated header row 5, rated V/Hz row 6 */
+  rowHeights[5]=26; rowHeights[6]=26;
+  put(5,1,"kW",S.ratedLabel);
+  put(5,2,numOrText(state.kw),S.center); merge(5,2,5,3); put(5,3,"",S.center);
+  put(5,4,"kVA",S.ratedLabel);
+  put(5,5,numOrText(state.kva),S.center); merge(5,5,5,6); put(5,6,"",S.center);
+  put(5,7,"P.F.",S.ratedLabel);
+  put(5,8,numOrText(state.pf),S.center); merge(5,8,5,9); put(5,9,"",S.center);
+  put(5,10,"Test Date",S.ratedLabel);
+  put(5,11,state.date||"",S.center); merge(5,11,5,13); put(5,12,"",S.center); put(5,13,"",S.center);
+  put(6,1,"Rated Voltage (V)",S.ratedLabel); merge(6,1,6,2); put(6,2,"",S.ratedLabel);
+  put(6,3,numOrText(state.ratedV),S.center);
+  put(6,4,"Rated Frequency (Hz)",S.ratedLabel); merge(6,4,6,5); put(6,5,"",S.ratedLabel);
+  put(6,6,numOrText(state.ratedHz),S.center);
+  var ratedVRef="$C$6", ratedHzRef="$F$6";
+  var r=7;
+  if(state.ship||state.hull){
+    rowHeights[r]=22;
+    put(r,1,"Ship Name",S.ratedLabel); merge(r,1,r,2); put(r,2,"",S.ratedLabel);
+    put(r,3,state.ship||"",S.left); merge(r,3,r,6);
+    [4,5,6].forEach(function(c){ put(r,c,"",S.left); });
+    put(r,7,"Hull No.",S.ratedLabel); merge(r,7,r,8); put(r,8,"",S.ratedLabel);
+    put(r,9,state.hull||"",S.left); merge(r,9,r,13);
+    [10,11,12,13].forEach(function(c){ put(r,c,"",S.left); });
+    r++;
+  }
+  if(state.testedBy||state.witness){
+    rowHeights[r]=22;
+    put(r,1,"Tested by",S.ratedLabel); merge(r,1,r,2); put(r,2,"",S.ratedLabel);
+    put(r,3,state.testedBy||"",S.left); merge(r,3,r,6);
+    [4,5,6].forEach(function(c){ put(r,c,"",S.left); });
+    put(r,7,"Witness",S.ratedLabel); merge(r,7,r,8); put(r,8,"",S.ratedLabel);
+    put(r,9,state.witness||"",S.left); merge(r,9,r,13);
+    [10,11,12,13].forEach(function(c){ put(r,c,"",S.left); });
+    r++;
+  }
+  r++; /* blank row */
+  for(var gi=0;gi<state.count;gi++){
+    var g=state.gens[gi];
+    rowHeights[r]=24;
+    put(r,1,genLetter(gi)+") "+genName(gi),S.boldLeft);
+    r++;
+    rowHeights[r]=28;
+    put(r,1,"Governor Test",S.title); merge(r,1,r,13);
+    for(var c=2;c<=13;c++) put(r,c,"",S.title);
+    r++;
+    rowHeights[r]=24;
+    put(r,1,"Load",S.label); merge(r,1,r+1,1);
+    for(var si=0;si<4;si++){
+      var c0=2+si*3;
+      put(r,c0,stepKwLabel(si)||STEP_DEFS[si].pct,S.head);
+      merge(r,c0,r,c0+2);
+      put(r,c0+1,"",S.head); put(r,c0+2,"",S.head);
+    }
+    r++;
+    rowHeights[r]=22;
+    put(r,1,"",S.label);
+    for(var a=0;a<4;a++) for(var b=0;b<3;b++) put(r,2+a*3+b,BMS[b].k,S.head);
+    r++;
+    function dataRows(label, kind){
+      var rated = kind==="v" ? state.ratedV : state.ratedHz;
+      var ratedRef = kind==="v" ? ratedVRef : ratedHzRef;
+      rowHeights[r]=24;
+      put(r,1,label,S.label);
+      for(var s=0;s<4;s++) for(var i=0;i<3;i++){
+        put(r,2+s*3+i,numOrText(g.steps[s][kind][i]),S.center);
+      }
+      var valueRow=r; r++;
+      rowHeights[r]=24;
+      put(r,1,"Regulation (%)",S.label);
+      for(var s2=0;s2<4;s2++) for(var i2=0;i2<3;i2++){
+        var col=2+s2*3+i2, ref=colName(col)+valueRow;
+        var reg=regulation(g.steps[s2][kind][i2], rated);
+        var out=judged(kind,i2,reg)===false;
+        put(r,col,"",out?S.regRed:S.reg,
+          'IF(OR('+ref+'="",'+ratedRef+'=""),"",('+ref+"-"+ratedRef+")/"+ratedRef+"*100)",
+          isNaN(reg)?"":reg);
+      }
+      r++;
+    }
+    dataRows("Voltage","v");
+    dataRows("Frequency","f");
+    rowHeights[r]=24;
+    put(r,1,"Time To Recover",S.label);
+    for(var s3=0;s3<4;s3++){
+      var c1=2+s3*3;
+      put(r,c1,numOrText(g.steps[s3].rec),S.center);
+      merge(r,c1,r,c1+2);
+      put(r,c1+1,"",S.center); put(r,c1+2,"",S.center);
+    }
+    r+=2; /* blank row between generators */
+  }
+  if(state.remarks){
+    put(r,1,"Remarks",S.boldLeft); r++;
+    var lines=String(state.remarks).split("\n").length;
+    rowHeights[r]=Math.max(30,lines*18);
+    put(r,1,state.remarks,S.wrap); merge(r,1,r,13);
+    r++;
+  }
+  function numOrText(v){
+    var n=num(v);
+    return isNaN(n) ? String(v==null?"":v) : n;
+  }
+  /* serialize */
+  var rows={};
+  Object.keys(cells).forEach(function(k){
+    var parts=k.split(","), rr=parseInt(parts[0],10), cc=parseInt(parts[1],10);
+    if(!rows[rr]) rows[rr]=[];
+    rows[rr].push({c:cc,cell:cells[k]});
+  });
+  var sheetRows="";
+  Object.keys(rows).sort(function(a,b){return a-b;}).forEach(function(rr){
+    var h=rowHeights[rr];
+    sheetRows+='<row r="'+rr+'"'+(h?' ht="'+h+'" customHeight="1"':"")+">";
+    rows[rr].sort(function(a,b){return a.c-b.c;}).forEach(function(item){
+      var ref=colName(item.c)+rr, cell=item.cell;
+      var attrs=' r="'+ref+'" s="'+cell.style+'"';
+      if(cell.formula){
+        sheetRows+="<c"+attrs+"><f>"+xmlEsc(cell.formula)+"</f>"
+          +(cell.cached===""||cell.cached==null?"":"<v>"+cell.cached+"</v>")+"</c>";
+      }else if(typeof cell.v==="number"){
+        sheetRows+="<c"+attrs+"><v>"+cell.v+"</v></c>";
+      }else if(cell.v!==""&&cell.v!=null){
+        sheetRows+='<c'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(cell.v)+"</t></is></c>";
+      }else{
+        sheetRows+="<c"+attrs+"/>";
+      }
+    });
+    sheetRows+="</row>";
+  });
+  var cols='<col min="1" max="1" width="22" customWidth="1"/><col min="2" max="13" width="11.5" customWidth="1"/>';
+  var mergeXml = merges.length
+    ? '<mergeCells count="'+merges.length+'">'+merges.map(function(m){return '<mergeCell ref="'+m+'"/>';}).join("")+"</mergeCells>"
+    : "";
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+    +"<cols>"+cols+"</cols>"
+    +"<sheetData>"+sheetRows+"</sheetData>"
+    +mergeXml
+    +'<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+    +'<pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>'
+    +"</worksheet>";
+}
+function buildStylesXml(){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    +'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    +'<numFmts count="1"><numFmt numFmtId="164" formatCode="+0.00;-0.00;0.00"/></numFmts>'
+    +'<fonts count="4">'
+    +'<font><sz val="11"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="14"/><name val="Calibri"/></font>'
+    +'<font><b/><sz val="11"/><color rgb="FFC0272D"/><name val="Calibri"/></font>'
+    +"</fonts>"
+    +'<fills count="4"><fill><patternFill patternType="none"/></fill>'
+    +'<fill><patternFill patternType="gray125"/></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFD9E2EC"/></patternFill></fill>'
+    +'<fill><patternFill patternType="solid"><fgColor rgb="FFEEF2F5"/></patternFill></fill></fills>'
+    +'<borders count="2"><border/>'
+    +'<border><left style="thin"><color rgb="FF333333"/></left><right style="thin"><color rgb="FF333333"/></right>'
+    +'<top style="thin"><color rgb="FF333333"/></top><bottom style="thin"><color rgb="FF333333"/></bottom></border></borders>'
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    +'<cellXfs count="13">'
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'                                   /* 0 default */
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 1 center */
+    +'<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 2 head */
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' /* 3 left */
+    +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' /* 4 boldLeft */
+    +'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 5 title */
+    +'<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 6 headFill */
+    +'<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' /* 7 label */
+    +'<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 8 red */
+    +'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 9 reg */
+    +'<xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 10 regRed */
+    +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>' /* 11 wrap */
+    +'<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' /* 12 ratedLabel */
+    +"</cellXfs>"
+    +'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    +"</styleSheet>";
+}
+/* minimal ZIP writer (stored, no compression) */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE=[];
+    for(var n=0;n<256;n++){
+      var c=n;
+      for(var k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1;
+      CRC_TABLE[n]=c>>>0;
+    }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=CRC_TABLE[(crc^bytes[i])&0xFF] ^ (crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc=new TextEncoder();
+  var chunks=[], central=[], offset=0;
+  var now=new Date();
+  var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((Math.floor(now.getSeconds()/2))&31);
+  var dosDate=(((now.getFullYear()-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  files.forEach(function(f){
+    var name=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data);
+    var local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true); local.setUint16(4,20,true);
+    local.setUint16(6,0x0800,true); /* UTF-8 flag */
+    local.setUint16(8,0,true);      /* stored */
+    local.setUint16(10,dosTime,true); local.setUint16(12,dosDate,true);
+    local.setUint32(14,crc,true);
+    local.setUint32(18,data.length,true); local.setUint32(22,data.length,true);
+    local.setUint16(26,name.length,true); local.setUint16(28,0,true);
+    chunks.push(new Uint8Array(local.buffer), name, data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true); cen.setUint16(10,0,true);
+    cen.setUint16(12,dosTime,true); cen.setUint16(14,dosDate,true);
+    cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true); cen.setUint32(24,data.length,true);
+    cen.setUint16(28,name.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset+=30+name.length+data.length;
+  });
+  var centralSize=central.reduce(function(s,c){return s+c.length;},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true); end.setUint32(16,offset,true);
+  return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),
+    {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function exportExcel(){
+  var files=[
+    {name:"[Content_Types].xml", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      +'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      +'<Default Extension="xml" ContentType="application/xml"/>'
+      +'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      +'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      +'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      +"</Types>"},
+    {name:"_rels/.rels", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      +"</Relationships>"},
+    {name:"xl/workbook.xml", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+      +'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      +'<sheets><sheet name="Governor Test" sheetId="1" r:id="rId1"/></sheets>'
+      +'<calcPr fullCalcOnLoad="1"/></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels", data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      +'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      +'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      +'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      +"</Relationships>"},
+    {name:"xl/styles.xml", data:buildStylesXml()},
+    {name:"xl/worksheets/sheet1.xml", data:buildSheetXml()}
+  ];
+  enqueueSave({
+    kind:"excel", blob:zipStore(files),
+    filename:"Governor_Test_"+exportDatePart()+".xlsx",
+    label:"Excel 출력"
+  });
+}
+$("btnXls").addEventListener("click", exportExcel);
+
+/* ---------- init ---------- */
+fillBasic();
+renderAll();
+syncKnownComplete();
+updateUndoButtons();
+if(restored && state.savedAt){
+  var d=new Date(state.savedAt);
+  function p2(n){ return (n<10?"0":"")+n; }
+  $("saveText").textContent="작성 중이던 내용을 불러왔습니다 · "+p2(d.getHours())+":"+p2(d.getMinutes())+" 저장";
+}
+})();
+</script>
+</body>
+</html>
