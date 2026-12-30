@@ -1042,16 +1042,20 @@ function triggerDownload(blob, filename){
   setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
 }
 
-/* ---------- save sheet ----------
-   a[download] on a blob URL does not reliably save inside the Android
-   app's WebView, so every export (manual or automatic) opens a
-   full-screen save sheet instead: JPGs show a large preview that can
-   also be long-pressed, and [공유·저장] hands the file to the system
-   share sheet (gallery / files / messenger), which does save locally.
-   [다운로드] keeps the blob download for a browser-opened local file.
-   Exports queue up and show one at a time, so an automatic individual
-   JPG followed by the combined ALL JPG appear as 1/2 then 2/2 and
-   neither can vanish silently. */
+/* ---------- export delivery ----------
+   In a top-level browser window (the GitHub link or a local file
+   opened in the browser) every export downloads immediately on the
+   tap, as it did originally — no intermediate sheet.
+   Inside an iframe (e.g. the Muse app screen) a[download] on a blob
+   URL does not reliably save, so exports open a full-screen save
+   sheet instead: JPGs show a large preview that can also be
+   long-pressed, and [공유·저장] hands the file to the system share
+   sheet (gallery / files / messenger), which does save locally.
+   Sheet exports queue up and show one at a time, so an automatic
+   individual JPG followed by the combined ALL JPG appear as 1/2
+   then 2/2 and neither can vanish silently. */
+var IS_TOP_WINDOW=false;
+try{ IS_TOP_WINDOW = window.self===window.top; }catch(e){ IS_TOP_WINDOW=false; }
 var saveQueue=[], currentSave=null, currentSaveUrl=null;
 var saveSeqTotal=0, saveSeqDone=0;
 var pendingAllReserved=false;
@@ -1092,6 +1096,11 @@ function enqueueSave(item, expectedTotal){
   item.mime=item.kind==="jpg" ? JPG_MIME : XLSX_MIME;
   if(item.blob.type!==item.mime){
     item.blob=new Blob([item.blob],{type:item.mime});
+  }
+  if(IS_TOP_WINDOW){
+    triggerDownload(item.blob, item.filename);
+    toast(item.label+" 저장 · "+item.filename);
+    return;
   }
   item.file=makeShareFile(item.blob, item.filename, item.mime);
   if(!currentSave && !saveQueue.length && saveSeqDone>=saveSeqTotal){
