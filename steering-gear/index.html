@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steering Gear 원리 — Ram vs Rotary Vane</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#17202a; --muted:#5b6b7a; --line:#d8e0e7;
+  --blue:#1473c9; --red:#d64541; --green:#1e9e62; --amber:#e08a00; --soft:#eaf2f9;
+  --panel:#eef3f7; --high:#e4572e; --low:#2b7bbb; --teal:#0e9594;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#10161c;--card:#1a232d;--ink:#edf3f8;--muted:#a7b6c4;--line:#33424f;--soft:#1d2f42;--panel:#141e27}
+}
+*{box-sizing:border-box}
+body{word-break:keep-all;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:14px 12px 28px}
+h1{font-size:27px;margin:2px 0 2px;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.chain{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 10px;text-align:center;
+  font-size:19px;font-weight:800;line-height:1.35;margin-bottom:10px}
+.chain small{display:block;font-size:12.5px;font-weight:600;opacity:.75;margin-top:3px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;
+  padding:9px 1px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px}
+.card h2{font-size:19px;margin:0 0 6px}
+.card h3{font-size:15.5px;margin:0 0 6px}
+.key{font-size:16.5px;line-height:1.5;margin:0}
+.small{font-size:13px;color:var(--muted);line-height:1.55}
+svg.diagram{width:100%;height:auto;display:block;background:var(--panel);border-radius:12px}
+.lbl{font-size:12px;font-weight:700;fill:var(--ink)}
+.lbl-sm{font-size:10.5px;font-weight:700;fill:var(--muted)}
+.leader{stroke:var(--muted);stroke-width:1.2}
+.part{stroke:var(--muted);stroke-width:2}
+.hl{stroke:var(--amber)!important;stroke-width:4!important}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.btnrow button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:11px;padding:10px 6px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btnrow button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.btnrow button.warn-on{background:var(--red);border-color:var(--red);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;
+  padding:11px 4px;font-size:15px;font-weight:800;cursor:pointer}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.partgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.partgrid button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;
+  padding:8px 2px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.partgrid button.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.explain{margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5;min-height:46px}
+input[type=range]{width:100%;accent-color:var(--blue);margin:8px 0 2px}
+.angleline{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);font-weight:700}
+.angleline b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.duo .cell{text-align:center}
+.duo svg.diagram{height:122px}
+.duo .name{font-weight:800;font-size:15px;margin-bottom:5px}
+.duo .tq{font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
+.duo .tq b{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;margin-top:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.legend .lg-high::before{background:var(--high)}
+.legend .lg-low::before{background:var(--low)}
+.ledrow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.ledbox{flex:1 1 40%;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--panel);
+  font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.led{width:11px;height:11px;border-radius:50%;background:#9aa7b1;flex:none}
+.led.on{background:var(--green);box-shadow:0 0 7px var(--green)}
+.led.bad{background:var(--red);box-shadow:0 0 7px var(--red)}
+.led.amber{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+.steps{margin:0;padding-left:20px;font-size:15px;line-height:1.65}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sumbox{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel)}
+.sumbox h3{margin:0 0 5px}
+.sumbox ul{margin:0;padding-left:16px;font-size:13.5px;line-height:1.55}
+details{margin-top:10px}
+summary{font-weight:800;font-size:14.5px;cursor:pointer;padding:6px 0}
+details .small{margin:4px 0}
+.flowline{stroke:var(--muted);stroke-width:3;fill:none;opacity:.35}
+.flowline.active{stroke:var(--high);opacity:1;stroke-dasharray:7 6;animation:dash 0.7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-13}}
+.box{fill:var(--card);stroke:var(--muted);stroke-width:2}
+.steel{fill:#c7d2dc;stroke:#54687a;stroke-width:2}
+.steel-d{fill:#8fa3b5;stroke:#54687a;stroke-width:2}
+.steel-l{fill:#e8eff4;stroke:#54687a;stroke-width:2}
+.cast{fill:#5f7488;stroke:#3d4f61;stroke-width:2}
+.motor-b{fill:#2e6da4;stroke:#1d4e79;stroke-width:2}
+.tank-b{fill:#7d94a8;stroke:#54687a;stroke-width:2}
+.bolt{fill:#43576a}
+.steel[fill="none"],.cast[fill="none"],.steel-d[fill="none"]{fill:none}
+@media (prefers-color-scheme: dark){
+.steel{fill:#5b7185}.steel-d{fill:#46596b}.steel-l{fill:#93a9bc}
+.cast{fill:#3d5064}.tank-b{fill:#4d6379}.bolt{fill:#c9d6e1}
+}
+g.box-on>rect.box{stroke:var(--green);stroke-width:3.5}
+.hidden{display:none}
+.rudder-sway{transform-origin:180px 309px;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:scaleX(1)}25%{transform:scaleX(.8)}50%{transform:scaleX(1)}75%{transform:scaleX(.8)}}
+.mini-tiller{transform-box:view-box;transform-origin:112px 219px;animation:miniTiller 3.4s ease-in-out infinite}
+@keyframes miniTiller{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-6deg)}50%{transform:rotate(0deg)}75%{transform:rotate(6deg)}}
+.mini-ram-a{animation:miniRamA 3.4s ease-in-out infinite}
+.mini-ram-b{animation:miniRamB 3.4s ease-in-out infinite}
+@keyframes miniRamA{0%,100%{transform:translateY(0)}25%{transform:translateY(3px)}50%{transform:translateY(0)}75%{transform:translateY(-3px)}}
+@keyframes miniRamB{0%,100%{transform:translateY(0)}25%{transform:translateY(-3px)}50%{transform:translateY(0)}75%{transform:translateY(3px)}}
+.mini-rotor{transform-box:view-box;transform-origin:248px 219px;animation:miniRotor 3.4s ease-in-out infinite}
+@keyframes miniRotor{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}50%{transform:rotate(0deg)}75%{transform:rotate(-11deg)}}
+@media (prefers-reduced-motion: reduce){.rudder-sway,.mini-tiller,.mini-ram-a,.mini-ram-b,.mini-rotor{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Steering Gear</h1>
+  <p class="sub">Ram Type vs Rotary Vane Type · 구조와 장단점 비교</p>
+  <div class="chain">조타 명령 → 유압 → Rudder 회전
+    <small>차이는 마지막 Actuator뿐입니다</small></div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="0" class="on">① 전체 흐름</button>
+    <button data-tab="1">② 구조 비교</button>
+    <button data-tab="2">③ 작동 비교</button>
+    <button data-tab="3">④ 고장·정리</button>
+  </div>
+
+  <!-- ① 전체 흐름 -->
+  <section class="tabpage" id="page0">
+    <div class="card">
+      <h2>유압은 Power Pack이 만듭니다</h2>
+      <p class="key">Power Pack은 <b>하나</b>이고 그 안에 Motor No.1·No.2가 있습니다. Power 판넬이 No.1·No.2로 나뉘어, No.1은 <b>Y-Δ 기동</b>, No.2는 Emergency 전원으로 <b>DOL 기동</b>입니다.</p>
+      <svg class="diagram" viewBox="0 0 360 388" style="margin-top:10px" aria-label="Steering Gear 전체 흐름">
+        <rect class="box" x="118" y="6" width="124" height="32" rx="9"/>
+        <text class="lbl" x="180" y="27" text-anchor="middle">조타 명령</text>
+        <path class="flowline" id="fl-cmd1" d="M150 38 L92 48"/>
+        <path class="flowline" id="fl-cmd2" d="M210 38 L268 48"/>
+        <rect class="box" x="14" y="48" width="156" height="40" rx="9"/>
+        <text class="lbl" x="92" y="66" text-anchor="middle">Power 판넬 No.1</text>
+        <text class="lbl" x="92" y="82" text-anchor="middle" fill="#1473c9">Y-Δ 기동</text>
+        <rect class="box" x="190" y="48" width="156" height="40" rx="9"/>
+        <text class="lbl" x="268" y="66" text-anchor="middle">Power 판넬 No.2</text>
+        <text class="lbl" x="268" y="82" text-anchor="middle" fill="#d64541">DOL · Emergency</text>
+        <path class="flowline" d="M92 88 L92 98"/>
+        <path class="flowline" d="M268 88 L268 98"/>
+        <rect class="box" x="14" y="98" width="332" height="74" rx="10" fill="var(--card)"/>
+        <text class="lbl" x="180" y="114" text-anchor="middle">Hydraulic Power Pack (하나)</text>
+        <g id="hpu1"><rect class="motor-b" x="51" y="125" width="54" height="30" rx="7"/><line x1="58" y1="126" x2="58" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="66" y1="126" x2="66" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="74" y1="126" x2="74" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="82" y1="126" x2="82" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="90" y1="126" x2="90" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="98" y1="126" x2="98" y2="154" stroke="#1d4e79" stroke-width="2.5"/><rect class="steel-d" x="67" y="116" width="22" height="10" rx="2"/><rect class="cast" x="109" y="129" width="20" height="24" rx="4"/><circle cx="119" cy="141" r="6" fill="var(--panel)" stroke="#3d4f61" stroke-width="2"/><text class="lbl" x="85" y="166" text-anchor="middle">Motor No.1</text></g>
+        <g id="hpu2"><rect class="motor-b" x="227" y="125" width="54" height="30" rx="7"/><line x1="234" y1="126" x2="234" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="242" y1="126" x2="242" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="250" y1="126" x2="250" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="258" y1="126" x2="258" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="266" y1="126" x2="266" y2="154" stroke="#1d4e79" stroke-width="2.5"/><line x1="274" y1="126" x2="274" y2="154" stroke="#1d4e79" stroke-width="2.5"/><rect class="steel-d" x="243" y="116" width="22" height="10" rx="2"/><rect class="cast" x="285" y="129" width="20" height="24" rx="4"/><circle cx="295" cy="141" r="6" fill="var(--panel)" stroke="#3d4f61" stroke-width="2"/><text class="lbl" x="261" y="166" text-anchor="middle">Motor No.2</text></g>
+        <rect class="tank-b" x="158" y="122" width="44" height="34" rx="4"/>
+        <rect x="161" y="134" width="38" height="19" fill="#e8a33d" opacity=".75"/>
+        <rect class="steel-d" x="173" y="116" width="14" height="7" rx="2"/>
+        <text class="lbl-sm" x="180" y="166" text-anchor="middle">Oil Tank</text>
+        <path class="flowline" id="fl-h1" d="M92 172 L92 180 L180 180"/>
+        <path class="flowline" id="fl-h2" d="M268 172 L268 180 L180 180"/>
+        <path class="flowline" id="fl-act" d="M180 180 L180 190"/>
+        <rect class="box" x="44" y="190" width="272" height="74" rx="10"/>
+        <line x1="180" y1="190" x2="180" y2="264" stroke="var(--line)" stroke-width="2"/>
+        <g>
+          <rect class="steel" x="66" y="202" width="20" height="34" rx="4"/>
+          <rect class="steel" x="138" y="202" width="20" height="34" rx="4"/>
+          <line class="mini-ram-a" x1="76" y1="202" x2="76" y2="236" stroke="#54687a" stroke-width="5"/>
+          <line class="mini-ram-b" x1="148" y1="202" x2="148" y2="236" stroke="#54687a" stroke-width="5"/>
+          <g class="mini-tiller"><rect class="cast" x="70" y="214" width="84" height="11" rx="5"/>
+          <circle class="steel-l" cx="112" cy="219" r="11"/></g>
+          <text class="lbl" x="112" y="256" text-anchor="middle">Ram Type</text>
+        </g>
+        <g>
+          <circle class="cast" cx="248" cy="219" r="24" fill="none" stroke-width="6"/>
+          <g class="mini-rotor"><circle class="steel" cx="248" cy="219" r="9"/>
+          <path d="M248 210 L248 197 M256 224 L267 230 M240 224 L229 230" stroke="#2e6da4" stroke-width="7" stroke-linecap="round"/></g>
+          <text class="lbl" x="248" y="256" text-anchor="middle">Rotary Vane</text>
+        </g>
+        <path class="flowline" id="fl-rud" d="M180 264 L180 276"/>
+        <!-- stern side profile: hull bottom, stock, spade rudder -->
+        <path d="M56 292 L166 292" fill="none" stroke="var(--muted)" stroke-width="2.5"/>
+        <text class="lbl-sm" x="62" y="284">선체</text>
+        <rect class="steel-l" x="173" y="276" width="14" height="34" rx="3"/>
+        <rect class="steel-d" x="168" y="300" width="24" height="9" rx="3"/>
+        <g class="rudder-sway"><path d="M164 309 L226 309 Q238 309 237 322 L232 362 Q230 374 216 374 L178 374 Q164 374 163 360 L162 322 Q162 309 164 309 Z"
+              fill="var(--blue)" opacity=".72" stroke="#0f5b9e" stroke-width="2.5"/>
+        <path d="M180 312 L180 370" stroke="#0f5b9e" stroke-width="2" opacity=".55"/></g>
+        <text class="lbl" x="252" y="330">Rudder</text>
+        <line class="leader" x1="238" y1="326" x2="248" y2="326"/>
+        <text class="lbl-sm" x="252" y="292">Rudder Stock</text>
+        <line class="leader" x1="190" y1="288" x2="248" y2="288"/>
+      </svg>
+      <div class="btnrow">
+        <button id="run1" class="on">No.1 운전</button>
+        <button id="run2">No.2 운전</button>
+      </div>
+      <p class="small" style="margin:10px 0 0">목표 각도에 도달하면 피드백이 유압 공급을 줄이거나 멈춰서 Rudder가 그 각도에 섭니다.</p>
+    </div>
+  </section>
+
+  <!-- ② 구조 비교 -->
+  <section class="tabpage hidden" id="page1">
+    <div class="card">
+      <div class="seg" id="typeSeg">
+        <button data-type="ram" class="on">Ram Type</button>
+        <button data-type="vane">Rotary Vane</button>
+      </div>
+      <div id="structSvg"></div>
+      <div class="angleline"><span>Rudder 각도</span><b id="structAngle">0°</b><span>-35° ~ +35°</span></div>
+      <input type="range" id="structSlider" min="-35" max="35" step="1" value="0">
+      <div class="partgrid" id="partGrid"></div>
+      <div class="explain" id="partExplain"></div>
+    </div>
+  </section>
+
+  <!-- ③ 작동 비교 -->
+  <section class="tabpage hidden" id="page2">
+    <div class="card">
+      <h2>같은 명령, 두 가지 움직임</h2>
+      <p class="key">목표 각도를 누르면 두 타입이 동시에 Rudder를 돌립니다.</p>
+      <div class="duo" style="margin-top:10px">
+        <div class="cell"><div class="name">Ram Type</div><div id="opRam"></div>
+          <div class="tq">상대 토크 <b id="tqRam">×1.00</b></div></div>
+        <div class="cell"><div class="name">Rotary Vane</div><div id="opVane"></div>
+          <div class="tq">상대 토크 <b id="tqVane">×1.00</b></div></div>
+      </div>
+      <div class="angleline" style="margin-top:6px"><span>현재 각도</span><b id="opAngle">0°</b><span id="opTarget">목표 0°</span></div>
+      <div class="btnrow" id="targetBtns">
+        <button data-t="-35">-35°</button><button data-t="-15">-15°</button>
+        <button data-t="0">0°</button><button data-t="15">+15°</button><button data-t="35">+35°</button>
+      </div>
+      <div class="legend"><span class="lg-high">고압 오일</span><span class="lg-low">저압·복귀 오일</span></div>
+    </div>
+    <div class="card">
+      <h3>각도에 따른 토크</h3>
+      <div id="graph"></div>
+      <p class="small" style="margin:6px 0 0">같은 유압에서 낼 수 있는 토크 능력 비교입니다. Ram은 Rapson Slide라 각도가 커질수록 유효 지렛대가 길어져 35°에서 약 ×1.49가 되고, Rotary Vane은 각도와 무관하게 거의 일정합니다. 실제 운전 토크는 물이 Rudder를 미는 힘만큼만 생기고, 마찰 때문에 실제 증가폭은 이보다 조금 작습니다.</p>
+    </div>
+  </section>
+
+  <!-- ④ 고장·정리 -->
+  <section class="tabpage hidden" id="page3">
+    <div class="card">
+      <h2>고장이 나면 어떻게 버티나요</h2>
+      <div class="btnrow" id="faultBtns" style="margin-top:0">
+        <button data-f="standby" class="on">예비 펌프 자동 기동</button>
+        <button data-f="blackout">주전원 상실</button>
+        <button data-f="gland">Ram Gland 누유</button>
+        <button data-f="vane">Vane 내부 누유</button>
+      </div>
+      <div class="ledrow" style="margin-top:12px">
+        <div class="ledbox"><span class="led" id="ledMain"></span>주전원</div>
+        <div class="ledbox"><span class="led" id="ledEmerg"></span>Emergency 전원</div>
+        <div class="ledbox"><span class="led" id="ledNo1"></span>No.1 펌프</div>
+        <div class="ledbox"><span class="led" id="ledNo2"></span>No.2 펌프</div>
+      </div>
+      <ol class="steps" id="faultSteps"></ol>
+      <p class="small" id="faultNote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h3>장단점 한눈에</h3>
+      <div class="grid2">
+        <div class="sumbox"><h3>Ram Type</h3><ul>
+          <li>큰 토크</li><li>4-Ram 한 쌍 격리</li>
+          <li>외부 부품 점검 쉬움</li>
+          <li>넓은 면적·무거움</li>
+          <li>연결부 윤활·마모</li></ul></div>
+        <div class="sumbox"><h3>Rotary Vane</h3><ul>
+          <li>콤팩트·가벼움</li>
+          <li>움직이는 부품 적음</li>
+          <li>내부 누유 안 보임</li>
+          <li>Seal 교체 시 개방</li></ul></div>
+      </div>
+      <details>
+        <summary>자세히 보기 · 약자와 기준</summary>
+        <p class="small"><b>DOL</b> = Direct On Line = 전압을 바로 거는 직입 기동입니다.</p>
+        <p class="small"><b>Y-Δ</b> = Star-Delta = Y 결선으로 전류를 줄여 기동한 뒤 Δ 결선으로 바꾸는 기동입니다.</p>
+        <p class="small"><b>Actuator</b> = 유압을 받아 실제로 Rudder를 움직이는 구동부입니다.</p>
+        <p class="small"><b>적용 선박</b> — 경향일 뿐 절대 기준은 아닙니다. Ram은 2-Ram이 중소형선, 4-Ram이 대형선·탱커에 흔하고, 제조사 기준으로 약 5,000dwt부터 최대형 선박까지 적용됩니다. Rotary Vane은 중·대형선에 쓰이며 약 10,000dwt부터 최대형까지, 100,000dwt 이상 탱커용 이중 구조 모델도 있습니다. 큰 Rudder 각도가 필요한 선박용 모델도 있습니다. 선택 기준은 필요 토크, 설치 공간, 이중화 요구, 정비 방식입니다.</p>
+        <p class="small">펌프 형식과 제어 방식은 현장 확인 후 반영합니다.</p>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rad=d=>d*Math.PI/180;
+const HIGH='#e4572e', LOW='#2b7bbb', PALE_H='#f6c9b8', PALE_L='#bcd9ef';
+
+/* ---------- tabs ---------- */
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.tabpage').forEach((p,i)=>p.classList.toggle('hidden',i!=b.dataset.tab));
+});
+
+/* ---------- ① flow ---------- */
+function setPump(n){
+  $('#run1').classList.toggle('on',n===1); $('#run2').classList.toggle('on',n===2);
+  $('#hpu1').classList.toggle('box-on',n===1); $('#hpu2').classList.toggle('box-on',n===2);
+  $('#fl-cmd1').classList.toggle('active',n===1); $('#fl-cmd2').classList.toggle('active',n===2);
+  $('#fl-h1').classList.toggle('active',n===1); $('#fl-h2').classList.toggle('active',n===2);
+  $('#fl-act').classList.add('active'); $('#fl-rud').classList.add('active');
+}
+$('#run1').onclick=()=>setPump(1); $('#run2').onclick=()=>setPump(2); setPump(1);
+
+/* ---------- SVG builders ---------- */
+function ramSVG(angle,dir,hl,labels,compact){
+  // 4-Ram plan view, drawn like the real gear: bedplate, flanged cylinders
+  // with tie rods and gland housings, polished rams, U-fork crossheads,
+  // one fixed-length tiller keyed to the round rudder stock.
+  const cx=180, cy=126, R=78, th=rad(angle), dy=R*Math.tan(th);
+  const hlCls=p=>hl===p?' hl':'';
+  const fr=[cx+R, cy-dy], af=[cx-R, cy+dy];
+  const hi=dir===0?PALE_L:HIGH, lo=dir===0?PALE_L:LOW;
+  const fillFT=dir>0?lo:hi, fillFB=dir>0?hi:lo;
+  const fillAT=dir>0?hi:lo, fillAB=dir>0?lo:hi;
+  let s=`<svg class="diagram" viewBox="${compact?'18 0 324 252':'0 0 360 252'}" aria-label="Ram Type 구조">`;
+  // bedplate / foundation
+  s+=`<rect x="52" y="6" width="256" height="240" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>`;
+  [[64,18],[296,18],[64,234],[296,234]].forEach(q=>{s+=`<circle class="bolt" cx="${q[0]}" cy="${q[1]}" r="4"/>`;});
+  // rudder blade toward stern, under the tiller, rotating with angle
+  const bl=62, bw=10;
+  const tip=[cx-bl*Math.cos(th), cy+bl*Math.sin(th)];
+  const perp=[Math.sin(th)*bw, Math.cos(th)*bw];
+  s+=`<polygon points="${cx-perp[0]},${cy-perp[1]} ${cx+perp[0]},${cy+perp[1]} ${tip[0]},${tip[1]}" fill="var(--blue)" opacity=".55" stroke="var(--blue)" stroke-width="1.5"/>`;
+  // tiller: one fixed-length tapered bar, fore and aft arms, never stretches
+  const tdir=[Math.cos(th),-Math.sin(th)], tperp=[Math.sin(th),Math.cos(th)];
+  const tL=114, tWr=15, tWt=9;
+  const P=(l,w)=>[cx+l*tdir[0]+w*tperp[0], cy+l*tdir[1]+w*tperp[1]];
+  const tc=[P(-tL,-tWt),P(0,-tWr),P(tL,-tWt),P(tL,tWt),P(0,tWr),P(-tL,tWt)];
+  s+=`<polygon class="cast${hlCls('tiller')}" points="${tc.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`;
+  // cylinders: barrel, outer end-cap flange with bolts, tie rods, oil port
+  const cyl=(x,top,fill)=>{
+    const y0=top?14:182, y1=top?70:238, capY=top?14:224, portX=x+(x<cx?-30:30);
+    let g=`<rect class="part${hlCls('cylinder')}" x="${x-23}" y="${y0}" width="46" height="56" rx="6" style="fill:${fill}" fill-opacity=".55"/>`;
+    g+=`<rect class="steel-d${hlCls('cylinder')}" x="${x-27}" y="${capY}" width="54" height="14" rx="4"/>`;
+    [-18,-6,6,18].forEach(o=>{g+=`<circle class="bolt" cx="${x+o}" cy="${capY+7}" r="2.6"/>`;});
+    g+=`<line x1="${x-27}" y1="${top?28:224}" x2="${x-27}" y2="${top?70:182}" stroke="#54687a" stroke-width="3"/>`;
+    g+=`<line x1="${x+27}" y1="${top?28:224}" x2="${x+27}" y2="${top?70:182}" stroke="#54687a" stroke-width="3"/>`;
+    g+=`<rect class="steel-d" x="${portX-7}" y="${top?30:208}" width="14" height="14" rx="3"/>`;
+    g+=`<circle cx="${portX}" cy="${top?37:215}" r="3.5" fill="var(--panel)" stroke="#54687a" stroke-width="1.5"/>`;
+    return g;
+  };
+  s+=cyl(af[0],true,fillAT)+cyl(af[0],false,fillAB)+cyl(fr[0],true,fillFT)+cyl(fr[0],false,fillFB);
+  // gland housings: stepped rings where the ram leaves the cylinder
+  const gland=(x,top)=>{
+    const y=top?70:168;
+    return `<rect class="steel-d${hlCls('gland')}" x="${x-17}" y="${y}" width="34" height="8" rx="2"/>`
+         + `<rect class="part${hlCls('gland')}" x="${x-13}" y="${top?y+8:y-6}" width="26" height="6" fill="var(--amber)"/>`;
+  };
+  s+=gland(af[0],true)+gland(af[0],false)+gland(fr[0],true)+gland(fr[0],false);
+  // polished ram bars, fore and aft, sliding between cylinder pairs
+  [af,fr].forEach(pt=>{
+    s+=`<rect class="steel-l${hlCls('ram')}" x="${pt[0]-7}" y="58" width="14" height="136" rx="6"/>`;
+    s+=`<line x1="${pt[0]-2.5}" y1="62" x2="${pt[0]-2.5}" y2="190" stroke="#ffffff" stroke-width="2.5" opacity=".65"/>`;
+  });
+  // crossheads: solid U-shaped forks cradling the round ram, slipper pad inside
+  [[af,-1],[fr,1]].forEach(([pt,side])=>{
+    s+=`<g transform="translate(${pt[0]} ${pt[1]}) rotate(${-angle}) scale(${side} 1)">`
+      // U-fork body wrapping the round ram, saddle lining against the ram
+      +`<path class="steel-d${hlCls('crosshead')}" d="M24 -22 L3 -22 A22 22 0 0 0 3 22 L24 22 L24 8 L5 8 A8 8 0 0 1 5 -8 L24 -8 Z"/>`
+      +`<path d="M3 -8 A8 8 0 0 0 3 8 L-1 8 A10 10 0 0 1 -1 -8 Z" fill="var(--amber)"/>`
+      +`<circle cx="0" cy="0" r="7" fill="#e8eff4" stroke="#54687a" stroke-width="2"/>`
+      +`</g>`;
+  });
+  // rudder stock: round cylinder between the tiller arms, hub flange + bolts
+  s+=`<circle class="steel${hlCls('stock')}" cx="${cx}" cy="${cy}" r="27"/>`;
+  for(let i=0;i<6;i++){const a=rad(i*60-angle);
+    s+=`<circle class="bolt" cx="${cx+21*Math.cos(a)}" cy="${cy+21*Math.sin(a)}" r="2.8"/>`;}
+  s+=`<circle class="steel-l${hlCls('stock')}" cx="${cx}" cy="${cy}" r="15"/>`;
+  s+=`<line x1="${cx-13*tdir[0]}" y1="${cy-13*tdir[1]}" x2="${cx+13*tdir[0]}" y2="${cy+13*tdir[1]}" stroke="var(--amber)" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="4" fill="#43576a"/>`;
+  if(dir!==0){
+    const ay=fr[1], d=dir>0?-1:1;
+    s+=`<path d="M${fr[0]+34} ${ay-d*2} L${fr[0]+34} ${ay+d*28}" stroke="${HIGH}" stroke-width="4" fill="none"/>`;
+    s+=`<path d="M${fr[0]+34} ${ay+d*28} l-6 ${-d*9} M${fr[0]+34} ${ay+d*28} l6 ${-d*9}" stroke="${HIGH}" stroke-width="4" fill="none"/>`;
+  }
+  if(labels){
+    // every label connected to its exact part with an arrowhead
+    const arrow=(x1,y1,x2,y2)=>{
+      const a=Math.atan2(y2-y1,x2-x1);
+      return `<line class="leader" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`
+        +`<path d="M${x2} ${y2} L${x2-8*Math.cos(a-0.42)} ${y2-8*Math.sin(a-0.42)} L${x2-8*Math.cos(a+0.42)} ${y2-8*Math.sin(a+0.42)} Z" fill="var(--muted)"/>`;
+    };
+    s+=`<text class="lbl-sm" x="352" y="14" text-anchor="end">선수 →</text>`;
+    s+=`<text class="lbl-sm" x="8" y="14">← 선미</text>`;
+    s+=arrow(58,40,80,42)+`<text class="lbl" x="56" y="44" text-anchor="end">Cylinder</text>`;
+    s+=arrow(70,198,88,176)+`<text class="lbl" x="38" y="206" text-anchor="middle">Gland Seal</text>`;
+    const txp=cx+40*tdir[0]-30*tperp[0], typ=cy+40*tdir[1]-30*tperp[1];
+    s+=arrow(txp,typ+4,cx+40*tdir[0]-11*tperp[0],cy+40*tdir[1]-11*tperp[1])
+      +`<text class="lbl" x="${txp}" y="${typ}" text-anchor="middle">Tiller</text>`;
+    s+=arrow(312,102,fr[0]+20,fr[1])+`<text class="lbl" x="354" y="100" text-anchor="end">Crosshead</text>`;
+    s+=arrow(cx+16,cy+85,cx+13,cy+24)+`<text class="lbl" x="${cx+18}" y="${cy+98}" text-anchor="middle">Rudder Stock</text>`;
+  }
+  return s+'</svg>';
+}
+
+
+function sector(cx,cy,r1,r2,a1,a2,fill){
+  const p=(r,a)=>[cx+r*Math.cos(rad(a)),cy+r*Math.sin(rad(a))];
+  const [x1,y1]=p(r2,a1),[x2,y2]=p(r2,a2),[x3,y3]=p(r1,a2),[x4,y4]=p(r1,a1);
+  const laf=(a2-a1)>180?1:0;
+  return `<path d="M${x1} ${y1} A${r2} ${r2} 0 ${laf} 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 ${laf} 0 ${x4} ${y4} Z" fill="${fill}" fill-opacity=".6" stroke="var(--line)"/>`;
+}
+function vaneSVG(angle,dir,hl,labels,compact){
+  // Rotary Vane plan view like the real gear: bolted housing flange,
+  // tapered stator/rotor vanes, sealing strips, flanged oil ports.
+  const cx=180, cy=126, rOut=88, rIn=36;
+  const hlCls=p=>hl===p?' hl':'';
+  const stator=[-90,30,150], rotor=stator.map(a=>a+60+angle);
+  const bounds=[...stator.map(a=>({a,t:'s'})),...rotor.map(a=>({a,t:'r'}))].sort((x,y)=>x.a-y.a);
+  let s=`<svg class="diagram" viewBox="${compact?'62 8 236 236':'0 0 360 252'}" aria-label="Rotary Vane 구조">`;
+  // two fixed ports A/B on the housing cover; external pipes from the
+  // Power Pack, flow direction swaps with steering direction
+  const ed=dir===0?1:dir;
+  [[cx-52,ed>0,'A'],[cx+52,ed<0,'B']].forEach(([px,isHigh,name])=>{
+    const col=dir===0?'#54687a':(isHigh?HIGH:LOW);
+    const topY=34, botY=cy-rOut+6;
+    s+=`<line x1="${px}" y1="${topY}" x2="${px}" y2="${botY}" stroke="#54687a" stroke-width="15"/>`;
+    s+=`<line x1="${px}" y1="${topY}" x2="${px}" y2="${botY}" stroke="${col}" stroke-width="7"/>`;
+    s+=`<rect class="steel-d" x="${px-13}" y="${botY-8}" width="26" height="10" rx="2"/>`;
+    // flow arrow: high oil down into the housing, low oil up and out
+    const ay=isHigh?botY-16:topY+8, dirY=isHigh?1:-1;
+    s+=`<path d="M${px} ${ay-dirY*10} L${px} ${ay+dirY*4}" stroke="${col}" stroke-width="4" fill="none"/>`;
+    s+=`<path d="M${px} ${ay+dirY*6} L${px-6} ${ay-dirY*3} M${px} ${ay+dirY*6} L${px+6} ${ay-dirY*3}" stroke="${col}" stroke-width="4" fill="none"/>`;
+    if(labels) s+=`<text class="lbl" x="${px}" y="${topY-4}" text-anchor="middle" fill="${col}">${isHigh?'고압 입구':'저압 출구'} (${name})</text>`;
+  });
+  // chambers
+  for(let i=0;i<bounds.length;i++){
+    const a1=bounds[i].a+5, a2=(i+1<bounds.length?bounds[i+1].a:bounds[0].a+360)-5;
+    let fill;
+    if(dir===0) fill=i%2?PALE_H:PALE_L;
+    else fill=((i%2===0)===(dir>0))?HIGH:LOW;
+    s+=`<g class="${hl==='chamber'?'hl':''}">${sector(cx,cy,rIn+2,rOut-4,a1,a2,fill)}</g>`;
+  }
+  // housing: outer flange ring with bolts + barrel wall
+  s+=`<circle class="steel${hlCls('housing')}" cx="${cx}" cy="${cy}" r="${rOut+9}" fill="none" stroke-width="9"/>`;
+  for(let i=0;i<12;i++){const a=rad(i*30+15);
+    s+=`<circle class="bolt" cx="${cx+(rOut+9)*Math.cos(a)}" cy="${cy+(rOut+9)*Math.sin(a)}" r="3"/>`;}
+  s+=`<circle class="cast${hlCls('housing')}" cx="${cx}" cy="${cy}" r="${rOut}" fill="none" stroke-width="8"/>`;
+  // tapered vane block helper
+  const vaneBlock=(a,r1,r2,w1,w2,cls)=>{
+    const d=[Math.cos(rad(a)),Math.sin(rad(a))], q=[-d[1],d[0]];
+    const pts=[[cx+r1*d[0]-w1*q[0],cy+r1*d[1]-w1*q[1]],[cx+r2*d[0]-w2*q[0],cy+r2*d[1]-w2*q[1]],
+               [cx+r2*d[0]+w2*q[0],cy+r2*d[1]+w2*q[1]],[cx+r1*d[0]+w1*q[0],cy+r1*d[1]+w1*q[1]]];
+    return `<polygon class="${cls}" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`;
+  };
+  // stator vanes fixed to housing, seal strip at inner tip
+  stator.forEach(a=>{
+    s+=vaneBlock(a,rIn+4,rOut-2,9,7,`cast${hlCls('stator')}`);
+    const tx=cx+(rIn+3)*Math.cos(rad(a)),ty=cy+(rIn+3)*Math.sin(rad(a));
+    s+=`<circle class="${hlCls('seal')}" cx="${tx}" cy="${ty}" r="4.5" fill="var(--amber)" stroke="var(--amber)"/>`;
+  });
+  // rotor hub + rotor vanes, seal strip at outer tip
+  s+=`<circle class="steel" cx="${cx}" cy="${cy}" r="${rIn+3}"/>`;
+  rotor.forEach(a=>{
+    s+=vaneBlock(a,rIn-6,rOut-9,9,7,`motor-b${hlCls('rotor')}`);
+    const tx=cx+(rOut-7)*Math.cos(rad(a)),ty=cy+(rOut-7)*Math.sin(rad(a));
+    s+=`<circle class="${hlCls('seal')}" cx="${tx}" cy="${ty}" r="4.5" fill="var(--amber)" stroke="var(--amber)"/>`;
+  });
+  // rudder stock through the hub, key mark rotating with angle
+  s+=`<circle class="steel-l${hlCls('stock')}" cx="${cx}" cy="${cy}" r="17"/>`;
+  const ka=rad(angle-90);
+  s+=`<line x1="${cx}" y1="${cy}" x2="${cx+14*Math.cos(ka)}" y2="${cy+14*Math.sin(ka)}" stroke="var(--amber)" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#43576a"/>`;
+  if(dir!==0||labels){
+    // pressure arrows: high-pressure oil pushes each Rotor Vane face
+    for(let i=0;i<bounds.length;i++){
+      const a1=bounds[i].a+5, a2=(i+1<bounds.length?bounds[i+1].a:bounds[0].a+360)-5;
+      const isHigh=((i%2===0)===(ed>0));
+      const mid=(a1+a2)/2, width=a2-a1;
+      (width<32?[61]:[52,70]).forEach(r=>{
+        const px=cx+r*Math.cos(rad(mid)), py=cy+r*Math.sin(rad(mid));
+        const tx=-Math.sin(rad(mid))*ed, ty=Math.cos(rad(mid))*ed;
+        const col=isHigh?HIGH:LOW, len=(isHigh?17:11)*(width<32?0.65:1);
+        s+=`<path d="M${px-tx*len/2} ${py-ty*len/2} L${px+tx*len/2} ${py+ty*len/2}" stroke="${col}" stroke-width="${isHigh?4.5:3}" fill="none" opacity=".9"/>`;
+        const ang=Math.atan2(ty,tx);
+        s+=`<path d="M${px+tx*len/2} ${py+ty*len/2} L${px+tx*len/2-8*Math.cos(ang-0.5)} ${py+ty*len/2-8*Math.sin(ang-0.5)} M${px+tx*len/2} ${py+ty*len/2} L${px+tx*len/2-8*Math.cos(ang+0.5)} ${py+ty*len/2-8*Math.sin(ang+0.5)}" stroke="${col}" stroke-width="${isHigh?4.5:3}" fill="none" opacity=".9"/>`;
+      });
+      if(labels&&i<2&&width>=32){
+        const lx=cx+61*Math.cos(rad(mid)), ly=cy+61*Math.sin(rad(mid));
+        s+=`<text class="lbl" x="${lx}" y="${ly+4}" text-anchor="middle" fill="${isHigh?HIGH:LOW}">${isHigh?'고압':'저압'}</text>`;
+      }
+    }
+  }
+  if(labels){
+    s+=`<text class="lbl" x="52" y="${cy-58}" text-anchor="middle">Housing</text>`;
+    const sa=rad(150), sx=cx+62*Math.cos(sa), sy=cy+62*Math.sin(sa);
+    s+=`<line class="leader" x1="${sx}" y1="${sy}" x2="64" y2="${sy+18}"/><text class="lbl" x="60" y="${sy+34}" text-anchor="middle">Stator Vane</text>`;
+    const rPick=rotor.reduce((best,a)=>Math.abs(((a+180)%360+360)%360-180)<Math.abs(((best+180)%360+360)%360-180)?a:best,rotor[0]);
+    const ra=rad(rPick), rx=cx+62*Math.cos(ra), ry=cy+62*Math.sin(ra);
+    const ly=Math.max(44,Math.min(208,ry+30));
+    s+=`<line class="leader" x1="${rx}" y1="${ry}" x2="296" y2="${ly-6}"/><text class="lbl" x="300" y="${ly+10}" text-anchor="middle">Rotor Vane</text>`;
+    s+=`<text class="lbl" x="${cx}" y="${cy+rOut+24}" text-anchor="middle">Rudder Stock</text>`;
+  }
+  return s+'</svg>';
+}
+
+
+/* ---------- ② structure ---------- */
+const PARTS={
+  ram:[['cylinder','Cylinder','Tiller 앞뒤에 Ram이 있고, Ram 양끝에 실린더가 있습니다. 대각선 쌍에 고압 오일이 들어가 Ram을 반대 방향으로 밉니다.'],
+       ['ram','Ram','Tiller 앞쪽과 뒤쪽에 하나씩 있는 막대입니다. 두 Ram이 반대 방향으로 움직이며 Tiller를 돌립니다.'],
+       ['crosshead','Crosshead','U자형으로 둥근 Ram을 감싸 잡고 좌우로 미는 블록입니다. Tiller를 따라 미끄러지며 직선 힘을 회전으로 바꿉니다. Rapson Slide의 핵심입니다.'],
+       ['tiller','Tiller','Rudder Stock에 고정된 지렛대입니다. Crosshead가 밀면 Stock과 함께 돕니다.'],
+       ['gland','Gland Seal','Ram이 실린더를 드나드는 입구를 막는 Seal입니다. 마모되면 외부 누유가 눈에 보입니다.'],
+       ['stock','Rudder Stock','Tiller의 회전을 Rudder로 전달하는 축입니다.']],
+  vane:[['housing','Housing','Chamber와 Vane을 감싸는 원통형 몸체입니다. Rudder Stock 위에 얹힙니다.'],
+        ['stator','Stator Vane','Housing에 고정된 날개입니다. Chamber를 나누는 벽 역할을 합니다.'],
+        ['rotor','Rotor Vane','Rudder Stock과 함께 도는 날개입니다. 고압 오일이 이 날개를 직접 밉니다.'],
+        ['chamber','Chamber','Vane 사이 공간입니다. 한쪽은 고압, 반대쪽은 저압이 되어 회전 토크를 만듭니다.'],
+        ['seal','Sealing Strip','Vane 끝에서 Chamber 사이를 막는 Seal입니다. 마모되면 내부 누유가 생기지만 밖으로 보이지 않습니다.'],
+        ['stock','Rudder Stock','Rotor와 함께 돌며 Rudder를 움직이는 축입니다.']]
+};
+let structType='ram', structPart=null, structDir=1, prevStructAng=0;
+function renderStruct(){
+  const ang=+$('#structSlider').value;
+  if(ang!==prevStructAng){structDir=ang>prevStructAng?1:-1;prevStructAng=ang;}
+  $('#structAngle').textContent=(ang>0?'+':'')+ang+'°';
+  $('#structSvg').innerHTML=structType==='ram'?ramSVG(ang,structDir,structPart,true):vaneSVG(ang,structDir,structPart,true);
+}
+function renderParts(){
+  $('#partGrid').innerHTML=PARTS[structType].map(([id,name])=>
+    `<button data-p="${id}" class="${id===structPart?'on':''}">${name}</button>`).join('');
+  const cur=PARTS[structType].find(p=>p[0]===structPart);
+  $('#partExplain').textContent=cur?cur[2]:(structType==='ram'
+    ?'대각선 실린더 쌍에 고압 오일이 들어가 두 Ram을 반대 방향으로 밀고, Tiller가 돕니다. 부품 이름을 눌러 보세요.'
+    :'주황 고압 오일이 Rotor Vane 면을 밀고, 반대쪽 저압 오일이 빠져나갑니다. 방향이 바뀌면 고압과 저압이 서로 바뀝니다. 부품 이름을 눌러 보세요.');
+}
+$('#typeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  structType=b.dataset.type; structPart=null;
+  $$('#typeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  renderParts(); renderStruct();
+});
+$('#partGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  structPart=structPart===b.dataset.p?null:b.dataset.p;
+  renderParts(); renderStruct();
+});
+$('#structSlider').addEventListener('input',renderStruct);
+renderParts(); renderStruct();
+
+/* ---------- ③ operation ---------- */
+let opAngle=0, opTarget=0, rafId=null, lastT=null;
+function torqueRam(a){const c=Math.cos(rad(a));return 1/(c*c);}
+function graphSVG(a){
+  const W=360,H=150,ml=38,mr=14,mt=14,mb=28;
+  const X=v=>ml+(v+35)/70*(W-ml-mr), Y=v=>mt+(1.6-v)/0.75*(H-mt-mb);
+  let d=''; for(let v=-35;v<=35;v+=2.5){d+=(v===-35?'M':'L')+X(v).toFixed(1)+' '+Y(torqueRam(v)).toFixed(1)+' ';}
+  return `<svg class="diagram" viewBox="0 0 ${W} ${H}" aria-label="토크 각도 그래프">
+    <line x1="${ml}" y1="${Y(0.85)}" x2="${W-mr}" y2="${Y(0.85)}" stroke="var(--muted)"/>
+    <line x1="${X(0)}" y1="${mt}" x2="${X(0)}" y2="${Y(0.85)}" stroke="var(--line)"/>
+    <line x1="${X(a)}" y1="${mt}" x2="${X(a)}" y2="${Y(0.85)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="${HIGH}" stroke-width="3.5"/>
+    <line x1="${X(-35)}" y1="${Y(1)}" x2="${X(35)}" y2="${Y(1)}" stroke="#0e9594" stroke-width="3.5"/>
+    <circle cx="${X(a)}" cy="${Y(torqueRam(a))}" r="5.5" fill="${HIGH}"/>
+    <circle cx="${X(a)}" cy="${Y(1)}" r="5.5" fill="#0e9594"/>
+    <text class="lbl" x="${X(-35)}" y="${H-8}" text-anchor="middle">-35°</text>
+    <text class="lbl" x="${X(0)}" y="${H-8}" text-anchor="middle">0°</text>
+    <text class="lbl" x="${X(35)}" y="${H-8}" text-anchor="middle">+35°</text>
+    <text class="lbl" x="${X(35)-4}" y="${Y(torqueRam(35))-8}" text-anchor="end" fill="${HIGH}">Ram</text>
+    <text class="lbl" x="${X(35)-4}" y="${Y(1)+18}" text-anchor="end" fill="#0e9594">Rotary Vane</text>
+    <text class="lbl-sm" x="4" y="${mt+4}">상대 토크</text>
+  </svg>`;
+}
+function renderOp(){
+  const dir=Math.abs(opTarget-opAngle)<0.05?0:Math.sign(opTarget-opAngle);
+  $('#opRam').innerHTML=ramSVG(opAngle,dir,null,false,true);
+  $('#opVane').innerHTML=vaneSVG(opAngle,dir,null,false,true);
+  const a=Math.round(opAngle);
+  $('#opAngle').textContent=(a>0?'+':'')+a+'°';
+  $('#opTarget').textContent='목표 '+(opTarget>0?'+':'')+opTarget+'°';
+  $('#tqRam').textContent='×'+torqueRam(opAngle).toFixed(2);
+  $('#tqVane').textContent='×1.00';
+  $('#graph').innerHTML=graphSVG(opAngle);
+  $$('#targetBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.t===opTarget));
+}
+function animate(t){
+  if(lastT===null)lastT=t;
+  const dt=Math.min((t-lastT)/1000,0.05); lastT=t;
+  const diff=opTarget-opAngle, step=14*dt;
+  if(Math.abs(diff)<=step){opAngle=opTarget;renderOp();rafId=null;lastT=null;return;}
+  opAngle+=Math.sign(diff)*step; renderOp();
+  rafId=requestAnimationFrame(animate);
+}
+$('#targetBtns').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  opTarget=+b.dataset.t; renderOp();
+  if(rafId===null&&opAngle!==opTarget){lastT=null;rafId=requestAnimationFrame(animate);}
+});
+renderOp();
+
+/* ---------- ④ faults ---------- */
+const FAULTS={
+  standby:{leds:{ledMain:'on',ledEmerg:'',ledNo1:'bad',ledNo2:'on'},
+    steps:['No.1 펌프가 운전 중 정지합니다.','유압이 떨어지는 것을 감지합니다.','예비 No.2 펌프가 자동으로 기동합니다.','조타는 끊기지 않고 계속됩니다.'],
+    note:'자동 기동 조건과 지연 시간은 현장 설정 기준입니다.'},
+  blackout:{leds:{ledMain:'bad',ledEmerg:'amber',ledNo1:'bad',ledNo2:'on'},
+    steps:['주전원이 끊겨 No.1 펌프가 멈춥니다.','Emergency 전원이 살아납니다.','No.2 펌프가 DOL로 바로 기동합니다.','Y-Δ 전환 순서를 기다리지 않아 조타를 빨리 이어갑니다.'],
+    note:'No.2가 Emergency 전원에 연결된 이유입니다.'},
+  gland:{leds:{ledMain:'on',ledEmerg:'',ledNo1:'on',ledNo2:''},
+    steps:['Ram 입구 Gland Seal이 마모됩니다.','오일이 밖으로 새는 것이 눈에 보입니다.','오일량을 확인하고 Seal 교체를 계획합니다.','4-Ram이면 고장 난 한 쌍을 격리하고 나머지 쌍으로 조타합니다.'],
+    note:'Ram 타입은 누유가 보여서 발견이 빠릅니다.'},
+  vane:{leds:{ledMain:'on',ledEmerg:'',ledNo1:'on',ledNo2:''},
+    steps:['Vane 끝 Sealing Strip이 마모됩니다.','고압 Chamber 오일이 저압 쪽으로 샙니다.','밖으로 보이지 않지만 토크가 줄고 Rudder가 밀릴 수 있습니다.','압력과 각도 추세로 판단하고, Housing을 열어 점검합니다.'],
+    note:'Rotary Vane은 내부 누유가 숨는 것이 약점입니다.'}
+};
+function setFault(f){
+  const d=FAULTS[f];
+  Object.entries(d.leds).forEach(([id,cls])=>{$('#'+id).className='led'+(cls?' '+cls:'');});
+  $('#faultSteps').innerHTML=d.steps.map(s=>`<li>${s}</li>`).join('');
+  $('#faultNote').textContent=d.note;
+  $$('#faultBtns button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+}
+$('#faultBtns').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(b)setFault(b.dataset.f);
+});
+setFault('standby');
+</script>
+</body>
+</html>
